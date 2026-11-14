@@ -2,36 +2,40 @@ package br.com.pampatickets.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val DarkBackground = Color(0xFF111413)
-val DarkSurface = Color(0xFF111413)
-val DarkSurfaceDim = Color(0xFF0C0F0E)
-val DarkSurfaceContainer = Color(0xFF191C1B)
-val DarkSurfaceContainerHigh = Color(0xFF202624)
-val DarkOutline = Color(0xFF2A312E)
-val DarkOutlineVariant = Color(0x1FFFFFFF)
-val PampaGreenDark = Color(0xFF7EB86B)
-val PampaGreenOnDark = Color(0xFF0C140A)
-val PampaPrimaryContainerDark = Color(0xFF1B3B18)
-val PampaOnPrimaryContainerDark = Color(0xFFD6F5CA)
+// Tokens da landing (pampatickets-landing/src/app/globals.css).
+// Tema escuro: verde vivo da logo (#61B600). Tema claro: verde-petróleo (#0D5C4C).
 
-val LightBackground = Color(0xFFF6F8F6)
-val LightSurface = Color(0xFFFFFFFF)
-val LightSurfaceDim = Color(0xFFEEF1EE)
-val LightSurfaceContainer = Color(0xFFF1F4F1)
-val LightSurfaceContainerHigh = Color(0xFFE8ECE8)
-val LightOutline = Color(0xFFD6DBD6)
+val DarkBackground = Color(0xFF0B0D0C) // canvas
+val DarkSurface = Color(0xFF0B0D0C)
+val DarkSurfaceDim = Color(0xFF0B0D0C)
+val DarkSurfaceContainer = Color(0xFF15181A) // card
+val DarkSurfaceContainerHigh = Color(0xFF1C2024) // surface-2
+val DarkOutline = Color(0xFF262B2F) // line
+val DarkOutlineVariant = Color(0x1FFFFFFF)
+val DarkOnSurface = Color(0xFFF5F6F7) // ink-950
+val DarkOnSurfaceVariant = Color(0xFFA7AEB5) // ink-600
+val PampaGreenDark = Color(0xFF61B600) // brand-600
+val PampaGreenOnDark = Color(0xFF0B0F0E) // on-brand
+val PampaPrimaryContainerDark = Color(0xFF234500) // brand-900
+val PampaOnPrimaryContainerDark = Color(0xFFE3F6C4) // brand-100
+
+val LightBackground = Color(0xFFF6F7F5) // surface
+val LightSurface = Color(0xFFFFFFFF) // card
+val LightSurfaceDim = Color(0xFFFFFFFF)
+val LightSurfaceContainer = Color(0xFFF0F1EE) // surface-2
+val LightSurfaceContainerHigh = Color(0xFFE5E7E2)
+val LightOutline = Color(0xFFE5E7E2) // line
 val LightOutlineVariant = Color(0x14000000)
-val PampaGreenLight = Color(0xFF3E732E)
+val OnSurfaceLight = Color(0xFF0E1410) // ink-950
+val OnSurfaceVariantLight = Color(0xFF4F5B54) // ink-600
+val PampaGreenLight = Color(0xFF0D5C4C) // brand-600
 val PampaGreenOnLight = Color(0xFFFFFFFF)
-val PampaPrimaryContainerLight = Color(0xFFE8F5E5)
-val PampaOnPrimaryContainerLight = Color(0xFF143B10)
+val PampaPrimaryContainerLight = Color(0xFFECF6F3) // brand-50
+val PampaOnPrimaryContainerLight = Color(0xFF062C25) // brand-900
 
 val PampaGoldDark = Color(0xFFE8C547)
 val PampaGoldLight = Color(0xFFC89B3C)
-val SageTintDark = Color(0x1F7E9886)
-val SageTintLight = Color(0x1A3E732E)
-val CoxilhaStrokeDark = Color(0x14FFFFFF)
-val CoxilhaStrokeLight = Color(0x0F000000)
+val SageTintDark = Color(0x1F61B600)
+val SageTintLight = Color(0x1A0D5C4C)
 val ErrorRed = Color(0xFFEF4444)
 val ErrorRedLight = Color(0xFFDC2626)
-val OnSurfaceLight = Color(0xFF141A15)

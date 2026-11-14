@@ -29,6 +29,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -52,8 +60,9 @@ import br.com.pampatickets.domain.mascararCpfCnpj
 import br.com.pampatickets.domain.posicaoCrua
 import br.com.pampatickets.domain.posicaoNaMascara
 import br.com.pampatickets.domain.somenteDigitos
-import br.com.pampatickets.ui.Eyebrow
+import br.com.pampatickets.ui.FundoMarca
 import br.com.pampatickets.ui.PampaButton
+import br.com.pampatickets.ui.PampaLogo
 import br.com.pampatickets.ui.PampaOutlinedButton
 import br.com.pampatickets.ui.participante.OrigemLogin
 import br.com.pampatickets.ui.participante.origemDaRota
@@ -80,8 +89,16 @@ internal fun NavGraphBuilder.rotasDeAutenticacao(nav: NavHostController, vm: Aut
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AuthScaffold(title: String, onBack: (() -> Unit)?, content: @Composable () -> Unit) {
-    Scaffold(topBar = { TopAppBar(title = { Text(title) }, navigationIcon = { if (onBack != null) TextButton(onBack) { Text("Voltar") } }) }) { padding ->
+private fun AuthScaffold(
+    title: String,
+    onBack: (() -> Unit)?,
+    transparente: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    Scaffold(
+        containerColor = if (transparente) Color.Transparent else MaterialTheme.colorScheme.background,
+        topBar = { AuthTopBar(title, onBack, transparente) },
+    ) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -93,6 +110,16 @@ private fun AuthScaffold(title: String, onBack: (() -> Unit)?, content: @Composa
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AuthTopBar(title: String, onBack: (() -> Unit)?, transparente: Boolean) {
+    TopAppBar(
+        title = { Text(title) },
+        navigationIcon = { if (onBack != null) TextButton(onBack) { Text("Voltar") } },
+        colors = if (transparente) TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent) else TopAppBarDefaults.topAppBarColors(),
+    )
+}
+
 @Composable
 private fun EntrarScreen(origem: OrigemLogin, onEntrarComEmail: () -> Unit, onVoltar: () -> Unit) {
     val subtitulo = when (origem) {
@@ -100,23 +127,48 @@ private fun EntrarScreen(origem: OrigemLogin, onEntrarComEmail: () -> Unit, onVo
         OrigemLogin.Ingressos -> "Seus ingressos ficam na sua conta."
         OrigemLogin.Conta -> "Entre para ver seus dados e ingressos."
     }
-    AuthScaffold("Conta", onVoltar) {
-        Eyebrow("PampaTickets")
-        Text("Entre na sua conta", style = MaterialTheme.typography.headlineMedium)
-        Text(subtitulo, style = MaterialTheme.typography.bodyMedium)
-        Spacer(Modifier.height(8.dp))
-        OutlinedButton(
-            onClick = {},
-            enabled = false,
-            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
-        ) {
-            Icon(Icons.Filled.AccountCircle, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text("Entrar com Google")
-            Spacer(Modifier.width(8.dp))
-            Text("em breve", style = MaterialTheme.typography.labelSmall)
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        FundoMarca(opacidade = 0.35f)
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = { AuthTopBar("Conta", onVoltar, transparente = true) },
+        ) { padding ->
+            BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
+                // Logo no topo; o bloco do meio fica centrado na tela. O espaço no fim tem a altura do
+                // bloco do logo, para equilibrar. Com pouca altura (paisagem), a coluna rola.
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(horizontal = 20.dp),
+                    verticalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column {
+                        Spacer(Modifier.height(20.dp)) // mesma posição do logo nas outras telas de autenticação
+                        PampaLogo()
+                    }
+                    Column(
+                        Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text("Entre na sua conta", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+                        Text(subtitulo, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = {},
+                            enabled = false,
+                            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
+                        ) {
+                            Icon(Icons.Filled.AccountCircle, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Entrar com Google")
+                            Spacer(Modifier.width(8.dp))
+                            Text("em breve", style = MaterialTheme.typography.labelSmall)
+                        }
+                        PampaButton("Entrar com e-mail e senha", onClick = onEntrarComEmail)
+                    }
+                    Spacer(Modifier.height(48.dp))
+                }
+            }
         }
-        PampaButton("Entrar com e-mail e senha", onClick = onEntrarComEmail)
     }
 }
 
@@ -126,7 +178,7 @@ private fun LoginScreen(vm: AuthViewModel, nav: NavHostController) {
     var email by rememberSaveable { mutableStateOf("") }
     var senha by rememberSaveable { mutableStateOf("") }
     AuthScaffold("Entrar", { nav.popBackStack() }) {
-        Eyebrow("PampaTickets")
+        PampaLogo()
         Text("Bem-vindo de volta", style = MaterialTheme.typography.headlineMedium)
         Field("E-mail", email, { email = it }, KeyboardType.Email)
         Field("Senha", senha, { senha = it }, KeyboardType.Password, password = true)

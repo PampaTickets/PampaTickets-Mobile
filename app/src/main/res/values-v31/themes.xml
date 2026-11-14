@@ -1,0 +1,10 @@
+<resources>
+    <!-- Android 12+: a tela de abertura do sistema usa a cor de fundo do app em vez do branco padrão. -->
+    <style name="Theme.PampaTickets" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">#0B0D0C</item>
+        <item name="android:windowSplashScreenBackground">#0B0D0C</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
+    </style>
+</resources>

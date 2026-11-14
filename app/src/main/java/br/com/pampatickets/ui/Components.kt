@@ -1,6 +1,6 @@
 package br.com.pampatickets.ui
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,13 +22,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import br.com.pampatickets.R
 import br.com.pampatickets.domain.formatarDataCurta
 import br.com.pampatickets.domain.formatarDiaSemana
 import br.com.pampatickets.domain.formatarReais
@@ -107,23 +110,28 @@ fun EventCover(colors: List<Long>, modifier: Modifier = Modifier) {
     Box(modifier.background(brush))
 }
 
+/** Logo oficial; escolhe a versão de texto claro ou escuro pelo fundo do tema, como o `Logo` da landing. */
 @Composable
-fun CoxilhaBackdrop(modifier: Modifier = Modifier) {
-    val stroke = LocalPampaCustomColors.current.coxilhaStroke
-    Canvas(modifier.fillMaxSize()) {
-        val w = size.width
-        val h = size.height
-        repeat(3) { index ->
-            val path = Path().apply {
-                val base = h * (0.72f + index * 0.08f)
-                moveTo(0f, base)
-                quadraticTo(w * 0.25f, base - 40f - index * 12, w * 0.5f, base)
-                quadraticTo(w * 0.75f, base + 36f, w, base - 16f)
-            }
-            drawPath(path, stroke, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2f))
-        }
-        drawCircle(stroke, radius = 28f, center = Offset(w * 0.82f, h * 0.22f))
-    }
+fun PampaLogo(modifier: Modifier = Modifier, altura: Dp = 28.dp) {
+    val fundoEscuro = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    Image(
+        painter = painterResource(if (fundoEscuro) R.drawable.logo_texto_claro else R.drawable.logo_texto_escuro),
+        contentDescription = "PampaTickets",
+        modifier = modifier.height(altura),
+        contentScale = ContentScale.FillHeight,
+    )
+}
+
+/** Arte de fundo da landing (ingressos e fotos de eventos). Usar só atrás de pouco texto. */
+@Composable
+fun FundoMarca(modifier: Modifier = Modifier, opacidade: Float = 1f) {
+    Image(
+        painter = painterResource(R.drawable.fundo_escuro),
+        contentDescription = null,
+        modifier = modifier.fillMaxSize(),
+        contentScale = ContentScale.Crop,
+        alpha = opacidade,
+    )
 }
 
 @Composable
