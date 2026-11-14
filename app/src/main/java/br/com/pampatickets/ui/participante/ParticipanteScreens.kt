@@ -79,6 +79,7 @@ import br.com.pampatickets.AppContainer
 import br.com.pampatickets.data.EventoResponse
 import br.com.pampatickets.data.UsuarioResponse
 import br.com.pampatickets.ui.auth.AuthViewModel
+import br.com.pampatickets.ui.auth.LoginSheet
 import br.com.pampatickets.ui.auth.rotasDeAutenticacao
 import br.com.pampatickets.data.IngressoResponse
 import br.com.pampatickets.data.LoteResponse
@@ -121,6 +122,54 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
     val showBar = route in tabs.map { it.first }
+    var destinoPendente by rememberSaveable { mutableStateOf<String?>(null) }
+    var painelAberto by rememberSaveable { mutableStateOf(false) }
+    var rotaAnterior by remember { mutableStateOf<String?>(null) }
+    var estavaLogado by remember { mutableStateOf(usuario != null) }
+
+    fun navegarPara(destino: String) {
+        if (destino == "ingressos" || destino == "perfil") {
+            nav.navigate(destino) {
+                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        } else {
+            nav.navigate(destino)
+        }
+    }
+
+    fun exigirLogin(destino: String) {
+        if (usuario != null) {
+            navegarPara(destino)
+        } else {
+            destinoPendente = destino
+            painelAberto = true
+        }
+    }
+
+    LaunchedEffect(route) {
+        if (deveDescartarDestino(rotaAnterior, route, usuario != null)) destinoPendente = null
+        rotaAnterior = route
+    }
+
+    LaunchedEffect(usuario?.id) {
+        val rotaAtual = nav.currentBackStackEntry?.destination?.route
+        val acao = acaoAoMudarSessao(estavaLogado, usuario != null, rotaAtual, destinoPendente)
+        estavaLogado = usuario != null
+        when (acao) {
+            is AcaoSessao.SairDaAutenticacao -> {
+                while (ehRotaDeAutenticacao(nav.currentBackStackEntry?.destination?.route)) {
+                    if (!nav.popBackStack()) break
+                }
+                destinoPendente = null
+                acao.destino?.let(::navegarPara)
+            }
+            AcaoSessao.VoltarParaInicio -> Unit // Task 5
+            AcaoSessao.Nenhuma -> Unit
+        }
+    }
+
     Scaffold(
         bottomBar = {
             if (showBar) {
@@ -129,12 +178,14 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
                         NavigationBarItem(
                             selected = route == id,
                             onClick = {
-                                // Provisório até a Task 4: visitante vai para o login nas abas protegidas.
-                                val destino = if (usuario == null && (id == "ingressos" || id == "perfil")) "auth/login" else id
-                                nav.navigate(destino) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
+                                if (exigeLogin(id)) {
+                                    exigirLogin(id)
+                                } else {
+                                    nav.navigate(id) {
+                                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
                                 }
                             },
                             label = { Text(label) },
@@ -152,7 +203,7 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
             composable("ingressos") { IngressosRoute(container, nav) }
             composable("perfil") { PerfilRoute(container) }
             composable("evento/{id}") { entry ->
-                EventoRoute(container, nav, entry.arguments?.getString("id").orEmpty())
+                EventoRoute(container, nav, entry.arguments?.getString("id").orEmpty(), onContinuar = ::exigirLogin)
             }
             composable("checkout/{id}") { entry ->
                 CheckoutRoute(container, nav, entry.arguments?.getString("id").orEmpty())
@@ -164,6 +215,21 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
                 IngressoDetalheRoute(container, entry.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() })
             }
         }
+    }
+
+    val destino = destinoPendente
+    if (painelAberto && destino != null) {
+        LoginSheet(
+            origem = origemDoPainel(destino),
+            onEntrarComEmail = {
+                painelAberto = false
+                nav.navigate("auth/login")
+            },
+            onFechar = {
+                painelAberto = false
+                destinoPendente = null
+            },
+        )
     }
 }
 
@@ -229,7 +295,7 @@ private fun EventoCard(evento: EventoResponse, onClick: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EventoRoute(container: AppContainer, nav: NavHostController, id: String) {
+private fun EventoRoute(container: AppContainer, nav: NavHostController, id: String, onContinuar: (String) -> Unit) {
     val vm: EventoViewModel = viewModel(key = id, factory = container.eventoFactory(id))
     val state by vm.state.collectAsState()
     val agora = remember { Instant.now() }
@@ -263,7 +329,7 @@ private fun EventoRoute(container: AppContainer, nav: NavHostController, id: Str
                         {
                             container.cart.eventoId = evento.id
                             container.cart.quantidades = state.quantidades
-                            nav.navigate("checkout/${evento.id}")
+                            onContinuar("checkout/${evento.id}")
                         },
                         enabled = evento.status == StatusEvento.PUBLICADO && state.quantidades.any { it.value > 0 },
                     )
