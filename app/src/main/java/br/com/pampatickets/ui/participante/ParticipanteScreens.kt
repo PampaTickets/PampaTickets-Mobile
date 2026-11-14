@@ -24,9 +24,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.text.KeyboardOptions
@@ -77,6 +77,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import br.com.pampatickets.AppContainer
 import br.com.pampatickets.data.EventoResponse
+import br.com.pampatickets.data.UsuarioResponse
+import br.com.pampatickets.ui.auth.AuthViewModel
+import br.com.pampatickets.ui.auth.rotasDeAutenticacao
 import br.com.pampatickets.data.IngressoResponse
 import br.com.pampatickets.data.LoteResponse
 import br.com.pampatickets.data.MetodoPagamento
@@ -103,17 +106,18 @@ import br.com.pampatickets.ui.theme.JetBrainsMonoFontFamily
 import br.com.pampatickets.ui.theme.LocalPampaCustomColors
 import java.time.Instant
 
-private val tabs = listOf("inicio" to "Início", "buscar" to "Buscar", "ingressos" to "Ingressos", "perfil" to "Perfil")
+private val tabs = listOf("inicio" to "Início", "buscar" to "Buscar", "ingressos" to "Ingressos", "perfil" to "Conta")
 private val tabIcons = mapOf(
     "inicio" to Icons.Filled.Home,
     "buscar" to Icons.Filled.Search,
     "ingressos" to Icons.Filled.ConfirmationNumber,
-    "perfil" to Icons.Filled.Person,
+    "perfil" to Icons.Filled.AccountCircle,
 )
 
 @Composable
-fun ParticipanteNav(container: AppContainer) {
+fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
     val nav = rememberNavController()
+    val authVm: AuthViewModel = viewModel(factory = container.authFactory)
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
     val showBar = route in tabs.map { it.first }
@@ -125,7 +129,9 @@ fun ParticipanteNav(container: AppContainer) {
                         NavigationBarItem(
                             selected = route == id,
                             onClick = {
-                                nav.navigate(id) {
+                                // Provisório até a Task 4: visitante vai para o login nas abas protegidas.
+                                val destino = if (usuario == null && (id == "ingressos" || id == "perfil")) "auth/login" else id
+                                nav.navigate(destino) {
                                     popUpTo(nav.graph.findStartDestination().id) { saveState = true }
                                     launchSingleTop = true
                                     restoreState = true
@@ -140,6 +146,7 @@ fun ParticipanteNav(container: AppContainer) {
         },
     ) { padding ->
         NavHost(nav, startDestination = "inicio", modifier = Modifier.padding(padding)) {
+            rotasDeAutenticacao(nav, authVm)
             composable("inicio") { HomeRoute(container, nav, busca = false) }
             composable("buscar") { HomeRoute(container, nav, busca = true) }
             composable("ingressos") { IngressosRoute(container, nav) }

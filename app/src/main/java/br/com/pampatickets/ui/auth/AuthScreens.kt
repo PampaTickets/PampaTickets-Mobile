@@ -39,12 +39,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import br.com.pampatickets.AppContainer
 import br.com.pampatickets.data.PerfilUsuario
 import br.com.pampatickets.domain.mascararCelular
 import br.com.pampatickets.domain.mascararCpfCnpj
@@ -55,19 +52,14 @@ import br.com.pampatickets.ui.Eyebrow
 import br.com.pampatickets.ui.PampaButton
 import br.com.pampatickets.ui.PampaOutlinedButton
 
-@Composable
-fun AuthNav(container: AppContainer) {
-    val nav = rememberNavController()
-    val vm: AuthViewModel = viewModel(factory = container.authFactory)
-    NavHost(nav, startDestination = "login") {
-        composable("login") { LoginScreen(vm, nav) }
-        composable("cadastro") { CadastroScreen(vm, nav) }
-        composable("otp") { OtpScreen(vm, nav) }
-        composable("criada") { ContaCriadaScreen(nav) }
-        composable("forgot") { ForgotScreen(vm, nav) }
-        composable("codigo") { CodigoResetScreen(vm, nav) }
-        composable("nova") { NovaSenhaScreen(vm, nav) }
-    }
+fun NavGraphBuilder.rotasDeAutenticacao(nav: NavHostController, vm: AuthViewModel) {
+    composable("auth/login") { LoginScreen(vm, nav) }
+    composable("auth/cadastro") { CadastroScreen(vm, nav) }
+    composable("auth/otp") { OtpScreen(vm, nav) }
+    composable("auth/criada") { ContaCriadaScreen(nav) }
+    composable("auth/forgot") { ForgotScreen(vm, nav) }
+    composable("auth/codigo") { CodigoResetScreen(vm, nav) }
+    composable("auth/nova") { NovaSenhaScreen(vm, nav) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -90,15 +82,15 @@ private fun LoginScreen(vm: AuthViewModel, nav: NavHostController) {
     val state by vm.state.collectAsState()
     var email by rememberSaveable { mutableStateOf("") }
     var senha by rememberSaveable { mutableStateOf("") }
-    AuthScaffold("Entrar", null) {
+    AuthScaffold("Entrar", { nav.popBackStack() }) {
         Eyebrow("PampaTickets")
         Text("Bem-vindo de volta", style = MaterialTheme.typography.headlineMedium)
         Field("E-mail", email, { email = it }, KeyboardType.Email)
         Field("Senha", senha, { senha = it }, KeyboardType.Password, password = true)
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         PampaButton("Entrar", { vm.login(email, senha) }, enabled = email.contains("@") && senha.length >= 8, loading = state.loading)
-        PampaOutlinedButton("Criar conta", onClick = { nav.navigate("cadastro") })
-        TextButton({ nav.navigate("forgot") }, Modifier.fillMaxWidth()) { Text("Esqueci a senha") }
+        PampaOutlinedButton("Criar conta", onClick = { nav.navigate("auth/cadastro") })
+        TextButton({ nav.navigate("auth/forgot") }, Modifier.fillMaxWidth()) { Text("Esqueci a senha") }
     }
 }
 
@@ -144,7 +136,7 @@ private fun CadastroScreen(vm: AuthViewModel, nav: NavHostController) {
                 {
                     vm.cadastrar(nome, email, mascararCpfCnpj(documento), celular, senha, perfilEnum) {
                         vm.pendingEmail = email.trim()
-                        nav.navigate("otp")
+                        nav.navigate("auth/otp")
                     }
                 },
                 enabled = senha.length in 8..72 && termos,
@@ -164,7 +156,7 @@ private fun OtpScreen(vm: AuthViewModel, nav: NavHostController) {
         Field("Código", codigo, { codigo = somenteDigitos(it).take(6) }, KeyboardType.Number)
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         state.info?.let { Text(it) }
-        PampaButton("Confirmar", { vm.confirmar(email, codigo) { nav.navigate("criada") { popUpTo("login") } } }, enabled = codigo.length == 6, loading = state.loading)
+        PampaButton("Confirmar", { vm.confirmar(email, codigo) { nav.navigate("auth/criada") { popUpTo("auth/login") } } }, enabled = codigo.length == 6, loading = state.loading)
         TextButton({ vm.reenviar(email) }) { Text("Reenviar código") }
     }
 }
@@ -173,7 +165,7 @@ private fun OtpScreen(vm: AuthViewModel, nav: NavHostController) {
 private fun ContaCriadaScreen(nav: NavHostController) {
     AuthScaffold("Conta criada", null) {
         Text("E-mail confirmado. Entre com a senha que você escolheu.", style = MaterialTheme.typography.headlineMedium)
-        PampaButton("Ir para o login", onClick = { nav.navigate("login") { popUpTo("login") { inclusive = true } } })
+        PampaButton("Ir para o login", onClick = { nav.navigate("auth/login") { popUpTo("auth/login") { inclusive = true } } })
     }
 }
 
@@ -185,7 +177,7 @@ private fun ForgotScreen(vm: AuthViewModel, nav: NavHostController) {
         Text("O código chega por e-mail.", style = MaterialTheme.typography.bodyLarge)
         Field("E-mail", email, { email = it }, KeyboardType.Email)
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        PampaButton("Enviar código", { vm.solicitarRecuperacao(email) { vm.pendingEmail = email.trim(); nav.navigate("codigo") } }, enabled = email.contains("@"), loading = state.loading)
+        PampaButton("Enviar código", { vm.solicitarRecuperacao(email) { vm.pendingEmail = email.trim(); nav.navigate("auth/codigo") } }, enabled = email.contains("@"), loading = state.loading)
     }
 }
 
@@ -199,7 +191,7 @@ private fun CodigoResetScreen(vm: AuthViewModel, nav: NavHostController) {
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         PampaButton(
             "Validar",
-            { vm.validarCodigo(email, codigo) { token -> vm.pendingToken = token; nav.navigate("nova") } },
+            { vm.validarCodigo(email, codigo) { token -> vm.pendingToken = token; nav.navigate("auth/nova") } },
             enabled = codigo.length == 6,
             loading = state.loading,
         )
@@ -217,7 +209,7 @@ private fun NovaSenhaScreen(vm: AuthViewModel, nav: NavHostController) {
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         PampaButton(
             "Salvar senha",
-            { vm.redefinir(email, token, senha) { nav.navigate("login") { popUpTo("login") { inclusive = true } } } },
+            { vm.redefinir(email, token, senha) { nav.navigate("auth/login") { popUpTo("auth/login") { inclusive = true } } } },
             enabled = senha.length in 8..72,
             loading = state.loading,
         )
