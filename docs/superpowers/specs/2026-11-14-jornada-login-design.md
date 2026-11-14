@@ -11,8 +11,8 @@ Hoje quem abre o app cai na tela de login. A partir desta mudança, o app abre n
 
 1. O app abre na aba Início, com a lista de eventos, sem ninguém logado.
 2. Ver lista, busca e detalhe de evento funciona sem login.
-3. As abas Ingressos e Conta e o botão "Continuar" do evento abrem um painel de login quando não há sessão.
-4. O painel mostra "Entrar com Google" desativado ("em breve") e "Entrar com e-mail e senha", que abre a tela de login atual.
+3. As abas Ingressos e Conta e o botão "Continuar" do evento abrem a tela "Entre na sua conta" quando não há sessão.
+4. A tela mostra "Entrar com Google" desativado ("em breve") e "Entrar com e-mail e senha", que abre a tela de login atual.
 5. Depois do login, o participante vai para o destino que pediu. Quem estava comprando cai na compra do mesmo evento, com os ingressos que já tinha escolhido.
 6. O organizador, ao fazer login, vai para a área de organizador, como hoje.
 7. Sair da conta (ou perder a sessão) leva para a Início, deslogado.
@@ -59,15 +59,15 @@ O que exige login:
 | Ação | Sem login | Com login |
 |---|---|---|
 | Início, Buscar, detalhe do evento | livre | livre |
-| Aba Ingressos | abre o painel | lista os ingressos |
-| Aba Conta | abre o painel | dados da conta e "Sair" |
-| Botão "Continuar" no evento | abre o painel | vai para `checkout/{id}` |
+| Aba Ingressos | abre a tela de entrada | lista os ingressos |
+| Aba Conta | abre a tela de entrada | dados da conta e "Sair" |
+| Botão "Continuar" no evento | abre a tela de entrada | vai para `checkout/{id}` |
 
 `pagamento/{id}` e `ingresso/{id}` só são alcançáveis depois das ações acima e não ganham verificação própria.
 
-### 3. Painel de login (`ui/auth/LoginSheet.kt`)
+### 3. Tela "Entre na sua conta" (`auth/entrar/{origem}`)
 
-Componente `LoginSheet(origem, onEntrarComEmail, onFechar)`, implementado com o `ModalBottomSheet` do Material 3.
+Revisado em 2026-11-14: o painel (`ModalBottomSheet`) virou uma tela inteira, sem barra de abas, na rota `auth/entrar/{origem}` (`rotaDeEntrada(destino)` monta a rota; `origemDaRota(argumento)` lê a origem, com `Conta` como padrão).
 
 Conteúdo:
 
@@ -77,23 +77,20 @@ Conteúdo:
   - `Ingressos`: "Seus ingressos ficam na sua conta."
   - `Conta`: "Entre para ver seus dados e ingressos."
 - Botão "Entrar com Google", desativado, com a indicação "em breve" e um ícone genérico. Não usa o logo do Google.
-- Botão "Entrar com e-mail e senha": fecha o painel e navega para `auth/login`.
+- Botão "Entrar com e-mail e senha": navega para `auth/login`.
 
-Arrastar para baixo, tocar fora ou usar o Voltar fecha o painel e mantém a pessoa na tela atual (tocar em Ingressos sem login não troca de aba).
-
-O painel não conhece a navegação. Quem o controla é o `ParticipanteNav`.
+"Voltar" (na barra ou do sistema) volta para a tela anterior. Como a rota começa com `auth/`, sair dela sem logar descarta o destino pendente, e o login desempilha a tela junto com as demais rotas `auth/*`.
 
 ### 4. Exigir login e voltar ao destino
 
-O `ParticipanteNav` mantém dois estados com `rememberSaveable`:
+O `ParticipanteNav` mantém com `rememberSaveable`:
 
 - `destinoPendente: String?`: a rota que a pessoa queria abrir (`"checkout/{id}"`, `"ingressos"` ou `"perfil"`).
-- `painelAberto: Boolean`.
 
 Função `exigirLogin(destino)`:
 
 - Com usuário logado: navega direto para o destino (abas com as opções de aba atuais; `checkout/{id}` com navegação normal).
-- Sem usuário: grava `destinoPendente = destino` e abre o painel.
+- Sem usuário: grava `destinoPendente = destino` e navega para `auth/entrar/{origem}`.
 
 As abas Ingressos e Conta e o botão "Continuar" passam a chamar `exigirLogin`. No "Continuar", o `CartDraft` continua sendo gravado antes da chamada, então as quantidades estão disponíveis quando a compra abrir.
 
@@ -102,14 +99,14 @@ Quando `usuario` passa de `null` para um participante:
 1. O app desempilha todas as entradas com rota `auth/*`, voltando para a tela de onde a pessoa saiu.
 2. Se houver `destinoPendente`, navega para ele e o apaga.
 
-Exemplo: Início → `evento/X` → "Continuar" → painel → `auth/login` → login → `checkout/X`. O Voltar a partir da compra leva a `evento/X`.
+Exemplo: Início → `evento/X` → "Continuar" → `auth/entrar/Compra` → `auth/login` → login → `checkout/X`. O Voltar a partir da compra leva a `evento/X`.
 
 O destino pendente sobrevive a todo o caminho de autenticação, inclusive cadastro → código → conta criada → login e recuperação de senha.
 
 Casos de borda:
 
 - **Organizador fez login:** o `Gate` vai para `Organizador`, e o destino pendente se perde junto com a composição do `ParticipanteNav`.
-- **A pessoa desistiu:** se ela fechar o painel, ou sair de todas as telas `auth/*` sem logar, o `destinoPendente` é apagado.
+- **A pessoa desistiu:** se ela sair de todas as telas `auth/*` sem logar, o `destinoPendente` é apagado.
 - **Erro de login:** continua como hoje, com a mensagem na tela de login.
 
 ### 5. Sair da conta e sessão perdida
@@ -145,11 +142,11 @@ Os testes existentes continuam passando.
 ### Manuais no aparelho
 
 1. O app abre na Início, deslogado, e a lista de eventos carrega.
-2. Ingressos e Conta abrem o painel. O botão do Google está desativado. Fechar o painel mantém a aba atual.
-3. Evento → "Continuar" → painel → e-mail e senha → login → cai na compra do mesmo evento, com as quantidades escolhidas. O Voltar leva ao evento.
-4. Cadastro iniciado pelo painel: depois de confirmar o e-mail e fazer login, a pessoa vai para o destino pendente.
+2. Ingressos e Conta abrem a tela de entrada. O botão do Google está desativado. Voltar retorna à aba atual.
+3. Evento → "Continuar" → tela de entrada → e-mail e senha → login → cai na compra do mesmo evento, com as quantidades escolhidas. O Voltar leva ao evento.
+4. Cadastro iniciado pela tela de entrada: depois de confirmar o e-mail e fazer login, a pessoa vai para o destino pendente.
 5. Sair → volta para a Início, deslogado.
-6. Organizador faz login pelo painel → vai para a área de organizador.
+6. Organizador faz login pela tela de entrada → vai para a área de organizador.
 
 ## Riscos
 

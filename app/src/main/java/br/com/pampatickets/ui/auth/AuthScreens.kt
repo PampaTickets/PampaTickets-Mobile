@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,6 +16,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.FilterChip
@@ -51,8 +55,20 @@ import br.com.pampatickets.domain.somenteDigitos
 import br.com.pampatickets.ui.Eyebrow
 import br.com.pampatickets.ui.PampaButton
 import br.com.pampatickets.ui.PampaOutlinedButton
+import br.com.pampatickets.ui.participante.OrigemLogin
+import br.com.pampatickets.ui.participante.origemDaRota
 
 internal fun NavGraphBuilder.rotasDeAutenticacao(nav: NavHostController, vm: AuthViewModel) {
+    composable("auth/entrar/{origem}") { entry ->
+        EntrarScreen(
+            origem = origemDaRota(entry.arguments?.getString("origem")),
+            onEntrarComEmail = {
+                vm.clearMessages()
+                nav.navigate("auth/login") { launchSingleTop = true }
+            },
+            onVoltar = { nav.popBackStack() },
+        )
+    }
     composable("auth/login") { LoginScreen(vm, nav) }
     composable("auth/cadastro") { CadastroScreen(vm, nav) }
     composable("auth/otp") { OtpScreen(vm, nav) }
@@ -74,6 +90,33 @@ private fun AuthScaffold(title: String, onBack: (() -> Unit)?, content: @Composa
             content()
             Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+@Composable
+private fun EntrarScreen(origem: OrigemLogin, onEntrarComEmail: () -> Unit, onVoltar: () -> Unit) {
+    val subtitulo = when (origem) {
+        OrigemLogin.Compra -> "Para comprar ingressos, entre na sua conta."
+        OrigemLogin.Ingressos -> "Seus ingressos ficam na sua conta."
+        OrigemLogin.Conta -> "Entre para ver seus dados e ingressos."
+    }
+    AuthScaffold("Conta", onVoltar) {
+        Eyebrow("PampaTickets")
+        Text("Entre na sua conta", style = MaterialTheme.typography.headlineMedium)
+        Text(subtitulo, style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(
+            onClick = {},
+            enabled = false,
+            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
+        ) {
+            Icon(Icons.Filled.AccountCircle, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("Entrar com Google")
+            Spacer(Modifier.width(8.dp))
+            Text("em breve", style = MaterialTheme.typography.labelSmall)
+        }
+        PampaButton("Entrar com e-mail e senha", onClick = onEntrarComEmail)
     }
 }
 

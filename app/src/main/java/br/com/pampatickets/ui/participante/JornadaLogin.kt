@@ -14,6 +14,12 @@ fun origemDoPainel(destino: String): OrigemLogin = when {
     else -> OrigemLogin.Conta
 }
 
+/** Rota da tela "Entre na sua conta", levando a origem para o subtítulo. */
+fun rotaDeEntrada(destino: String): String = "auth/entrar/${origemDoPainel(destino).name}"
+
+fun origemDaRota(argumento: String?): OrigemLogin =
+    OrigemLogin.entries.firstOrNull { it.name == argumento } ?: OrigemLogin.Conta
+
 fun ehRotaDeAutenticacao(rota: String?): Boolean = rota != null && rota.startsWith("auth/")
 
 fun rotaAposPerderSessao(rotaAtual: String?): String? = if (exigeLogin(rotaAtual)) "inicio" else null

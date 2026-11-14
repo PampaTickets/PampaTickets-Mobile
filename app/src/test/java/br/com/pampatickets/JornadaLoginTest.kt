@@ -6,7 +6,9 @@ import br.com.pampatickets.ui.participante.acaoAoMudarSessao
 import br.com.pampatickets.ui.participante.deveDescartarDestino
 import br.com.pampatickets.ui.participante.ehRotaDeAutenticacao
 import br.com.pampatickets.ui.participante.exigeLogin
+import br.com.pampatickets.ui.participante.origemDaRota
 import br.com.pampatickets.ui.participante.origemDoPainel
+import br.com.pampatickets.ui.participante.rotaDeEntrada
 import br.com.pampatickets.ui.participante.rotaAposPerderSessao
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -32,6 +34,16 @@ class JornadaLoginTest {
         assertEquals(OrigemLogin.Compra, origemDoPainel("pagamento/abc"))
         assertEquals(OrigemLogin.Ingressos, origemDoPainel("ingresso/9"))
         assertEquals(OrigemLogin.Conta, origemDoPainel("qualquer"))
+    }
+
+    @Test fun telaDeEntradaCarregaAOrigem() {
+        assertEquals("auth/entrar/Compra", rotaDeEntrada("checkout/abc"))
+        assertEquals("auth/entrar/Ingressos", rotaDeEntrada("ingressos"))
+        assertEquals("auth/entrar/Conta", rotaDeEntrada("perfil"))
+        assertTrue(ehRotaDeAutenticacao(rotaDeEntrada("perfil")))
+        assertEquals(OrigemLogin.Compra, origemDaRota("Compra"))
+        assertEquals(OrigemLogin.Conta, origemDaRota(null))
+        assertEquals(OrigemLogin.Conta, origemDaRota("invalida"))
     }
 
     @Test fun reconheceRotasDeAutenticacao() {

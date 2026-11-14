@@ -80,7 +80,6 @@ import br.com.pampatickets.AppContainer
 import br.com.pampatickets.data.EventoResponse
 import br.com.pampatickets.data.UsuarioResponse
 import br.com.pampatickets.ui.auth.AuthViewModel
-import br.com.pampatickets.ui.auth.LoginSheet
 import br.com.pampatickets.ui.auth.rotasDeAutenticacao
 import br.com.pampatickets.data.IngressoResponse
 import br.com.pampatickets.data.LoteResponse
@@ -124,7 +123,6 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
     val route = backStack?.destination?.route
     val showBar = route in tabs.map { it.first }
     var destinoPendente by rememberSaveable { mutableStateOf<String?>(null) }
-    var painelAberto by rememberSaveable { mutableStateOf(false) }
     var rotaAnterior by remember { mutableStateOf<String?>(null) }
     var estavaLogado by remember { mutableStateOf(usuario != null) }
     val usuarioAtual by rememberUpdatedState(usuario)
@@ -146,7 +144,7 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
             navegarPara(destino)
         } else {
             destinoPendente = destino
-            painelAberto = true
+            nav.navigate(rotaDeEntrada(destino)) { launchSingleTop = true }
         }
     }
 
@@ -171,7 +169,6 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
             AcaoSessao.VoltarParaInicio -> {
                 nav.popBackStack("inicio", inclusive = false)
                 destinoPendente = null
-                painelAberto = false
             }
             AcaoSessao.Nenhuma -> Unit
         }
@@ -226,22 +223,6 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
                 IngressoDetalheRoute(container, entry.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() })
             }
         }
-    }
-
-    val destino = destinoPendente
-    if (painelAberto && destino != null) {
-        LoginSheet(
-            origem = origemDoPainel(destino),
-            onEntrarComEmail = {
-                painelAberto = false
-                authVm.clearMessages()
-                nav.navigate("auth/login") { launchSingleTop = true }
-            },
-            onFechar = {
-                painelAberto = false
-                destinoPendente = null
-            },
-        )
     }
 }
 
