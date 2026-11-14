@@ -184,7 +184,7 @@ private fun PainelRoute(container: AppContainer) {
                 Text("Ingressos ${resumo.totalIngressos}", fontFamily = JetBrainsMonoFontFamily)
                 Text("Check-ins ${resumo.totalCheckins}", fontFamily = JetBrainsMonoFontFamily)
                 Text("Comparecimento ${"%.0f".format(resumo.taxaComparecimento)}%", fontFamily = JetBrainsMonoFontFamily)
-                PampaOutlinedButton("Baixar PDF") { vm.baixarPdf(context) }
+                PampaOutlinedButton("Baixar PDF", onClick = { vm.baixarPdf(context) })
             }
             state.pdfError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Card(Modifier.fillMaxWidth()) {

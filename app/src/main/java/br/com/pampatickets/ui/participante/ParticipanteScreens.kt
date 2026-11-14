@@ -24,9 +24,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.text.KeyboardOptions
@@ -54,6 +54,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -77,6 +78,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import br.com.pampatickets.AppContainer
 import br.com.pampatickets.data.EventoResponse
+import br.com.pampatickets.data.UsuarioResponse
+import br.com.pampatickets.ui.auth.AuthViewModel
+import br.com.pampatickets.ui.auth.rotasDeAutenticacao
 import br.com.pampatickets.data.IngressoResponse
 import br.com.pampatickets.data.LoteResponse
 import br.com.pampatickets.data.MetodoPagamento
@@ -103,20 +107,77 @@ import br.com.pampatickets.ui.theme.JetBrainsMonoFontFamily
 import br.com.pampatickets.ui.theme.LocalPampaCustomColors
 import java.time.Instant
 
-private val tabs = listOf("inicio" to "Início", "buscar" to "Buscar", "ingressos" to "Ingressos", "perfil" to "Perfil")
+private val tabs = listOf("inicio" to "Início", "buscar" to "Buscar", "ingressos" to "Ingressos", "perfil" to "Conta")
 private val tabIcons = mapOf(
     "inicio" to Icons.Filled.Home,
     "buscar" to Icons.Filled.Search,
     "ingressos" to Icons.Filled.ConfirmationNumber,
-    "perfil" to Icons.Filled.Person,
+    "perfil" to Icons.Filled.AccountCircle,
 )
 
 @Composable
-fun ParticipanteNav(container: AppContainer) {
+fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
     val nav = rememberNavController()
+    val authVm: AuthViewModel = viewModel(factory = container.authFactory)
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
     val showBar = route in tabs.map { it.first }
+    var destinoPendente by rememberSaveable { mutableStateOf<String?>(null) }
+    var rotaAnterior by remember { mutableStateOf<String?>(null) }
+    var estavaLogado by remember { mutableStateOf(usuario != null) }
+    val usuarioAtual by rememberUpdatedState(usuario)
+
+    fun navegarPara(destino: String) {
+        if (destino == "ingressos" || destino == "perfil") {
+            nav.navigate(destino) {
+                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        } else {
+            nav.navigate(destino)
+        }
+    }
+
+    fun exigirLogin(destino: String) {
+        if (usuarioAtual != null) {
+            navegarPara(destino)
+        } else {
+            destinoPendente = destino
+            nav.navigate(rotaDeEntrada(destino)) { launchSingleTop = true }
+        }
+    }
+
+    LaunchedEffect(route) {
+        if (deveDescartarDestino(rotaAnterior, route, usuario != null)) destinoPendente = null
+        rotaAnterior = route
+    }
+
+    LaunchedEffect(usuario?.id) {
+        val rotaAtual = nav.currentBackStackEntry?.destination?.route
+        val acao = acaoAoMudarSessao(estavaLogado, usuario != null, rotaAtual, destinoPendente)
+        val perdeuSessao = estavaLogado && usuario == null
+        estavaLogado = usuario != null
+        when (acao) {
+            is AcaoSessao.SairDaAutenticacao -> {
+                while (ehRotaDeAutenticacao(nav.currentBackStackEntry?.destination?.route)) {
+                    if (!nav.popBackStack()) break
+                }
+                destinoPendente = null
+                acao.destino?.let(::navegarPara)
+            }
+            AcaoSessao.VoltarParaInicio -> {
+                nav.popBackStack("inicio", inclusive = false)
+                destinoPendente = null
+            }
+            AcaoSessao.Nenhuma -> Unit
+        }
+        if (perdeuSessao) {
+            // Descarta o estado salvo das abas para o próximo login não restaurar telas do usuário anterior.
+            listOf("ingressos", "perfil").forEach { nav.clearBackStack(it) }
+        }
+    }
+
     Scaffold(
         bottomBar = {
             if (showBar) {
@@ -125,10 +186,14 @@ fun ParticipanteNav(container: AppContainer) {
                         NavigationBarItem(
                             selected = route == id,
                             onClick = {
-                                nav.navigate(id) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
+                                if (exigeLogin(id)) {
+                                    exigirLogin(id)
+                                } else {
+                                    nav.navigate(id) {
+                                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
                                 }
                             },
                             label = { Text(label) },
@@ -140,12 +205,13 @@ fun ParticipanteNav(container: AppContainer) {
         },
     ) { padding ->
         NavHost(nav, startDestination = "inicio", modifier = Modifier.padding(padding)) {
+            rotasDeAutenticacao(nav, authVm)
             composable("inicio") { HomeRoute(container, nav, busca = false) }
             composable("buscar") { HomeRoute(container, nav, busca = true) }
             composable("ingressos") { IngressosRoute(container, nav) }
             composable("perfil") { PerfilRoute(container) }
             composable("evento/{id}") { entry ->
-                EventoRoute(container, nav, entry.arguments?.getString("id").orEmpty())
+                EventoRoute(container, nav, entry.arguments?.getString("id").orEmpty(), onContinuar = ::exigirLogin)
             }
             composable("checkout/{id}") { entry ->
                 CheckoutRoute(container, nav, entry.arguments?.getString("id").orEmpty())
@@ -222,7 +288,7 @@ private fun EventoCard(evento: EventoResponse, onClick: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EventoRoute(container: AppContainer, nav: NavHostController, id: String) {
+private fun EventoRoute(container: AppContainer, nav: NavHostController, id: String, onContinuar: (String) -> Unit) {
     val vm: EventoViewModel = viewModel(key = id, factory = container.eventoFactory(id))
     val state by vm.state.collectAsState()
     val agora = remember { Instant.now() }
@@ -256,7 +322,7 @@ private fun EventoRoute(container: AppContainer, nav: NavHostController, id: Str
                         {
                             container.cart.eventoId = evento.id
                             container.cart.quantidades = state.quantidades
-                            nav.navigate("checkout/${evento.id}")
+                            onContinuar("checkout/${evento.id}")
                         },
                         enabled = evento.status == StatusEvento.PUBLICADO && state.quantidades.any { it.value > 0 },
                     )
@@ -308,7 +374,7 @@ private fun CheckoutRoute(container: AppContainer, nav: NavHostController, event
             InfoRow("Comprador", state.compradorNome)
             InfoRow("Documento", state.compradorDocumento)
             OutlinedTextField(cupom, { cupom = it }, label = { Text("Cupom") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-            PampaOutlinedButton("Validar cupom") { vm.validarCupom(cupom) }
+            PampaOutlinedButton("Validar cupom", onClick = { vm.validarCupom(cupom) })
             state.cupom?.let {
                 InfoRow("Desconto", formatarReaisSempre(it.valorDescontoAplicado))
                 InfoRow("Total", formatarReais(it.valorFinal))
@@ -370,20 +436,20 @@ private fun PagamentoRoute(container: AppContainer, nav: NavHostController, pedi
                 })
             }
             boleto?.bankSlipUrl?.let { url ->
-                PampaOutlinedButton("Abrir boleto") { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
+                PampaOutlinedButton("Abrir boleto", onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) })
             }
             val metodo = status?.metodo
             if (metodo == MetodoPagamento.CREDIT_CARD || (metodo == null && pix == null && boleto == null)) {
                 invoice?.let { url ->
-                    PampaButton("Abrir pagamento") {
+                    PampaButton("Abrir pagamento", onClick = {
                         CustomTabsIntent.Builder().build().launchUrl(context, url.toUri())
-                    }
+                    })
                 }
             }
             if (status?.statusPagamento == StatusPagamento.APROVADO) {
-                PampaButton("Ver ingressos") {
+                PampaButton("Ver ingressos", onClick = {
                     nav.navigate("ingressos") { popUpTo("inicio") }
-                }
+                })
             }
         }
     }
@@ -494,15 +560,15 @@ private fun IngressoDetalheRoute(container: AppContainer, id: String, onBack: ()
             }
             Text(if (ingresso.pdfUrl.isNullOrBlank()) "PDF em geração…" else "PDF disponível")
             ingresso.pdfUrl?.let { url ->
-                PampaOutlinedButton("Baixar PDF") { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
+                PampaOutlinedButton("Baixar PDF", onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) })
             }
             Text(if (ingresso.certificadoUrl.isNullOrBlank()) "Certificado liberado depois do check-in." else "Certificado disponível")
             ingresso.certificadoUrl?.let { url ->
-                PampaOutlinedButton("Baixar certificado") { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
+                PampaOutlinedButton("Baixar certificado", onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) })
             }
             if (ingresso.reembolsoSolicitado) Text("Reembolso solicitado.")
             if (vm.podeReembolsar(ingresso)) {
-                PampaOutlinedButton("Solicitar reembolso") { sheet = true }
+                PampaOutlinedButton("Solicitar reembolso", onClick = { sheet = true })
             }
             mensagem?.let { Text(it) }
             pedido?.let { InfoRow("Pedido", it.status.name) }

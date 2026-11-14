@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,7 +15,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -27,36 +36,46 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import br.com.pampatickets.AppContainer
 import br.com.pampatickets.data.PerfilUsuario
 import br.com.pampatickets.domain.mascararCelular
 import br.com.pampatickets.domain.mascararCpfCnpj
+import br.com.pampatickets.domain.posicaoCrua
+import br.com.pampatickets.domain.posicaoNaMascara
 import br.com.pampatickets.domain.somenteDigitos
 import br.com.pampatickets.ui.Eyebrow
 import br.com.pampatickets.ui.PampaButton
 import br.com.pampatickets.ui.PampaOutlinedButton
+import br.com.pampatickets.ui.participante.OrigemLogin
+import br.com.pampatickets.ui.participante.origemDaRota
 
-@Composable
-fun AuthNav(container: AppContainer) {
-    val nav = rememberNavController()
-    val vm: AuthViewModel = viewModel(factory = container.authFactory)
-    NavHost(nav, startDestination = "login") {
-        composable("login") { LoginScreen(vm, nav) }
-        composable("cadastro") { CadastroScreen(vm, nav) }
-        composable("otp") { OtpScreen(vm, nav) }
-        composable("criada") { ContaCriadaScreen(nav) }
-        composable("forgot") { ForgotScreen(vm, nav) }
-        composable("codigo") { CodigoResetScreen(vm, nav) }
-        composable("nova") { NovaSenhaScreen(vm, nav) }
+internal fun NavGraphBuilder.rotasDeAutenticacao(nav: NavHostController, vm: AuthViewModel) {
+    composable("auth/entrar/{origem}") { entry ->
+        EntrarScreen(
+            origem = origemDaRota(entry.arguments?.getString("origem")),
+            onEntrarComEmail = {
+                vm.clearMessages()
+                nav.navigate("auth/login") { launchSingleTop = true }
+            },
+            onVoltar = { nav.popBackStack() },
+        )
     }
+    composable("auth/login") { LoginScreen(vm, nav) }
+    composable("auth/cadastro") { CadastroScreen(vm, nav) }
+    composable("auth/otp") { OtpScreen(vm, nav) }
+    composable("auth/criada") { ContaCriadaScreen(nav) }
+    composable("auth/forgot") { ForgotScreen(vm, nav) }
+    composable("auth/codigo") { CodigoResetScreen(vm, nav) }
+    composable("auth/nova") { NovaSenhaScreen(vm, nav) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,19 +94,46 @@ private fun AuthScaffold(title: String, onBack: (() -> Unit)?, content: @Composa
 }
 
 @Composable
+private fun EntrarScreen(origem: OrigemLogin, onEntrarComEmail: () -> Unit, onVoltar: () -> Unit) {
+    val subtitulo = when (origem) {
+        OrigemLogin.Compra -> "Para comprar ingressos, entre na sua conta."
+        OrigemLogin.Ingressos -> "Seus ingressos ficam na sua conta."
+        OrigemLogin.Conta -> "Entre para ver seus dados e ingressos."
+    }
+    AuthScaffold("Conta", onVoltar) {
+        Eyebrow("PampaTickets")
+        Text("Entre na sua conta", style = MaterialTheme.typography.headlineMedium)
+        Text(subtitulo, style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(
+            onClick = {},
+            enabled = false,
+            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
+        ) {
+            Icon(Icons.Filled.AccountCircle, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("Entrar com Google")
+            Spacer(Modifier.width(8.dp))
+            Text("em breve", style = MaterialTheme.typography.labelSmall)
+        }
+        PampaButton("Entrar com e-mail e senha", onClick = onEntrarComEmail)
+    }
+}
+
+@Composable
 private fun LoginScreen(vm: AuthViewModel, nav: NavHostController) {
     val state by vm.state.collectAsState()
     var email by rememberSaveable { mutableStateOf("") }
     var senha by rememberSaveable { mutableStateOf("") }
-    AuthScaffold("Entrar", null) {
+    AuthScaffold("Entrar", { nav.popBackStack() }) {
         Eyebrow("PampaTickets")
         Text("Bem-vindo de volta", style = MaterialTheme.typography.headlineMedium)
         Field("E-mail", email, { email = it }, KeyboardType.Email)
         Field("Senha", senha, { senha = it }, KeyboardType.Password, password = true)
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         PampaButton("Entrar", { vm.login(email, senha) }, enabled = email.contains("@") && senha.length >= 8, loading = state.loading)
-        PampaOutlinedButton("Criar conta") { nav.navigate("cadastro") }
-        TextButton({ nav.navigate("forgot") }, Modifier.fillMaxWidth()) { Text("Esqueci a senha") }
+        PampaOutlinedButton("Criar conta", onClick = { nav.navigate("auth/cadastro") })
+        TextButton({ nav.navigate("auth/forgot") }, Modifier.fillMaxWidth()) { Text("Esqueci a senha") }
     }
 }
 
@@ -112,12 +158,13 @@ private fun CadastroScreen(vm: AuthViewModel, nav: NavHostController) {
             }
             Field("Nome", nome, { nome = it }, KeyboardType.Text)
             Field("E-mail", email, { email = it }, KeyboardType.Email)
-            Field("CPF ou CNPJ", documento, { documento = mascararCpfCnpj(it) }, KeyboardType.Number)
-            Field("Celular", celular, { celular = mascararCelular(it) }, KeyboardType.Phone)
+            // O estado guarda só os dígitos; a máscara é aplicada na exibição para o cursor não se perder.
+            Field("CPF ou CNPJ", documento, { documento = somenteDigitos(it).take(14) }, KeyboardType.Number, mascara = MascaraCpfCnpj)
+            Field("Celular", celular, { celular = somenteDigitos(it).take(11) }, KeyboardType.Phone, mascara = MascaraCelular)
             PampaButton(
                 "Continuar",
                 { passo = 2 },
-                enabled = nome.trim().length >= 2 && email.contains("@") && somenteDigitos(documento).length in setOf(11, 14) && somenteDigitos(celular).length in 10..11,
+                enabled = nome.trim().length >= 2 && email.contains("@") && documento.length in setOf(11, 14) && celular.length in 10..11,
             )
         } else {
             Field("Senha", senha, { senha = it.take(72) }, KeyboardType.Password, password = true)
@@ -130,9 +177,9 @@ private fun CadastroScreen(vm: AuthViewModel, nav: NavHostController) {
             PampaButton(
                 "Criar conta",
                 {
-                    vm.cadastrar(nome, email, documento, somenteDigitos(celular), senha, perfilEnum) {
+                    vm.cadastrar(nome, email, mascararCpfCnpj(documento), celular, senha, perfilEnum) {
                         vm.pendingEmail = email.trim()
-                        nav.navigate("otp")
+                        nav.navigate("auth/otp")
                     }
                 },
                 enabled = senha.length in 8..72 && termos,
@@ -152,7 +199,7 @@ private fun OtpScreen(vm: AuthViewModel, nav: NavHostController) {
         Field("Código", codigo, { codigo = somenteDigitos(it).take(6) }, KeyboardType.Number)
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         state.info?.let { Text(it) }
-        PampaButton("Confirmar", { vm.confirmar(email, codigo) { nav.navigate("criada") { popUpTo("login") } } }, enabled = codigo.length == 6, loading = state.loading)
+        PampaButton("Confirmar", { vm.confirmar(email, codigo) { nav.navigate("auth/criada") { popUpTo("auth/login") } } }, enabled = codigo.length == 6, loading = state.loading)
         TextButton({ vm.reenviar(email) }) { Text("Reenviar código") }
     }
 }
@@ -161,7 +208,7 @@ private fun OtpScreen(vm: AuthViewModel, nav: NavHostController) {
 private fun ContaCriadaScreen(nav: NavHostController) {
     AuthScaffold("Conta criada", null) {
         Text("E-mail confirmado. Entre com a senha que você escolheu.", style = MaterialTheme.typography.headlineMedium)
-        PampaButton("Ir para o login") { nav.navigate("login") { popUpTo("login") { inclusive = true } } }
+        PampaButton("Ir para o login", onClick = { nav.navigate("auth/login") { popUpTo("auth/login") { inclusive = true } } })
     }
 }
 
@@ -173,7 +220,7 @@ private fun ForgotScreen(vm: AuthViewModel, nav: NavHostController) {
         Text("O código chega por e-mail.", style = MaterialTheme.typography.bodyLarge)
         Field("E-mail", email, { email = it }, KeyboardType.Email)
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        PampaButton("Enviar código", { vm.solicitarRecuperacao(email) { vm.pendingEmail = email.trim(); nav.navigate("codigo") } }, enabled = email.contains("@"), loading = state.loading)
+        PampaButton("Enviar código", { vm.solicitarRecuperacao(email) { vm.pendingEmail = email.trim(); nav.navigate("auth/codigo") } }, enabled = email.contains("@"), loading = state.loading)
     }
 }
 
@@ -187,7 +234,7 @@ private fun CodigoResetScreen(vm: AuthViewModel, nav: NavHostController) {
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         PampaButton(
             "Validar",
-            { vm.validarCodigo(email, codigo) { token -> vm.pendingToken = token; nav.navigate("nova") } },
+            { vm.validarCodigo(email, codigo) { token -> vm.pendingToken = token; nav.navigate("auth/nova") } },
             enabled = codigo.length == 6,
             loading = state.loading,
         )
@@ -205,7 +252,7 @@ private fun NovaSenhaScreen(vm: AuthViewModel, nav: NavHostController) {
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         PampaButton(
             "Salvar senha",
-            { vm.redefinir(email, token, senha) { nav.navigate("login") { popUpTo("login") { inclusive = true } } } },
+            { vm.redefinir(email, token, senha) { nav.navigate("auth/login") { popUpTo("auth/login") { inclusive = true } } } },
             enabled = senha.length in 8..72,
             loading = state.loading,
         )
@@ -219,14 +266,47 @@ private fun Field(
     onChange: (String) -> Unit,
     keyboard: KeyboardType,
     password: Boolean = false,
+    mascara: VisualTransformation? = null,
 ) {
+    var senhaVisivel by rememberSaveable { mutableStateOf(false) }
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
         label = { Text(label) },
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
-        visualTransformation = if (password) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
+        trailingIcon = if (password) {
+            {
+                IconButton(onClick = { senhaVisivel = !senhaVisivel }) {
+                    Icon(
+                        imageVector = if (senhaVisivel) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                        contentDescription = if (senhaVisivel) "Ocultar senha" else "Mostrar senha",
+                    )
+                }
+            }
+        } else {
+            null
+        },
+        visualTransformation = when {
+            password && !senhaVisivel -> PasswordVisualTransformation()
+            mascara != null -> mascara
+            else -> VisualTransformation.None
+        },
         keyboardOptions = KeyboardOptions(keyboardType = keyboard),
     )
 }
+
+/** Exibe dígitos crus com máscara, mantendo o cursor na posição certa. */
+private class MascaraNumerica(private val mascarar: (String) -> String) : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val mascarado = mascarar(text.text)
+        val mapeamento = object : OffsetMapping {
+            override fun originalToTransformed(offset: Int) = posicaoNaMascara(mascarado, offset)
+            override fun transformedToOriginal(offset: Int) = posicaoCrua(mascarado, offset)
+        }
+        return TransformedText(AnnotatedString(mascarado), mapeamento)
+    }
+}
+
+private val MascaraCpfCnpj = MascaraNumerica(::mascararCpfCnpj)
+private val MascaraCelular = MascaraNumerica(::mascararCelular)

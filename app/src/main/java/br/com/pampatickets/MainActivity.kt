@@ -19,7 +19,6 @@ import br.com.pampatickets.data.PerfilUsuario
 import br.com.pampatickets.data.SessionStore
 import br.com.pampatickets.data.UsuarioResponse
 import br.com.pampatickets.ui.CoxilhaBackdrop
-import br.com.pampatickets.ui.auth.AuthNav
 import br.com.pampatickets.ui.organizador.OrganizadorNav
 import br.com.pampatickets.ui.participante.ParticipanteNav
 import br.com.pampatickets.ui.theme.PampaTicketsTheme
@@ -37,35 +36,33 @@ class MainActivity : ComponentActivity() {
             val vm: GateViewModel = viewModel(factory = factory { GateViewModel(container.session) })
             val gate by vm.gate.collectAsState()
             when (val atual = gate) {
-                Gate.Loading -> PampaTicketsTheme(PersonaTheme.Marca) { Splash() }
-                Gate.Out -> PampaTicketsTheme(PersonaTheme.Marca) { AuthNav(container) }
-                is Gate.In -> {
-                    if (atual.usuario.perfil == PerfilUsuario.ORGANIZADOR) {
-                        OrganizadorNav(container)
-                    } else {
-                        PampaTicketsTheme(PersonaTheme.Participante) { ParticipanteNav(container) }
-                    }
-                }
+                Gate.Carregando -> PampaTicketsTheme(PersonaTheme.Marca) { Splash() }
+                is Gate.Publico -> PampaTicketsTheme(PersonaTheme.Participante) { ParticipanteNav(container, atual.usuario) }
+                is Gate.Organizador -> OrganizadorNav(container)
             }
         }
     }
 }
 
 sealed interface Gate {
-    data object Loading : Gate
-    data object Out : Gate
-    data class In(val usuario: UsuarioResponse) : Gate
+    data object Carregando : Gate
+    data class Publico(val usuario: UsuarioResponse?) : Gate
+    data class Organizador(val usuario: UsuarioResponse) : Gate
 }
 
 class GateViewModel(session: SessionStore) : ViewModel() {
-    private val _gate = MutableStateFlow<Gate>(Gate.Loading)
+    private val _gate = MutableStateFlow<Gate>(Gate.Carregando)
     val gate: StateFlow<Gate> = _gate
 
     init {
         viewModelScope.launch {
             session.load()
             session.usuario.collect { usuario ->
-                _gate.value = if (usuario == null) Gate.Out else Gate.In(usuario)
+                _gate.value = when {
+                    usuario == null -> Gate.Publico(null)
+                    usuario.perfil == PerfilUsuario.ORGANIZADOR -> Gate.Organizador(usuario)
+                    else -> Gate.Publico(usuario)
+                }
             }
         }
     }

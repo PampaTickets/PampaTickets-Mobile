@@ -11,7 +11,10 @@ import br.com.pampatickets.domain.estadoLote
 import br.com.pampatickets.domain.formatarDataCurta
 import br.com.pampatickets.domain.formatarDataLonga
 import br.com.pampatickets.domain.formatarReais
+import br.com.pampatickets.domain.mascararCelular
 import br.com.pampatickets.domain.mascararCpfCnpj
+import br.com.pampatickets.domain.posicaoCrua
+import br.com.pampatickets.domain.posicaoNaMascara
 import br.com.pampatickets.domain.resultadoCheckin
 import java.time.Instant
 import java.time.ZoneId
@@ -80,5 +83,45 @@ class RegrasTest {
     @Test
     fun mascaraCpf() {
         assertEquals("111.444.777-35", mascararCpfCnpj("11144477735"))
+    }
+
+    @Test
+    fun cursorAvancaAposSeparadorNoCpf() {
+        val mascarado = mascararCpfCnpj("1114")
+        assertEquals("111.4", mascarado)
+        assertEquals(5, posicaoNaMascara(mascarado, 4))
+        assertEquals(3, posicaoNaMascara(mascarado, 3))
+        assertEquals(0, posicaoNaMascara(mascarado, 0))
+        assertEquals(3, posicaoCrua(mascarado, 4))
+        assertEquals(4, posicaoCrua(mascarado, 5))
+    }
+
+    @Test
+    fun cursorNoFimDoCelularCompleto() {
+        val mascarado = mascararCelular("54999990000")
+        assertEquals("(54) 99999-0000", mascarado)
+        assertEquals(mascarado.length, posicaoNaMascara(mascarado, 11))
+        assertEquals(11, posicaoCrua(mascarado, mascarado.length))
+        assertEquals(2, posicaoCrua(mascarado, 4))
+        assertEquals(3, posicaoNaMascara(mascarado, 2))
+    }
+
+    @Test
+    fun mapeamentoDeCursorEhConsistenteParaTodasAsPosicoes() {
+        listOf(
+            mascararCpfCnpj("11144477735"),
+            mascararCpfCnpj("11222333000181"),
+            mascararCelular("5499990000"),
+            mascararCelular("54999990000"),
+        ).forEach { mascarado ->
+            val total = mascarado.count { it.isDigit() }
+            for (i in 0..total) {
+                assertEquals(i, posicaoCrua(mascarado, posicaoNaMascara(mascarado, i)))
+                assertTrue(posicaoNaMascara(mascarado, i) in 0..mascarado.length)
+            }
+            for (t in 0..mascarado.length) {
+                assertTrue(posicaoCrua(mascarado, t) in 0..total)
+            }
+        }
     }
 }

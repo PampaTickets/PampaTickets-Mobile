@@ -72,6 +72,22 @@ fun mascararCpfCnpj(digitos: String): String {
     }
 }
 
+/**
+ * Mapeia a posição do cursor entre o texto cru (só dígitos) e o texto mascarado.
+ * Funciona para qualquer máscara que só insere caracteres não numéricos e mantém os dígitos em ordem.
+ */
+fun posicaoNaMascara(mascarado: String, posicaoCrua: Int): Int {
+    if (posicaoCrua <= 0) return 0
+    var digitos = 0
+    mascarado.forEachIndexed { index, c ->
+        if (c.isDigit() && ++digitos == posicaoCrua) return index + 1
+    }
+    return mascarado.length
+}
+
+fun posicaoCrua(mascarado: String, posicaoNaMascara: Int): Int =
+    mascarado.take(posicaoNaMascara.coerceIn(0, mascarado.length)).count { it.isDigit() }
+
 fun mascararCelular(digitos: String): String {
     val d = somenteDigitos(digitos).take(11)
     return buildString {
