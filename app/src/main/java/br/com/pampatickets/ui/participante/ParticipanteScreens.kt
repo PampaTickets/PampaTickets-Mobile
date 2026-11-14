@@ -54,6 +54,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -126,6 +127,7 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
     var painelAberto by rememberSaveable { mutableStateOf(false) }
     var rotaAnterior by remember { mutableStateOf<String?>(null) }
     var estavaLogado by remember { mutableStateOf(usuario != null) }
+    val usuarioAtual by rememberUpdatedState(usuario)
 
     fun navegarPara(destino: String) {
         if (destino == "ingressos" || destino == "perfil") {
@@ -140,7 +142,7 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
     }
 
     fun exigirLogin(destino: String) {
-        if (usuario != null) {
+        if (usuarioAtual != null) {
             navegarPara(destino)
         } else {
             destinoPendente = destino
@@ -156,6 +158,7 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
     LaunchedEffect(usuario?.id) {
         val rotaAtual = nav.currentBackStackEntry?.destination?.route
         val acao = acaoAoMudarSessao(estavaLogado, usuario != null, rotaAtual, destinoPendente)
+        val perdeuSessao = estavaLogado && usuario == null
         estavaLogado = usuario != null
         when (acao) {
             is AcaoSessao.SairDaAutenticacao -> {
@@ -165,8 +168,16 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
                 destinoPendente = null
                 acao.destino?.let(::navegarPara)
             }
-            AcaoSessao.VoltarParaInicio -> Unit // Task 5
+            AcaoSessao.VoltarParaInicio -> {
+                nav.popBackStack("inicio", inclusive = false)
+                destinoPendente = null
+                painelAberto = false
+            }
             AcaoSessao.Nenhuma -> Unit
+        }
+        if (perdeuSessao) {
+            // Descarta o estado salvo das abas para o próximo login não restaurar telas do usuário anterior.
+            listOf("ingressos", "perfil").forEach { nav.clearBackStack(it) }
         }
     }
 
