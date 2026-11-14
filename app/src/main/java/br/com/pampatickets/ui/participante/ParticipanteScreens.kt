@@ -99,6 +99,7 @@ import br.com.pampatickets.ui.DateBlock
 import br.com.pampatickets.ui.EventCover
 import br.com.pampatickets.ui.InfoRow
 import br.com.pampatickets.ui.PampaButton
+import br.com.pampatickets.ui.PampaLogo
 import br.com.pampatickets.ui.PampaOutlinedButton
 import br.com.pampatickets.ui.PriceText
 import br.com.pampatickets.ui.StatusMessage
@@ -239,7 +240,7 @@ private fun HomeRoute(container: AppContainer, nav: NavHostController, busca: Bo
             evento.nome.contains(texto, true) || evento.local.contains(texto, true)
         }
     }
-    Scaffold(topBar = { TopAppBar(title = { Text(if (busca) "Buscar" else "Início") }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { if (busca) Text("Buscar") else PampaLogo() }) }) { padding ->
         Column(Modifier.padding(padding)) {
             if (busca) {
                 OutlinedTextField(

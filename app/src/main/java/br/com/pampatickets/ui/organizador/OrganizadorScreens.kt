@@ -220,7 +220,7 @@ private fun ScannerRoute(container: AppContainer) {
         }
     }
     Scaffold(topBar = { TopAppBar(title = { Text(state.eventoNome ?: "Scanner") }) }) { padding ->
-        Box(Modifier.padding(padding).fillMaxSize().background(Color(0xFF111413))) {
+        Box(Modifier.padding(padding).fillMaxSize().background(Color(0xFF0B0D0C))) {
             if (!state.eventoCarregado) {
                 Box(Modifier.fillMaxSize())
             } else if (state.eventoId == null) {
@@ -250,7 +250,7 @@ private fun ScannerRoute(container: AppContainer) {
 private fun ResultadoTela(state: ScannerUi, onContinue: () -> Unit) {
     val ok = state.resultado == ResultadoCheckin.Valido
     Column(
-        Modifier.fillMaxSize().background(if (ok) Color(0xFF1B3B18) else Color(0xFF3B1212)).padding(24.dp),
+        Modifier.fillMaxSize().background(if (ok) Color(0xFF234500) else Color(0xFF3B1212)).padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

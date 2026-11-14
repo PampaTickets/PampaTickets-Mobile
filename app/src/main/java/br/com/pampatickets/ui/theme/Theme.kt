@@ -19,13 +19,12 @@ enum class PersonaTheme { Marca, Participante, Organizador, Scanner }
 data class PampaCustomColors(
     val highlight: Color,
     val sageTint: Color,
-    val coxilhaStroke: Color,
     val qrBackground: Color,
     val qrCodeColor: Color,
 )
 
 val LocalPampaCustomColors = staticCompositionLocalOf {
-    PampaCustomColors(Color.Unspecified, Color.Unspecified, Color.Unspecified, Color.Unspecified, Color.Unspecified)
+    PampaCustomColors(Color.Unspecified, Color.Unspecified, Color.Unspecified, Color.Unspecified)
 }
 
 private val DarkScheme = darkColorScheme(
@@ -33,9 +32,24 @@ private val DarkScheme = darkColorScheme(
     onPrimary = PampaGreenOnDark,
     primaryContainer = PampaPrimaryContainerDark,
     onPrimaryContainer = PampaOnPrimaryContainerDark,
+    // Sem estas, o Material usa o roxo padrão (ex.: indicador da aba selecionada).
+    secondary = PampaGreenDark,
+    onSecondary = PampaGreenOnDark,
+    secondaryContainer = PampaPrimaryContainerDark,
+    onSecondaryContainer = PampaOnPrimaryContainerDark,
+    tertiary = PampaGreenDark,
+    onTertiary = PampaGreenOnDark,
+    tertiaryContainer = PampaPrimaryContainerDark,
+    onTertiaryContainer = PampaOnPrimaryContainerDark,
+    surfaceTint = PampaGreenDark,
+    surfaceVariant = DarkSurfaceContainerHigh,
+    surfaceContainerLow = DarkSurfaceContainer,
+    surfaceContainerHighest = DarkSurfaceContainerHigh,
     background = DarkBackground,
     surface = DarkSurface,
-    onSurface = Color.White,
+    onBackground = DarkOnSurface,
+    onSurface = DarkOnSurface,
+    onSurfaceVariant = DarkOnSurfaceVariant,
     surfaceContainer = DarkSurfaceContainer,
     surfaceContainerHigh = DarkSurfaceContainerHigh,
     surfaceContainerLowest = DarkSurfaceDim,
@@ -50,9 +64,24 @@ private val LightScheme = lightColorScheme(
     onPrimary = PampaGreenOnLight,
     primaryContainer = PampaPrimaryContainerLight,
     onPrimaryContainer = PampaOnPrimaryContainerLight,
+    // Sem estas, o Material usa o roxo padrão (ex.: indicador da aba selecionada).
+    secondary = PampaGreenLight,
+    onSecondary = PampaGreenOnLight,
+    secondaryContainer = PampaPrimaryContainerLight,
+    onSecondaryContainer = PampaOnPrimaryContainerLight,
+    tertiary = PampaGreenLight,
+    onTertiary = PampaGreenOnLight,
+    tertiaryContainer = PampaPrimaryContainerLight,
+    onTertiaryContainer = PampaOnPrimaryContainerLight,
+    surfaceTint = PampaGreenLight,
+    surfaceVariant = LightSurfaceContainerHigh,
+    surfaceContainerLow = LightSurfaceContainer,
+    surfaceContainerHighest = LightSurfaceContainerHigh,
     background = LightBackground,
     surface = LightSurface,
+    onBackground = OnSurfaceLight,
     onSurface = OnSurfaceLight,
+    onSurfaceVariant = OnSurfaceVariantLight,
     surfaceContainer = LightSurfaceContainer,
     surfaceContainerHigh = LightSurfaceContainerHigh,
     surfaceContainerLowest = LightSurfaceDim,
@@ -70,9 +99,9 @@ fun PampaTicketsTheme(
     val dark = persona != PersonaTheme.Organizador
     val scheme = if (dark) DarkScheme else LightScheme
     val custom = if (dark) {
-        PampaCustomColors(PampaGoldDark, SageTintDark, CoxilhaStrokeDark, Color.White, Color(0xFF0C140A))
+        PampaCustomColors(PampaGoldDark, SageTintDark, Color.White, Color(0xFF0C140A))
     } else {
-        PampaCustomColors(PampaGoldLight, SageTintLight, CoxilhaStrokeLight, Color.White, Color(0xFF0C140A))
+        PampaCustomColors(PampaGoldLight, SageTintLight, Color.White, Color(0xFF0C140A))
     }
     val view = LocalView.current
     if (!view.isInEditMode) {

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cor do miolo do ícone da marca (brand-src/icon-app.png da landing) -->
+    <color name="ic_launcher_background">#090909</color>
+</resources>
