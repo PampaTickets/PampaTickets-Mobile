@@ -52,7 +52,7 @@ import br.com.pampatickets.ui.Eyebrow
 import br.com.pampatickets.ui.PampaButton
 import br.com.pampatickets.ui.PampaOutlinedButton
 
-fun NavGraphBuilder.rotasDeAutenticacao(nav: NavHostController, vm: AuthViewModel) {
+internal fun NavGraphBuilder.rotasDeAutenticacao(nav: NavHostController, vm: AuthViewModel) {
     composable("auth/login") { LoginScreen(vm, nav) }
     composable("auth/cadastro") { CadastroScreen(vm, nav) }
     composable("auth/otp") { OtpScreen(vm, nav) }

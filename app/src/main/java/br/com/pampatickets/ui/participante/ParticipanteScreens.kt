@@ -234,7 +234,8 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
             origem = origemDoPainel(destino),
             onEntrarComEmail = {
                 painelAberto = false
-                nav.navigate("auth/login")
+                authVm.clearMessages()
+                nav.navigate("auth/login") { launchSingleTop = true }
             },
             onFechar = {
                 painelAberto = false

@@ -117,6 +117,10 @@ class RegrasTest {
             val total = mascarado.count { it.isDigit() }
             for (i in 0..total) {
                 assertEquals(i, posicaoCrua(mascarado, posicaoNaMascara(mascarado, i)))
+                assertTrue(posicaoNaMascara(mascarado, i) in 0..mascarado.length)
+            }
+            for (t in 0..mascarado.length) {
+                assertTrue(posicaoCrua(mascarado, t) in 0..total)
             }
         }
     }

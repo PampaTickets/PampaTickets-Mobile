@@ -29,6 +29,9 @@ class JornadaLoginTest {
         assertEquals(OrigemLogin.Compra, origemDoPainel("checkout/abc"))
         assertEquals(OrigemLogin.Ingressos, origemDoPainel("ingressos"))
         assertEquals(OrigemLogin.Conta, origemDoPainel("perfil"))
+        assertEquals(OrigemLogin.Compra, origemDoPainel("pagamento/abc"))
+        assertEquals(OrigemLogin.Ingressos, origemDoPainel("ingresso/9"))
+        assertEquals(OrigemLogin.Conta, origemDoPainel("qualquer"))
     }
 
     @Test fun reconheceRotasDeAutenticacao() {
@@ -67,5 +70,6 @@ class JornadaLoginTest {
     @Test fun semTransicaoNaoFazNada() {
         assertEquals(AcaoSessao.Nenhuma, acaoAoMudarSessao(true, true, "perfil", null))
         assertEquals(AcaoSessao.Nenhuma, acaoAoMudarSessao(false, false, "inicio", "perfil"))
+        assertEquals(AcaoSessao.Nenhuma, acaoAoMudarSessao(false, true, "inicio", "perfil"))
     }
 }
