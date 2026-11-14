@@ -32,6 +32,10 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -93,13 +97,7 @@ private fun AuthScaffold(
 ) {
     Scaffold(
         containerColor = if (transparente) Color.Transparent else MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                title = { Text(title) },
-                navigationIcon = { if (onBack != null) TextButton(onBack) { Text("Voltar") } },
-                colors = if (transparente) TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent) else TopAppBarDefaults.topAppBarColors(),
-            )
-        },
+        topBar = { AuthTopBar(title, onBack, transparente) },
     ) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp).verticalScroll(rememberScrollState()),
@@ -112,6 +110,16 @@ private fun AuthScaffold(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AuthTopBar(title: String, onBack: (() -> Unit)?, transparente: Boolean) {
+    TopAppBar(
+        title = { Text(title) },
+        navigationIcon = { if (onBack != null) TextButton(onBack) { Text("Voltar") } },
+        colors = if (transparente) TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent) else TopAppBarDefaults.topAppBarColors(),
+    )
+}
+
 @Composable
 private fun EntrarScreen(origem: OrigemLogin, onEntrarComEmail: () -> Unit, onVoltar: () -> Unit) {
     val subtitulo = when (origem) {
@@ -121,23 +129,45 @@ private fun EntrarScreen(origem: OrigemLogin, onEntrarComEmail: () -> Unit, onVo
     }
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         FundoMarca(opacidade = 0.35f)
-        AuthScaffold("Conta", onVoltar, transparente = true) {
-            PampaLogo()
-            Text("Entre na sua conta", style = MaterialTheme.typography.headlineMedium)
-            Text(subtitulo, style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(8.dp))
-            OutlinedButton(
-                onClick = {},
-                enabled = false,
-                modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
-            ) {
-                Icon(Icons.Filled.AccountCircle, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text("Entrar com Google")
-                Spacer(Modifier.width(8.dp))
-                Text("em breve", style = MaterialTheme.typography.labelSmall)
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = { AuthTopBar("Conta", onVoltar, transparente = true) },
+        ) { padding ->
+            BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
+                // Logo no topo; o bloco do meio fica centrado na tela. O espaço no fim tem a altura do
+                // bloco do logo, para equilibrar. Com pouca altura (paisagem), a coluna rola.
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(horizontal = 20.dp),
+                    verticalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column {
+                        Spacer(Modifier.height(20.dp)) // mesma posição do logo nas outras telas de autenticação
+                        PampaLogo()
+                    }
+                    Column(
+                        Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text("Entre na sua conta", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+                        Text(subtitulo, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = {},
+                            enabled = false,
+                            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
+                        ) {
+                            Icon(Icons.Filled.AccountCircle, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Entrar com Google")
+                            Spacer(Modifier.width(8.dp))
+                            Text("em breve", style = MaterialTheme.typography.labelSmall)
+                        }
+                        PampaButton("Entrar com e-mail e senha", onClick = onEntrarComEmail)
+                    }
+                    Spacer(Modifier.height(48.dp))
+                }
             }
-            PampaButton("Entrar com e-mail e senha", onClick = onEntrarComEmail)
         }
     }
 }
