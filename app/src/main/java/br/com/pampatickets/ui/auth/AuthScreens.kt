@@ -1,0 +1,232 @@
+package br.com.pampatickets.ui.auth
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import br.com.pampatickets.AppContainer
+import br.com.pampatickets.data.PerfilUsuario
+import br.com.pampatickets.domain.mascararCelular
+import br.com.pampatickets.domain.mascararCpfCnpj
+import br.com.pampatickets.domain.somenteDigitos
+import br.com.pampatickets.ui.Eyebrow
+import br.com.pampatickets.ui.PampaButton
+import br.com.pampatickets.ui.PampaOutlinedButton
+
+@Composable
+fun AuthNav(container: AppContainer) {
+    val nav = rememberNavController()
+    val vm: AuthViewModel = viewModel(factory = container.authFactory)
+    NavHost(nav, startDestination = "login") {
+        composable("login") { LoginScreen(vm, nav) }
+        composable("cadastro") { CadastroScreen(vm, nav) }
+        composable("otp") { OtpScreen(vm, nav) }
+        composable("criada") { ContaCriadaScreen(nav) }
+        composable("forgot") { ForgotScreen(vm, nav) }
+        composable("codigo") { CodigoResetScreen(vm, nav) }
+        composable("nova") { NovaSenhaScreen(vm, nav) }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AuthScaffold(title: String, onBack: (() -> Unit)?, content: @Composable () -> Unit) {
+    Scaffold(topBar = { TopAppBar(title = { Text(title) }, navigationIcon = { if (onBack != null) TextButton(onBack) { Text("Voltar") } }) }) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Spacer(Modifier.height(8.dp))
+            content()
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun LoginScreen(vm: AuthViewModel, nav: NavHostController) {
+    val state by vm.state.collectAsState()
+    var email by rememberSaveable { mutableStateOf("") }
+    var senha by rememberSaveable { mutableStateOf("") }
+    AuthScaffold("Entrar", null) {
+        Eyebrow("PampaTickets")
+        Text("Bem-vindo de volta", style = MaterialTheme.typography.headlineMedium)
+        Field("E-mail", email, { email = it }, KeyboardType.Email)
+        Field("Senha", senha, { senha = it }, KeyboardType.Password, password = true)
+        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        PampaButton("Entrar", { vm.login(email, senha) }, enabled = email.contains("@") && senha.length >= 8, loading = state.loading)
+        PampaOutlinedButton("Criar conta") { nav.navigate("cadastro") }
+        TextButton({ nav.navigate("forgot") }, Modifier.fillMaxWidth()) { Text("Esqueci a senha") }
+    }
+}
+
+@Composable
+private fun CadastroScreen(vm: AuthViewModel, nav: NavHostController) {
+    val state by vm.state.collectAsState()
+    var passo by rememberSaveable { mutableStateOf(1) }
+    var nome by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
+    var documento by rememberSaveable { mutableStateOf("") }
+    var celular by rememberSaveable { mutableStateOf("") }
+    var senha by rememberSaveable { mutableStateOf("") }
+    var perfil by rememberSaveable { mutableStateOf(PerfilUsuario.PARTICIPANTE.name) }
+    var termos by rememberSaveable { mutableStateOf(false) }
+    val perfilEnum = PerfilUsuario.valueOf(perfil)
+    AuthScaffold(if (passo == 1) "Seus dados" else "Acesso", { if (passo == 2) passo = 1 else nav.popBackStack() }) {
+        Text("O perfil escolhido não muda depois.", style = MaterialTheme.typography.bodyMedium)
+        if (passo == 1) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(perfilEnum == PerfilUsuario.PARTICIPANTE, { perfil = PerfilUsuario.PARTICIPANTE.name }, { Text("Participante") })
+                FilterChip(perfilEnum == PerfilUsuario.ORGANIZADOR, { perfil = PerfilUsuario.ORGANIZADOR.name }, { Text("Organizador") })
+            }
+            Field("Nome", nome, { nome = it }, KeyboardType.Text)
+            Field("E-mail", email, { email = it }, KeyboardType.Email)
+            Field("CPF ou CNPJ", documento, { documento = mascararCpfCnpj(it) }, KeyboardType.Number)
+            Field("Celular", celular, { celular = mascararCelular(it) }, KeyboardType.Phone)
+            PampaButton(
+                "Continuar",
+                { passo = 2 },
+                enabled = nome.trim().length >= 2 && email.contains("@") && somenteDigitos(documento).length in setOf(11, 14) && somenteDigitos(celular).length in 10..11,
+            )
+        } else {
+            Field("Senha", senha, { senha = it.take(72) }, KeyboardType.Password, password = true)
+            Text(if (senha.length in 8..72) "Senha dentro do tamanho exigido (8 a 72)." else "Use de 8 a 72 caracteres.", style = MaterialTheme.typography.bodyMedium)
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Checkbox(termos, { termos = it })
+                Text("Li e aceito os Termos de Uso e a Política de Privacidade.")
+            }
+            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            PampaButton(
+                "Criar conta",
+                {
+                    vm.cadastrar(nome, email, documento, somenteDigitos(celular), senha, perfilEnum) {
+                        vm.pendingEmail = email.trim()
+                        nav.navigate("otp")
+                    }
+                },
+                enabled = senha.length in 8..72 && termos,
+                loading = state.loading,
+            )
+        }
+    }
+}
+
+@Composable
+private fun OtpScreen(vm: AuthViewModel, nav: NavHostController) {
+    val email = vm.pendingEmail
+    val state by vm.state.collectAsState()
+    var codigo by rememberSaveable { mutableStateOf("") }
+    AuthScaffold("Confirmar e-mail", { nav.popBackStack() }) {
+        Text("Enviamos um código de 6 dígitos para $email.", style = MaterialTheme.typography.bodyLarge)
+        Field("Código", codigo, { codigo = somenteDigitos(it).take(6) }, KeyboardType.Number)
+        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        state.info?.let { Text(it) }
+        PampaButton("Confirmar", { vm.confirmar(email, codigo) { nav.navigate("criada") { popUpTo("login") } } }, enabled = codigo.length == 6, loading = state.loading)
+        TextButton({ vm.reenviar(email) }) { Text("Reenviar código") }
+    }
+}
+
+@Composable
+private fun ContaCriadaScreen(nav: NavHostController) {
+    AuthScaffold("Conta criada", null) {
+        Text("E-mail confirmado. Entre com a senha que você escolheu.", style = MaterialTheme.typography.headlineMedium)
+        PampaButton("Ir para o login") { nav.navigate("login") { popUpTo("login") { inclusive = true } } }
+    }
+}
+
+@Composable
+private fun ForgotScreen(vm: AuthViewModel, nav: NavHostController) {
+    val state by vm.state.collectAsState()
+    var email by rememberSaveable { mutableStateOf("") }
+    AuthScaffold("Recuperar senha", { nav.popBackStack() }) {
+        Text("O código chega por e-mail.", style = MaterialTheme.typography.bodyLarge)
+        Field("E-mail", email, { email = it }, KeyboardType.Email)
+        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        PampaButton("Enviar código", { vm.solicitarRecuperacao(email) { vm.pendingEmail = email.trim(); nav.navigate("codigo") } }, enabled = email.contains("@"), loading = state.loading)
+    }
+}
+
+@Composable
+private fun CodigoResetScreen(vm: AuthViewModel, nav: NavHostController) {
+    val email = vm.pendingEmail
+    val state by vm.state.collectAsState()
+    var codigo by rememberSaveable { mutableStateOf("") }
+    AuthScaffold("Código", { nav.popBackStack() }) {
+        Field("Código de 6 dígitos", codigo, { codigo = somenteDigitos(it).take(6) }, KeyboardType.Number)
+        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        PampaButton(
+            "Validar",
+            { vm.validarCodigo(email, codigo) { token -> vm.pendingToken = token; nav.navigate("nova") } },
+            enabled = codigo.length == 6,
+            loading = state.loading,
+        )
+    }
+}
+
+@Composable
+private fun NovaSenhaScreen(vm: AuthViewModel, nav: NavHostController) {
+    val email = vm.pendingEmail
+    val token = vm.pendingToken
+    val state by vm.state.collectAsState()
+    var senha by rememberSaveable { mutableStateOf("") }
+    AuthScaffold("Nova senha", { nav.popBackStack() }) {
+        Field("Nova senha", senha, { senha = it.take(72) }, KeyboardType.Password, password = true)
+        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        PampaButton(
+            "Salvar senha",
+            { vm.redefinir(email, token, senha) { nav.navigate("login") { popUpTo("login") { inclusive = true } } } },
+            enabled = senha.length in 8..72,
+            loading = state.loading,
+        )
+    }
+}
+
+@Composable
+private fun Field(
+    label: String,
+    value: String,
+    onChange: (String) -> Unit,
+    keyboard: KeyboardType,
+    password: Boolean = false,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        label = { Text(label) },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        visualTransformation = if (password) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
+        keyboardOptions = KeyboardOptions(keyboardType = keyboard),
+    )
+}

@@ -1,0 +1,333 @@
+package br.com.pampatickets.ui.participante
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import br.com.pampatickets.data.ApiException
+import br.com.pampatickets.data.AuthRepository
+import br.com.pampatickets.data.CatalogRepository
+import br.com.pampatickets.data.CupomValidarResponse
+import br.com.pampatickets.data.EventoResponse
+import br.com.pampatickets.data.IngressoResponse
+import br.com.pampatickets.data.LoteResponse
+import br.com.pampatickets.data.MetodoPagamento
+import br.com.pampatickets.data.OrderRepository
+import br.com.pampatickets.data.PagamentoStatusResponse
+import br.com.pampatickets.data.PedidoCreate
+import br.com.pampatickets.data.PedidoCriadoResponse
+import br.com.pampatickets.data.PedidoItemCreate
+import br.com.pampatickets.data.PedidoResponse
+import br.com.pampatickets.data.SessionStore
+import br.com.pampatickets.data.StatusIngresso
+import br.com.pampatickets.data.StatusPagamento
+import br.com.pampatickets.data.StatusPedido
+import br.com.pampatickets.data.TicketRepository
+import br.com.pampatickets.domain.estadoLote
+import br.com.pampatickets.domain.lotePodeVender
+import br.com.pampatickets.domain.parseDataApi
+import java.time.Instant
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+data class ListaUi<T>(
+    val items: List<T> = emptyList(),
+    val loading: Boolean = true,
+    val error: String? = null,
+    val offline: Boolean = false,
+)
+
+class CatalogoViewModel(private val catalog: CatalogRepository) : ViewModel() {
+    private val _state = MutableStateFlow(ListaUi<EventoResponse>())
+    val state: StateFlow<ListaUi<EventoResponse>> = _state
+    val fim: Boolean get() = catalog.fim()
+
+    init {
+        viewModelScope.launch {
+            catalog.observe().collect { items ->
+                _state.value = _state.value.copy(items = items, loading = false, error = null)
+            }
+        }
+        refresh()
+    }
+
+    fun refresh() {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(loading = _state.value.items.isEmpty(), error = null)
+            try {
+                catalog.refresh()
+            } catch (error: ApiException) {
+                _state.value = _state.value.copy(loading = false, error = error.message, offline = error.httpStatus == 0)
+            }
+        }
+    }
+
+    fun loadMore() {
+        if (catalog.fim() || _state.value.loading) return
+        viewModelScope.launch {
+            try {
+                catalog.loadMore()
+            } catch (error: ApiException) {
+                _state.value = _state.value.copy(error = error.message)
+            }
+        }
+    }
+}
+
+data class EventoUi(
+    val evento: EventoResponse? = null,
+    val lotes: List<LoteResponse> = emptyList(),
+    val quantidades: Map<String, Int> = emptyMap(),
+    val loading: Boolean = true,
+    val error: String? = null,
+)
+
+class EventoViewModel(private val catalog: CatalogRepository, private val eventoId: String) : ViewModel() {
+    private val _state = MutableStateFlow(EventoUi())
+    val state: StateFlow<EventoUi> = _state
+
+    init { carregar() }
+
+    fun carregar() {
+        viewModelScope.launch {
+            _state.value = EventoUi(loading = true)
+            try {
+                val evento = catalog.evento(eventoId)
+                val lotes = catalog.lotes(eventoId)
+                _state.value = EventoUi(evento = evento, lotes = lotes, loading = false)
+            } catch (error: ApiException) {
+                _state.value = EventoUi(loading = false, error = error.message)
+            }
+        }
+    }
+
+    fun alterar(lote: LoteResponse, delta: Int) {
+        val atual = _state.value
+        val agora = Instant.now()
+        val estado = estadoLote(
+            lote.ativo,
+            parseDataApi(lote.dataInicioVenda),
+            parseDataApi(lote.dataFimVenda),
+            lote.quantidadeDisponivel,
+            lote.quantidadeTotal,
+            agora,
+        )
+        if (!lotePodeVender(estado)) return
+        val qtd = (atual.quantidades[lote.id] ?: 0) + delta
+        val limitada = qtd.coerceIn(0, lote.quantidadeDisponivel)
+        _state.value = atual.copy(quantidades = atual.quantidades + (lote.id to limitada))
+    }
+}
+
+data class CheckoutUi(
+    val evento: EventoResponse? = null,
+    val lotes: List<LoteResponse> = emptyList(),
+    val quantidades: Map<String, Int> = emptyMap(),
+    val cupom: CupomValidarResponse? = null,
+    val metodo: MetodoPagamento = MetodoPagamento.PIX,
+    val loading: Boolean = true,
+    val submitting: Boolean = false,
+    val error: String? = null,
+    val compradorNome: String = "",
+    val compradorDocumento: String = "",
+)
+
+class CheckoutViewModel(
+    private val catalog: CatalogRepository,
+    private val orders: OrderRepository,
+    session: SessionStore,
+    private val eventoId: String,
+    quantidadesIniciais: Map<String, Int>,
+) : ViewModel() {
+    private val _state = MutableStateFlow(
+        CheckoutUi(
+            compradorNome = session.usuario.value?.nome.orEmpty(),
+            compradorDocumento = session.usuario.value?.cpfCnpj.orEmpty(),
+        ),
+    )
+    val state: StateFlow<CheckoutUi> = _state
+
+    init {
+        viewModelScope.launch {
+            try {
+                val evento = catalog.evento(eventoId)
+                val lotes = catalog.lotes(eventoId)
+                _state.value = _state.value.copy(
+                    evento = evento,
+                    lotes = lotes,
+                    quantidades = quantidadesIniciais,
+                    loading = false,
+                )
+            } catch (error: ApiException) {
+                _state.value = _state.value.copy(loading = false, error = error.message)
+            }
+        }
+    }
+
+    fun alterar(lote: LoteResponse, delta: Int) {
+        val qtd = (_state.value.quantidades[lote.id] ?: 0) + delta
+        _state.value = _state.value.copy(
+            quantidades = _state.value.quantidades + (lote.id to qtd.coerceIn(0, lote.quantidadeDisponivel)),
+            cupom = null,
+        )
+    }
+
+    fun metodo(metodo: MetodoPagamento) {
+        _state.value = _state.value.copy(metodo = metodo)
+    }
+
+    fun subtotal(): Double = _state.value.lotes.sumOf { lote ->
+        (_state.value.quantidades[lote.id] ?: 0) * lote.preco
+    }
+
+    fun validarCupom(codigo: String) {
+        val base = subtotal()
+        if (codigo.isBlank() || base <= 0.0) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(submitting = true, error = null)
+            try {
+                val cupom = catalog.validarCupom(eventoId, codigo, base)
+                _state.value = _state.value.copy(cupom = cupom, submitting = false)
+            } catch (error: ApiException) {
+                _state.value = _state.value.copy(submitting = false, error = error.message, cupom = null)
+            }
+        }
+    }
+
+    fun comprar(onCriado: (String) -> Unit) {
+        val atual = _state.value
+        val itens = atual.quantidades.filterValues { it > 0 }.map { PedidoItemCreate(it.key, it.value) }
+        if (itens.isEmpty()) return
+        viewModelScope.launch {
+            _state.value = atual.copy(submitting = true, error = null)
+            try {
+                val criado = orders.criar(
+                    PedidoCreate(
+                        eventoId = eventoId,
+                        itens = itens,
+                        metodo = atual.metodo,
+                        cupomCodigo = atual.cupom?.codigo,
+                    ),
+                )
+                _state.value = _state.value.copy(submitting = false)
+                onCriado(criado.pedido.id)
+            } catch (error: ApiException) {
+                _state.value = _state.value.copy(submitting = false, error = error.message)
+            }
+        }
+    }
+}
+
+data class PagamentoUi(
+    val criado: PedidoCriadoResponse? = null,
+    val status: PagamentoStatusResponse? = null,
+    val error: String? = null,
+)
+
+class PagamentoViewModel(private val orders: OrderRepository, private val pedidoId: String) : ViewModel() {
+    private val _state = MutableStateFlow(PagamentoUi(criado = orders.criado(pedidoId)))
+    val state: StateFlow<PagamentoUi> = _state
+
+    init {
+        viewModelScope.launch {
+            while (isActive) {
+                try {
+                    val status = orders.pagamento(pedidoId)
+                    _state.value = _state.value.copy(status = status, error = null)
+                    if (status.statusPagamento != StatusPagamento.AGUARDANDO) break
+                } catch (error: ApiException) {
+                    _state.value = _state.value.copy(error = error.message)
+                    if (error.httpStatus != 0) break
+                }
+                delay(3_000)
+            }
+        }
+    }
+}
+
+class IngressosViewModel(
+    private val tickets: TicketRepository,
+    private val orders: OrderRepository,
+) : ViewModel() {
+    private val _items = MutableStateFlow<List<IngressoResponse>>(emptyList())
+    val items: StateFlow<List<IngressoResponse>> = _items
+    private val _loading = MutableStateFlow(true)
+    val loading: StateFlow<Boolean> = _loading
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error
+    private val _pedido = MutableStateFlow<PedidoResponse?>(null)
+    val pedido: StateFlow<PedidoResponse?> = _pedido
+    private val _refundMessage = MutableStateFlow<String?>(null)
+    val refundMessage: StateFlow<String?> = _refundMessage
+
+    init {
+        viewModelScope.launch { tickets.observe().collect { _items.value = it } }
+        refresh()
+    }
+
+    fun refresh() {
+        viewModelScope.launch {
+            _loading.value = _items.value.isEmpty()
+            try {
+                tickets.refresh()
+                _error.value = null
+            } catch (error: ApiException) {
+                _error.value = if (_items.value.isEmpty()) error.message else null
+            } finally {
+                _loading.value = false
+            }
+        }
+    }
+
+    fun carregarPedido(pedidoId: String?) {
+        if (pedidoId == null) {
+            _pedido.value = null
+            return
+        }
+        viewModelScope.launch {
+            _pedido.value = runCatching { orders.pedido(pedidoId) }.getOrNull()
+        }
+    }
+
+    fun reembolsar(pedidoId: String, motivo: String) {
+        viewModelScope.launch {
+            try {
+                orders.reembolsar(pedidoId, motivo)
+                _refundMessage.value = "Reembolso solicitado."
+                tickets.refresh()
+                carregarPedido(pedidoId)
+            } catch (error: ApiException) {
+                _refundMessage.value = error.message
+            }
+        }
+    }
+
+    fun podeReembolsar(ingresso: IngressoResponse): Boolean {
+        val pedido = _pedido.value
+        if (ingresso.pedidoId == null || ingresso.reembolsoSolicitado) return false
+        if (pedido == null || pedido.id != ingresso.pedidoId || pedido.status != StatusPedido.PAGO) return false
+        return _items.value.none { it.pedidoId == pedido.id && it.status == StatusIngresso.UTILIZADO }
+    }
+}
+
+class PerfilViewModel(private val auth: AuthRepository, session: SessionStore) : ViewModel() {
+    private val _usuario = MutableStateFlow(session.usuario.value)
+    val usuario = _usuario
+    private val _error = MutableStateFlow<String?>(null)
+    val error = _error
+
+    init {
+        viewModelScope.launch {
+            try {
+                _usuario.value = auth.me()
+            } catch (error: ApiException) {
+                if (_usuario.value == null) _error.value = error.message
+            }
+        }
+    }
+
+    fun sair() {
+        viewModelScope.launch { auth.logout() }
+    }
+}

@@ -1,0 +1,37 @@
+package br.com.pampatickets.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+val DarkBackground = Color(0xFF111413)
+val DarkSurface = Color(0xFF111413)
+val DarkSurfaceDim = Color(0xFF0C0F0E)
+val DarkSurfaceContainer = Color(0xFF191C1B)
+val DarkSurfaceContainerHigh = Color(0xFF202624)
+val DarkOutline = Color(0xFF2A312E)
+val DarkOutlineVariant = Color(0x1FFFFFFF)
+val PampaGreenDark = Color(0xFF7EB86B)
+val PampaGreenOnDark = Color(0xFF0C140A)
+val PampaPrimaryContainerDark = Color(0xFF1B3B18)
+val PampaOnPrimaryContainerDark = Color(0xFFD6F5CA)
+
+val LightBackground = Color(0xFFF6F8F6)
+val LightSurface = Color(0xFFFFFFFF)
+val LightSurfaceDim = Color(0xFFEEF1EE)
+val LightSurfaceContainer = Color(0xFFF1F4F1)
+val LightSurfaceContainerHigh = Color(0xFFE8ECE8)
+val LightOutline = Color(0xFFD6DBD6)
+val LightOutlineVariant = Color(0x14000000)
+val PampaGreenLight = Color(0xFF3E732E)
+val PampaGreenOnLight = Color(0xFFFFFFFF)
+val PampaPrimaryContainerLight = Color(0xFFE8F5E5)
+val PampaOnPrimaryContainerLight = Color(0xFF143B10)
+
+val PampaGoldDark = Color(0xFFE8C547)
+val PampaGoldLight = Color(0xFFC89B3C)
+val SageTintDark = Color(0x1F7E9886)
+val SageTintLight = Color(0x1A3E732E)
+val CoxilhaStrokeDark = Color(0x14FFFFFF)
+val CoxilhaStrokeLight = Color(0x0F000000)
+val ErrorRed = Color(0xFFEF4444)
+val ErrorRedLight = Color(0xFFDC2626)
+val OnSurfaceLight = Color(0xFF141A15)
