@@ -13,7 +13,12 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -27,8 +32,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -39,6 +48,8 @@ import br.com.pampatickets.AppContainer
 import br.com.pampatickets.data.PerfilUsuario
 import br.com.pampatickets.domain.mascararCelular
 import br.com.pampatickets.domain.mascararCpfCnpj
+import br.com.pampatickets.domain.posicaoCrua
+import br.com.pampatickets.domain.posicaoNaMascara
 import br.com.pampatickets.domain.somenteDigitos
 import br.com.pampatickets.ui.Eyebrow
 import br.com.pampatickets.ui.PampaButton
@@ -86,7 +97,7 @@ private fun LoginScreen(vm: AuthViewModel, nav: NavHostController) {
         Field("Senha", senha, { senha = it }, KeyboardType.Password, password = true)
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         PampaButton("Entrar", { vm.login(email, senha) }, enabled = email.contains("@") && senha.length >= 8, loading = state.loading)
-        PampaOutlinedButton("Criar conta") { nav.navigate("cadastro") }
+        PampaOutlinedButton("Criar conta", onClick = { nav.navigate("cadastro") })
         TextButton({ nav.navigate("forgot") }, Modifier.fillMaxWidth()) { Text("Esqueci a senha") }
     }
 }
@@ -112,12 +123,13 @@ private fun CadastroScreen(vm: AuthViewModel, nav: NavHostController) {
             }
             Field("Nome", nome, { nome = it }, KeyboardType.Text)
             Field("E-mail", email, { email = it }, KeyboardType.Email)
-            Field("CPF ou CNPJ", documento, { documento = mascararCpfCnpj(it) }, KeyboardType.Number)
-            Field("Celular", celular, { celular = mascararCelular(it) }, KeyboardType.Phone)
+            // O estado guarda só os dígitos; a máscara é aplicada na exibição para o cursor não se perder.
+            Field("CPF ou CNPJ", documento, { documento = somenteDigitos(it).take(14) }, KeyboardType.Number, mascara = MascaraCpfCnpj)
+            Field("Celular", celular, { celular = somenteDigitos(it).take(11) }, KeyboardType.Phone, mascara = MascaraCelular)
             PampaButton(
                 "Continuar",
                 { passo = 2 },
-                enabled = nome.trim().length >= 2 && email.contains("@") && somenteDigitos(documento).length in setOf(11, 14) && somenteDigitos(celular).length in 10..11,
+                enabled = nome.trim().length >= 2 && email.contains("@") && documento.length in setOf(11, 14) && celular.length in 10..11,
             )
         } else {
             Field("Senha", senha, { senha = it.take(72) }, KeyboardType.Password, password = true)
@@ -130,7 +142,7 @@ private fun CadastroScreen(vm: AuthViewModel, nav: NavHostController) {
             PampaButton(
                 "Criar conta",
                 {
-                    vm.cadastrar(nome, email, documento, somenteDigitos(celular), senha, perfilEnum) {
+                    vm.cadastrar(nome, email, mascararCpfCnpj(documento), celular, senha, perfilEnum) {
                         vm.pendingEmail = email.trim()
                         nav.navigate("otp")
                     }
@@ -161,7 +173,7 @@ private fun OtpScreen(vm: AuthViewModel, nav: NavHostController) {
 private fun ContaCriadaScreen(nav: NavHostController) {
     AuthScaffold("Conta criada", null) {
         Text("E-mail confirmado. Entre com a senha que você escolheu.", style = MaterialTheme.typography.headlineMedium)
-        PampaButton("Ir para o login") { nav.navigate("login") { popUpTo("login") { inclusive = true } } }
+        PampaButton("Ir para o login", onClick = { nav.navigate("login") { popUpTo("login") { inclusive = true } } })
     }
 }
 
@@ -219,14 +231,47 @@ private fun Field(
     onChange: (String) -> Unit,
     keyboard: KeyboardType,
     password: Boolean = false,
+    mascara: VisualTransformation? = null,
 ) {
+    var senhaVisivel by rememberSaveable { mutableStateOf(false) }
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
         label = { Text(label) },
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
-        visualTransformation = if (password) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
+        trailingIcon = if (password) {
+            {
+                IconButton(onClick = { senhaVisivel = !senhaVisivel }) {
+                    Icon(
+                        imageVector = if (senhaVisivel) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                        contentDescription = if (senhaVisivel) "Ocultar senha" else "Mostrar senha",
+                    )
+                }
+            }
+        } else {
+            null
+        },
+        visualTransformation = when {
+            password && !senhaVisivel -> PasswordVisualTransformation()
+            mascara != null -> mascara
+            else -> VisualTransformation.None
+        },
         keyboardOptions = KeyboardOptions(keyboardType = keyboard),
     )
 }
+
+/** Exibe dígitos crus com máscara, mantendo o cursor na posição certa. */
+private class MascaraNumerica(private val mascarar: (String) -> String) : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val mascarado = mascarar(text.text)
+        val mapeamento = object : OffsetMapping {
+            override fun originalToTransformed(offset: Int) = posicaoNaMascara(mascarado, offset)
+            override fun transformedToOriginal(offset: Int) = posicaoCrua(mascarado, offset)
+        }
+        return TransformedText(AnnotatedString(mascarado), mapeamento)
+    }
+}
+
+private val MascaraCpfCnpj = MascaraNumerica(::mascararCpfCnpj)
+private val MascaraCelular = MascaraNumerica(::mascararCelular)

@@ -308,7 +308,7 @@ private fun CheckoutRoute(container: AppContainer, nav: NavHostController, event
             InfoRow("Comprador", state.compradorNome)
             InfoRow("Documento", state.compradorDocumento)
             OutlinedTextField(cupom, { cupom = it }, label = { Text("Cupom") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-            PampaOutlinedButton("Validar cupom") { vm.validarCupom(cupom) }
+            PampaOutlinedButton("Validar cupom", onClick = { vm.validarCupom(cupom) })
             state.cupom?.let {
                 InfoRow("Desconto", formatarReaisSempre(it.valorDescontoAplicado))
                 InfoRow("Total", formatarReais(it.valorFinal))
@@ -370,20 +370,20 @@ private fun PagamentoRoute(container: AppContainer, nav: NavHostController, pedi
                 })
             }
             boleto?.bankSlipUrl?.let { url ->
-                PampaOutlinedButton("Abrir boleto") { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
+                PampaOutlinedButton("Abrir boleto", onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) })
             }
             val metodo = status?.metodo
             if (metodo == MetodoPagamento.CREDIT_CARD || (metodo == null && pix == null && boleto == null)) {
                 invoice?.let { url ->
-                    PampaButton("Abrir pagamento") {
+                    PampaButton("Abrir pagamento", onClick = {
                         CustomTabsIntent.Builder().build().launchUrl(context, url.toUri())
-                    }
+                    })
                 }
             }
             if (status?.statusPagamento == StatusPagamento.APROVADO) {
-                PampaButton("Ver ingressos") {
+                PampaButton("Ver ingressos", onClick = {
                     nav.navigate("ingressos") { popUpTo("inicio") }
-                }
+                })
             }
         }
     }
@@ -494,15 +494,15 @@ private fun IngressoDetalheRoute(container: AppContainer, id: String, onBack: ()
             }
             Text(if (ingresso.pdfUrl.isNullOrBlank()) "PDF em geração…" else "PDF disponível")
             ingresso.pdfUrl?.let { url ->
-                PampaOutlinedButton("Baixar PDF") { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
+                PampaOutlinedButton("Baixar PDF", onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) })
             }
             Text(if (ingresso.certificadoUrl.isNullOrBlank()) "Certificado liberado depois do check-in." else "Certificado disponível")
             ingresso.certificadoUrl?.let { url ->
-                PampaOutlinedButton("Baixar certificado") { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
+                PampaOutlinedButton("Baixar certificado", onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) })
             }
             if (ingresso.reembolsoSolicitado) Text("Reembolso solicitado.")
             if (vm.podeReembolsar(ingresso)) {
-                PampaOutlinedButton("Solicitar reembolso") { sheet = true }
+                PampaOutlinedButton("Solicitar reembolso", onClick = { sheet = true })
             }
             mensagem?.let { Text(it) }
             pedido?.let { InfoRow("Pedido", it.status.name) }
