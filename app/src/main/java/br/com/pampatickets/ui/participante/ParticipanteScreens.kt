@@ -1,5 +1,6 @@
 package br.com.pampatickets.ui.participante
 
+import androidx.compose.material3.CircularProgressIndicator
 import br.com.pampatickets.domain.seloDoPedido
 import br.com.pampatickets.domain.seloDoIngresso
 import br.com.pampatickets.domain.seloDoEvento
@@ -426,9 +427,15 @@ private fun PagamentoRoute(container: AppContainer, nav: NavHostController, pedi
     val haptic = LocalHapticFeedback.current
     Scaffold(topBar = { TopAppBar(title = { Text("Pagamento") }) }) { padding ->
         Column(Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(rotuloStatus(status?.statusPagamento), style = MaterialTheme.typography.headlineMedium)
+            // Cabeçalho igual ao do site: título, explicação e um indicador enquanto espera.
+            val aguardando = status?.statusPagamento == null || status.statusPagamento == StatusPagamento.AGUARDANDO
+            Text(tituloDoPagamento(status?.statusPagamento), style = MaterialTheme.typography.headlineMedium)
+            Text(explicacaoDoPagamento(status?.statusPagamento), style = MaterialTheme.typography.bodyLarge)
+            if (aguardando) {
+                CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally).padding(vertical = 16.dp))
+            }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            if (pix != null) {
+            if (MOSTRAR_QR_CODE_PIX && pix != null) {
                 val bitmap = remember(pix.encodedImage, pix.payload) { pixBitmap(pix.encodedImage, pix.payload) }
                 Image(bitmap.asImageBitmap(), "QR Code PIX", Modifier.size(240.dp).align(Alignment.CenterHorizontally), contentScale = ContentScale.Fit)
                 PampaButton("Copiar código PIX", {
@@ -468,12 +475,23 @@ private fun ingressoEhHistorico(ingresso: IngressoResponse, agora: Instant): Boo
     return ingresso.status != StatusIngresso.ATIVO || passado
 }
 
-private fun rotuloStatus(status: StatusPagamento?) = when (status) {
-    null, StatusPagamento.AGUARDANDO -> "Aguardando confirmação"
-    StatusPagamento.APROVADO -> "Pagamento aprovado"
-    StatusPagamento.RECUSADO -> "Pagamento recusado"
-    StatusPagamento.CANCELADO -> "Pagamento cancelado"
-    StatusPagamento.ESTORNADO -> "Pagamento estornado"
+// O QR Code PIX está escondido por enquanto: o backend não está conseguindo buscar
+// o QR no Asaas e devolve o campo vazio. Enquanto isso, a tela mostra só
+// "Aguardando pagamento", como o site. Quando o problema for resolvido, troque para true.
+private const val MOSTRAR_QR_CODE_PIX = false
+
+// Textos iguais aos da tela de pagamento do site (PagamentoStatusPage).
+private fun tituloDoPagamento(status: StatusPagamento?) = when (status) {
+    StatusPagamento.APROVADO -> "Compra realizada com sucesso!"
+    StatusPagamento.RECUSADO, StatusPagamento.CANCELADO, StatusPagamento.ESTORNADO -> "Pagamento não confirmado"
+    null, StatusPagamento.AGUARDANDO -> "Aguardando pagamento"
+}
+
+private fun explicacaoDoPagamento(status: StatusPagamento?) = when (status) {
+    StatusPagamento.APROVADO -> "Seus ingressos foram emitidos e já estão disponíveis em Ingressos."
+    StatusPagamento.RECUSADO, StatusPagamento.CANCELADO, StatusPagamento.ESTORNADO ->
+        "Não conseguimos confirmar o pagamento deste pedido. Nenhum valor foi cobrado e os ingressos não foram emitidos."
+    null, StatusPagamento.AGUARDANDO -> "Assim que o pagamento for confirmado, esta tela é atualizada automaticamente."
 }
 
 private fun pixBitmap(encoded: String, payload: String): Bitmap {
