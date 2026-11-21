@@ -9,6 +9,7 @@ import br.com.pampatickets.data.FotosRepository
 import br.com.pampatickets.data.OrderRepository
 import br.com.pampatickets.data.OrganizerRepository
 import br.com.pampatickets.data.PampaDatabase
+import br.com.pampatickets.data.PreferenciasStore
 import br.com.pampatickets.data.SessionStore
 import br.com.pampatickets.data.TicketRepository
 import br.com.pampatickets.data.createApis
@@ -50,6 +51,7 @@ class AppContainer(app: Application) {
     val auth = AuthRepository(api, session)
     val organizer = OrganizerRepository(api, app)
     val fotos = FotosRepository(api, app)
+    val preferencias = PreferenciasStore(app)
     val cart = CartDraft()
 
     init {
@@ -59,7 +61,7 @@ class AppContainer(app: Application) {
     val authFactory = factory { AuthViewModel(auth) }
     val catalogoFactory = factory { CatalogoViewModel(catalog) }
     val ingressosFactory = factory { IngressosViewModel(tickets, orders) }
-    val perfilFactory = factory { PerfilViewModel(auth, session) }
+    val perfilFactory = factory { PerfilViewModel(auth, session, preferencias) }
     val organizadorFactory = factory { OrganizadorViewModel(organizer) }
     val scannerFactory = factory { ScannerViewModel(organizer) }
 

@@ -1,5 +1,9 @@
 package br.com.pampatickets.ui.participante
 
+import br.com.pampatickets.domain.PreferenciaDeTema
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SegmentedButton
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
@@ -7,7 +11,6 @@ import android.net.Uri
 import android.util.Base64
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.ConfirmationNumber
@@ -33,7 +35,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
@@ -106,6 +107,7 @@ import br.com.pampatickets.ui.StatusMessage
 import br.com.pampatickets.ui.qr.qrBitmap
 import br.com.pampatickets.ui.theme.JetBrainsMonoFontFamily
 import br.com.pampatickets.ui.theme.LocalPampaCustomColors
+import br.com.pampatickets.ui.PampaCard
 import java.time.Instant
 
 private val tabs = listOf("inicio" to "Início", "buscar" to "Buscar", "ingressos" to "Ingressos", "perfil" to "Conta")
@@ -274,7 +276,7 @@ private fun HomeRoute(container: AppContainer, nav: NavHostController, busca: Bo
 
 @Composable
 private fun EventoCard(evento: EventoResponse, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    PampaCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row {
             EventCover(capaDoEvento(evento.id), Modifier.size(width = 108.dp, height = 120.dp))
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -336,7 +338,7 @@ private fun EventoRoute(container: AppContainer, nav: NavHostController, id: Str
 @Composable
 private fun LoteLinha(lote: LoteResponse, quantidade: Int, agora: Instant, onChange: (LoteResponse, Int) -> Unit) {
     val estado = estadoLote(lote.ativo, parseDataApi(lote.dataInicioVenda), parseDataApi(lote.dataFimVenda), lote.quantidadeDisponivel, lote.quantidadeTotal, agora)
-    Card(Modifier.fillMaxWidth()) {
+    PampaCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
             Text(lote.nome, style = MaterialTheme.typography.titleMedium)
             Text(rotuloEstado(estado), color = if (estado == EstadoLote.UltimasUnidades) LocalPampaCustomColors.current.highlight else MaterialTheme.colorScheme.onSurface)
@@ -500,12 +502,13 @@ private fun IngressosRoute(container: AppContainer, nav: NavHostController) {
             StatusMessage(loading, error, visiveis.isEmpty(), "Nenhum ingresso nesta aba.", vm::refresh) {
                 LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(visiveis, key = { it.id }) { ingresso ->
-                        val borda = if (ingresso.status == StatusIngresso.ATIVO) {
-                            Modifier.border(1.5.dp, LocalPampaCustomColors.current.highlight, RoundedCornerShape(16.dp))
-                        } else {
-                            Modifier
-                        }
-                        Card(onClick = { nav.navigate("ingresso/${ingresso.id}") }, modifier = Modifier.fillMaxWidth().then(borda)) {
+                        // Ingresso que ainda vale ganha a borda dourada, para achar rápido na portaria.
+                        val corDaBorda = if (ingresso.status == StatusIngresso.ATIVO) LocalPampaCustomColors.current.highlight else null
+                        PampaCard(
+                            onClick = { nav.navigate("ingresso/${ingresso.id}") },
+                            modifier = Modifier.fillMaxWidth(),
+                            corDaBorda = corDaBorda,
+                        ) {
                             Column(Modifier.padding(16.dp)) {
                                 Text(ingresso.eventoNome, style = MaterialTheme.typography.titleMedium)
                                 Text(ingresso.loteNome)
@@ -595,6 +598,7 @@ fun PerfilRoute(container: AppContainer) {
     val vm: PerfilViewModel = viewModel(factory = container.perfilFactory)
     val usuario by vm.usuario.collectAsState()
     val error by vm.error.collectAsState()
+    val preferenciaDeTema by vm.preferenciaDeTema.collectAsState()
     Scaffold(topBar = { TopAppBar(title = { Text("Perfil") }) }) { padding ->
         Column(Modifier.padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -609,7 +613,32 @@ fun PerfilRoute(container: AppContainer) {
                 InfoRow("Perfil", if (user.perfil.name == "ORGANIZADOR") "Organizador" else "Participante")
                 Text("A edição de dados ainda não está na API.", style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(12.dp))
+                EscolhaDeTema(preferenciaDeTema, vm::escolherTema)
+                Spacer(Modifier.height(12.dp))
                 PampaButton("Sair", vm::sair)
+            }
+        }
+    }
+}
+
+/** Seletor de tema da aba Conta: Escuro, Claro ou Sistema (segue o Android). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EscolhaDeTema(temaAtual: PreferenciaDeTema, aoEscolher: (PreferenciaDeTema) -> Unit) {
+    val opcoes = listOf(
+        PreferenciaDeTema.Escuro to "Escuro",
+        PreferenciaDeTema.Claro to "Claro",
+        PreferenciaDeTema.Sistema to "Sistema",
+    )
+    Text("Aparência", style = MaterialTheme.typography.titleMedium)
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        opcoes.forEachIndexed { posicao, (tema, rotulo) ->
+            SegmentedButton(
+                selected = tema == temaAtual,
+                onClick = { aoEscolher(tema) },
+                shape = SegmentedButtonDefaults.itemShape(index = posicao, count = opcoes.size),
+            ) {
+                Text(rotulo)
             }
         }
     }

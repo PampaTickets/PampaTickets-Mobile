@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Event
@@ -71,7 +70,11 @@ import br.com.pampatickets.ui.StatusMessage
 import br.com.pampatickets.ui.participante.PerfilRoute
 import br.com.pampatickets.ui.theme.JetBrainsMonoFontFamily
 import br.com.pampatickets.ui.theme.PampaTicketsTheme
-import br.com.pampatickets.ui.theme.PersonaTheme
+import br.com.pampatickets.ui.theme.EscuroNoite
+import br.com.pampatickets.ui.theme.LocalTemaEscuro
+import br.com.pampatickets.ui.theme.ScannerFundoAceito
+import br.com.pampatickets.ui.theme.ScannerFundoRecusado
+import br.com.pampatickets.ui.PampaCard
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.Executors
@@ -90,8 +93,10 @@ private val tabIcons = mapOf(
 fun OrganizadorNav(container: AppContainer) {
     val nav = rememberNavController()
     val route = nav.currentBackStackEntryAsState().value?.destination?.route
-    val persona = if (route == "scanner") PersonaTheme.Scanner else PersonaTheme.Organizador
-    PampaTicketsTheme(persona) {
+    val temaEscolhidoEhEscuro = LocalTemaEscuro.current
+    // O scanner fica sempre no escuro: a câmera ocupa a tela e a portaria
+    // costuma ser mal iluminada. As outras abas seguem o tema escolhido.
+    PampaTicketsTheme(escuro = route == "scanner" || temaEscolhidoEhEscuro) {
         OrganizadorScaffold(container, nav, route)
     }
 }
@@ -151,7 +156,7 @@ private fun EventosRoute(container: AppContainer) {
 
 @Composable
 private fun EventoOrganizadorCard(evento: EventoResponse, selecionado: Boolean, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    PampaCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Text(evento.nome, style = MaterialTheme.typography.titleMedium)
             Text(evento.status.name)
@@ -187,7 +192,7 @@ private fun PainelRoute(container: AppContainer) {
                 PampaOutlinedButton("Baixar PDF", onClick = { vm.baixarPdf(context) })
             }
             state.pdfError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            Card(Modifier.fillMaxWidth()) {
+            PampaCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Text("Repasse", style = MaterialTheme.typography.titleMedium)
                     Text("Em breve. O modelo de taxa e repasse ainda não foi definido.")
@@ -220,7 +225,7 @@ private fun ScannerRoute(container: AppContainer) {
         }
     }
     Scaffold(topBar = { TopAppBar(title = { Text(state.eventoNome ?: "Scanner") }) }) { padding ->
-        Box(Modifier.padding(padding).fillMaxSize().background(Color(0xFF0B0D0C))) {
+        Box(Modifier.padding(padding).fillMaxSize().background(EscuroNoite)) {
             if (!state.eventoCarregado) {
                 Box(Modifier.fillMaxSize())
             } else if (state.eventoId == null) {
@@ -250,7 +255,7 @@ private fun ScannerRoute(container: AppContainer) {
 private fun ResultadoTela(state: ScannerUi, onContinue: () -> Unit) {
     val ok = state.resultado == ResultadoCheckin.Valido
     Column(
-        Modifier.fillMaxSize().background(if (ok) Color(0xFF234500) else Color(0xFF3B1212)).padding(24.dp),
+        Modifier.fillMaxSize().background(if (ok) ScannerFundoAceito else ScannerFundoRecusado).padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
