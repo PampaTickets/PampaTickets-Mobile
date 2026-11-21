@@ -37,7 +37,7 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
 
 | ID | Tarefa | Quem | Depende de | Status |
 |---|---|---|---|---|
-| M1 | Base das fotos | Marco | — | Livre |
+| M1 | Base das fotos | Marco | — | Em andamento |
 | M2 | Contas de teste e dados no staging | Marco | — | Livre |
 | I1 | Corrigir o carregamento infinito com lista vazia | Igor | — | Livre |
 | I2 | CI no GitHub Actions | Igor | — | Livre |
