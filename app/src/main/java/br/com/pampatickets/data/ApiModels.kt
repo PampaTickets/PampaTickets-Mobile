@@ -315,3 +315,14 @@ data class RelatorioResumoResponse(
     @SerialName("taxa_comparecimento") val taxaComparecimento: Double,
     val lotes: List<LoteResumo> = emptyList(),
 )
+
+// Uma foto publicada num evento. As duas URLs são assinadas pelo backend
+// (o armazenamento é privado) e hoje apontam para o mesmo arquivo.
+@Serializable
+data class FotoResponse(
+    val id: String,
+    @SerialName("evento_id") val eventoId: String,
+    @SerialName("url_thumbnail") val urlMiniatura: String,
+    @SerialName("url_original") val urlOriginal: String,
+    @SerialName("publicado_em") val publicadoEm: String,
+)

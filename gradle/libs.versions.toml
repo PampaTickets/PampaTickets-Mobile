@@ -17,6 +17,7 @@ camerax = "1.5.1"
 mlkit = "17.3.0"
 zxing = "3.5.3"
 browser = "1.8.0"
+coil = "3.3.0"
 junit = "4.13.2"
 
 [libraries]
@@ -49,6 +50,8 @@ camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax" 
 mlkit-barcode = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkit" }
 zxing = { module = "com.google.zxing:core", version.ref = "zxing" }
 browser = { module = "androidx.browser:browser", version.ref = "browser" }
+coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]

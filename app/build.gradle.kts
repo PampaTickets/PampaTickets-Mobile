@@ -87,6 +87,9 @@ dependencies {
     implementation(libs.mlkit.barcode)
     implementation(libs.zxing)
     implementation(libs.browser)
+    // Coil: carrega as fotos do evento a partir das URLs que a API devolve.
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(libs.junit)
     testImplementation(libs.serialization.json)

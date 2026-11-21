@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import br.com.pampatickets.data.AuthRepository
 import br.com.pampatickets.data.CatalogRepository
+import br.com.pampatickets.data.FotosRepository
 import br.com.pampatickets.data.OrderRepository
 import br.com.pampatickets.data.OrganizerRepository
 import br.com.pampatickets.data.PampaDatabase
@@ -48,6 +49,7 @@ class AppContainer(app: Application) {
     val tickets = TicketRepository(api, database.ingressoDao())
     val auth = AuthRepository(api, session)
     val organizer = OrganizerRepository(api, app)
+    val fotos = FotosRepository(api, app)
     val cart = CartDraft()
 
     init {

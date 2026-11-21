@@ -1,12 +1,16 @@
 package br.com.pampatickets.data
 
 import kotlinx.serialization.json.JsonObject
+import okhttp3.MultipartBody
 import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
+import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 import retrofit2.http.Streaming
@@ -87,6 +91,23 @@ interface PampaApi {
 
     @POST("api/checkin")
     suspend fun checkin(@Body body: CheckinRequest): CheckinResponse
+
+    // Fotos do evento. A API só lista para quem está logado e devolve URLs
+    // assinadas, que expiram depois de um tempo.
+    @GET("api/eventos/{id}/fotos")
+    suspend fun listarFotos(@Path("id") eventoId: String): List<FotoResponse>
+
+    // Só o organizador dono do evento pode enviar. Cada parte do multipart
+    // precisa se chamar "files", que é o nome que o backend espera.
+    @Multipart
+    @POST("api/eventos/{id}/fotos")
+    suspend fun enviarFotos(
+        @Path("id") eventoId: String,
+        @Part arquivos: List<MultipartBody.Part>,
+    ): List<FotoResponse>
+
+    @DELETE("api/fotos/{id}")
+    suspend fun excluirFoto(@Path("id") fotoId: String)
 }
 
 interface RefreshApi {
