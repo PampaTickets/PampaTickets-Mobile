@@ -1,5 +1,7 @@
 package br.com.pampatickets.ui.organizador
 
+import br.com.pampatickets.domain.seloDoEvento
+import br.com.pampatickets.ui.StatusSelo
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -159,7 +161,7 @@ private fun EventoOrganizadorCard(evento: EventoResponse, selecionado: Boolean, 
     PampaCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Text(evento.nome, style = MaterialTheme.typography.titleMedium)
-            Text(evento.status.name)
+            StatusSelo(seloDoEvento(evento.status), Modifier.padding(vertical = 4.dp))
             Text(if (selecionado) "Evento da portaria" else "Toque para usar no scanner")
         }
     }

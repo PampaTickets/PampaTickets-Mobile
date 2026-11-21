@@ -1,5 +1,10 @@
 package br.com.pampatickets.ui.participante
 
+import br.com.pampatickets.domain.seloDoPedido
+import br.com.pampatickets.domain.seloDoIngresso
+import br.com.pampatickets.domain.seloDoEvento
+import br.com.pampatickets.ui.StatusSelo
+import br.com.pampatickets.ui.BotaoVoltar
 import br.com.pampatickets.domain.PreferenciaDeTema
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -295,7 +300,7 @@ private fun EventoRoute(container: AppContainer, nav: NavHostController, id: Str
     val vm: EventoViewModel = viewModel(key = id, factory = container.eventoFactory(id))
     val state by vm.state.collectAsState()
     val agora = remember { Instant.now() }
-    Scaffold(topBar = { TopAppBar(title = { Text("Evento") }, navigationIcon = { TextButton({ nav.popBackStack() }) { Text("Voltar") } }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text("Evento") }, navigationIcon = { BotaoVoltar({ nav.popBackStack() }) }) }) { padding ->
         StatusMessage(state.loading, state.error, state.evento == null, "Evento indisponível.", vm::carregar) {
             val evento = state.evento ?: return@StatusMessage
             Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
@@ -313,7 +318,7 @@ private fun EventoRoute(container: AppContainer, nav: NavHostController, id: Str
                         }) { Text("Como chegar") }
                     }
                     if (evento.status != StatusEvento.PUBLICADO) {
-                        Text("Este evento está ${evento.status.name.lowercase()}.", color = MaterialTheme.colorScheme.error)
+                        Text("Este evento está ${seloDoEvento(evento.status).texto.lowercase()}.", color = MaterialTheme.colorScheme.error)
                     }
                     state.lotes.forEach { lote ->
                         LoteLinha(lote, state.quantidades[lote.id] ?: 0, agora, vm::alterar)
@@ -368,7 +373,7 @@ private fun CheckoutRoute(container: AppContainer, nav: NavHostController, event
     val vm: CheckoutViewModel = viewModel(key = "checkout-$eventoId", factory = container.checkoutFactory(eventoId))
     val state by vm.state.collectAsState()
     var cupom by rememberSaveable { mutableStateOf("") }
-    Scaffold(topBar = { TopAppBar(title = { Text("Checkout") }, navigationIcon = { TextButton({ nav.popBackStack() }) { Text("Voltar") } }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text("Checkout") }, navigationIcon = { BotaoVoltar({ nav.popBackStack() }) }) }) { padding ->
         Column(Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(state.evento?.nome ?: "Pedido", style = MaterialTheme.typography.headlineMedium)
             state.lotes.filter { (state.quantidades[it.id] ?: 0) > 0 }.forEach { lote ->
@@ -512,7 +517,7 @@ private fun IngressosRoute(container: AppContainer, nav: NavHostController) {
                             Column(Modifier.padding(16.dp)) {
                                 Text(ingresso.eventoNome, style = MaterialTheme.typography.titleMedium)
                                 Text(ingresso.loteNome)
-                                Text(ingresso.status.name, color = if (ingresso.status == StatusIngresso.ATIVO) LocalPampaCustomColors.current.highlight else MaterialTheme.colorScheme.onSurface)
+                                StatusSelo(seloDoIngresso(ingresso.status), Modifier.padding(top = 6.dp))
                             }
                         }
                     }
@@ -542,7 +547,7 @@ private fun IngressoDetalheRoute(container: AppContainer, id: String, onBack: ()
         }
         onDispose { window.attributes = window.attributes.apply { screenBrightness = anterior } }
     }
-    Scaffold(topBar = { TopAppBar(title = { Text("Ingresso") }, navigationIcon = { TextButton(onBack) { Text("Voltar") } }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text("Ingresso") }, navigationIcon = { BotaoVoltar(onBack) }) }) { padding ->
         if (ingresso == null) {
             Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) { Text("Ingresso ainda não está na carteira.") }
             return@Scaffold
@@ -575,7 +580,7 @@ private fun IngressoDetalheRoute(container: AppContainer, id: String, onBack: ()
                 PampaOutlinedButton("Solicitar reembolso", onClick = { sheet = true })
             }
             mensagem?.let { Text(it) }
-            pedido?.let { InfoRow("Pedido", it.status.name) }
+            pedido?.let { InfoRow("Pedido", seloDoPedido(it.status).texto) }
         }
     }
     if (sheet && ingresso?.pedidoId != null) {
