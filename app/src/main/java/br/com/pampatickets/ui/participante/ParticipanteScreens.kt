@@ -1,5 +1,11 @@
 package br.com.pampatickets.ui.participante
 
+import androidx.compose.material3.CircularProgressIndicator
+import br.com.pampatickets.domain.seloDoPedido
+import br.com.pampatickets.domain.seloDoIngresso
+import br.com.pampatickets.domain.seloDoEvento
+import br.com.pampatickets.ui.StatusSelo
+import br.com.pampatickets.ui.BotaoVoltar
 import br.com.pampatickets.domain.PreferenciaDeTema
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -295,7 +301,7 @@ private fun EventoRoute(container: AppContainer, nav: NavHostController, id: Str
     val vm: EventoViewModel = viewModel(key = id, factory = container.eventoFactory(id))
     val state by vm.state.collectAsState()
     val agora = remember { Instant.now() }
-    Scaffold(topBar = { TopAppBar(title = { Text("Evento") }, navigationIcon = { TextButton({ nav.popBackStack() }) { Text("Voltar") } }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text("Evento") }, navigationIcon = { BotaoVoltar({ nav.popBackStack() }) }) }) { padding ->
         StatusMessage(state.loading, state.error, state.evento == null, "Evento indisponível.", vm::carregar) {
             val evento = state.evento ?: return@StatusMessage
             Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
@@ -313,7 +319,7 @@ private fun EventoRoute(container: AppContainer, nav: NavHostController, id: Str
                         }) { Text("Como chegar") }
                     }
                     if (evento.status != StatusEvento.PUBLICADO) {
-                        Text("Este evento está ${evento.status.name.lowercase()}.", color = MaterialTheme.colorScheme.error)
+                        Text("Este evento está ${seloDoEvento(evento.status).texto.lowercase()}.", color = MaterialTheme.colorScheme.error)
                     }
                     state.lotes.forEach { lote ->
                         LoteLinha(lote, state.quantidades[lote.id] ?: 0, agora, vm::alterar)
@@ -368,7 +374,7 @@ private fun CheckoutRoute(container: AppContainer, nav: NavHostController, event
     val vm: CheckoutViewModel = viewModel(key = "checkout-$eventoId", factory = container.checkoutFactory(eventoId))
     val state by vm.state.collectAsState()
     var cupom by rememberSaveable { mutableStateOf("") }
-    Scaffold(topBar = { TopAppBar(title = { Text("Checkout") }, navigationIcon = { TextButton({ nav.popBackStack() }) { Text("Voltar") } }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text("Checkout") }, navigationIcon = { BotaoVoltar({ nav.popBackStack() }) }) }) { padding ->
         Column(Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(state.evento?.nome ?: "Pedido", style = MaterialTheme.typography.headlineMedium)
             state.lotes.filter { (state.quantidades[it.id] ?: 0) > 0 }.forEach { lote ->
@@ -421,9 +427,15 @@ private fun PagamentoRoute(container: AppContainer, nav: NavHostController, pedi
     val haptic = LocalHapticFeedback.current
     Scaffold(topBar = { TopAppBar(title = { Text("Pagamento") }) }) { padding ->
         Column(Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(rotuloStatus(status?.statusPagamento), style = MaterialTheme.typography.headlineMedium)
+            // Cabeçalho igual ao do site: título, explicação e um indicador enquanto espera.
+            val aguardando = status?.statusPagamento == null || status.statusPagamento == StatusPagamento.AGUARDANDO
+            Text(tituloDoPagamento(status?.statusPagamento), style = MaterialTheme.typography.headlineMedium)
+            Text(explicacaoDoPagamento(status?.statusPagamento), style = MaterialTheme.typography.bodyLarge)
+            if (aguardando) {
+                CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally).padding(vertical = 16.dp))
+            }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            if (pix != null) {
+            if (MOSTRAR_QR_CODE_PIX && pix != null) {
                 val bitmap = remember(pix.encodedImage, pix.payload) { pixBitmap(pix.encodedImage, pix.payload) }
                 Image(bitmap.asImageBitmap(), "QR Code PIX", Modifier.size(240.dp).align(Alignment.CenterHorizontally), contentScale = ContentScale.Fit)
                 PampaButton("Copiar código PIX", {
@@ -463,12 +475,23 @@ private fun ingressoEhHistorico(ingresso: IngressoResponse, agora: Instant): Boo
     return ingresso.status != StatusIngresso.ATIVO || passado
 }
 
-private fun rotuloStatus(status: StatusPagamento?) = when (status) {
-    null, StatusPagamento.AGUARDANDO -> "Aguardando confirmação"
-    StatusPagamento.APROVADO -> "Pagamento aprovado"
-    StatusPagamento.RECUSADO -> "Pagamento recusado"
-    StatusPagamento.CANCELADO -> "Pagamento cancelado"
-    StatusPagamento.ESTORNADO -> "Pagamento estornado"
+// O QR Code PIX está escondido por enquanto: o backend não está conseguindo buscar
+// o QR no Asaas e devolve o campo vazio. Enquanto isso, a tela mostra só
+// "Aguardando pagamento", como o site. Quando o problema for resolvido, troque para true.
+private const val MOSTRAR_QR_CODE_PIX = false
+
+// Textos iguais aos da tela de pagamento do site (PagamentoStatusPage).
+private fun tituloDoPagamento(status: StatusPagamento?) = when (status) {
+    StatusPagamento.APROVADO -> "Compra realizada com sucesso!"
+    StatusPagamento.RECUSADO, StatusPagamento.CANCELADO, StatusPagamento.ESTORNADO -> "Pagamento não confirmado"
+    null, StatusPagamento.AGUARDANDO -> "Aguardando pagamento"
+}
+
+private fun explicacaoDoPagamento(status: StatusPagamento?) = when (status) {
+    StatusPagamento.APROVADO -> "Seus ingressos foram emitidos e já estão disponíveis em Ingressos."
+    StatusPagamento.RECUSADO, StatusPagamento.CANCELADO, StatusPagamento.ESTORNADO ->
+        "Não conseguimos confirmar o pagamento deste pedido. Nenhum valor foi cobrado e os ingressos não foram emitidos."
+    null, StatusPagamento.AGUARDANDO -> "Assim que o pagamento for confirmado, esta tela é atualizada automaticamente."
 }
 
 private fun pixBitmap(encoded: String, payload: String): Bitmap {
@@ -512,7 +535,7 @@ private fun IngressosRoute(container: AppContainer, nav: NavHostController) {
                             Column(Modifier.padding(16.dp)) {
                                 Text(ingresso.eventoNome, style = MaterialTheme.typography.titleMedium)
                                 Text(ingresso.loteNome)
-                                Text(ingresso.status.name, color = if (ingresso.status == StatusIngresso.ATIVO) LocalPampaCustomColors.current.highlight else MaterialTheme.colorScheme.onSurface)
+                                StatusSelo(seloDoIngresso(ingresso.status), Modifier.padding(top = 6.dp))
                             }
                         }
                     }
@@ -542,7 +565,7 @@ private fun IngressoDetalheRoute(container: AppContainer, id: String, onBack: ()
         }
         onDispose { window.attributes = window.attributes.apply { screenBrightness = anterior } }
     }
-    Scaffold(topBar = { TopAppBar(title = { Text("Ingresso") }, navigationIcon = { TextButton(onBack) { Text("Voltar") } }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text("Ingresso") }, navigationIcon = { BotaoVoltar(onBack) }) }) { padding ->
         if (ingresso == null) {
             Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) { Text("Ingresso ainda não está na carteira.") }
             return@Scaffold
@@ -575,7 +598,7 @@ private fun IngressoDetalheRoute(container: AppContainer, id: String, onBack: ()
                 PampaOutlinedButton("Solicitar reembolso", onClick = { sheet = true })
             }
             mensagem?.let { Text(it) }
-            pedido?.let { InfoRow("Pedido", it.status.name) }
+            pedido?.let { InfoRow("Pedido", seloDoPedido(it.status).texto) }
         }
     }
     if (sheet && ingresso?.pedidoId != null) {

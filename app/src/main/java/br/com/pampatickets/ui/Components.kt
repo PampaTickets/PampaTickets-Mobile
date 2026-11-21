@@ -1,5 +1,12 @@
 package br.com.pampatickets.ui
 
+import br.com.pampatickets.domain.TomDoSelo
+import br.com.pampatickets.domain.InfoDoSelo
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Card
 import androidx.compose.foundation.layout.ColumnScope
@@ -94,6 +101,38 @@ fun PampaCard(
         Card(onClick = onClick, modifier = modifier, colors = cores, border = borda, content = content)
     } else {
         Card(modifier = modifier, colors = cores, border = borda, content = content)
+    }
+}
+
+/**
+ * Selo colorido de status (ex.: "Ativo", "Pago", "Cancelado"), como os do site.
+ * O texto e o tom vêm de `domain/Status.kt`; aqui só se escolhe a cor de cada tom.
+ */
+@Composable
+fun StatusSelo(selo: InfoDoSelo, modifier: Modifier = Modifier) {
+    val coresDaMarca = LocalPampaCustomColors.current
+    val cores = MaterialTheme.colorScheme
+    val (corDoFundo, corDoTexto) = when (selo.tom) {
+        TomDoSelo.Positivo -> coresDaMarca.sageTint to coresDaMarca.textoVerde
+        TomDoSelo.Atencao -> coresDaMarca.highlight.copy(alpha = 0.15f) to coresDaMarca.highlight
+        TomDoSelo.Negativo -> cores.errorContainer to cores.onErrorContainer
+        TomDoSelo.Neutro -> cores.surfaceContainerHigh to cores.onSurfaceVariant
+    }
+    Text(
+        text = selo.texto,
+        modifier = modifier
+            .background(corDoFundo, CircleShape)
+            .padding(horizontal = 10.dp, vertical = 3.dp),
+        color = corDoTexto,
+        style = MaterialTheme.typography.labelSmall,
+    )
+}
+
+/** Seta de voltar da barra do topo. Use em `navigationIcon` do `TopAppBar`. */
+@Composable
+fun BotaoVoltar(onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar")
     }
 }
 

@@ -1,5 +1,6 @@
 package br.com.pampatickets.ui.auth
 
+import br.com.pampatickets.ui.BotaoVoltar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -116,7 +117,7 @@ private fun AuthScaffold(
 private fun AuthTopBar(title: String, onBack: (() -> Unit)?, transparente: Boolean) {
     TopAppBar(
         title = { Text(title) },
-        navigationIcon = { if (onBack != null) TextButton(onBack) { Text("Voltar") } },
+        navigationIcon = { if (onBack != null) BotaoVoltar(onBack) },
         colors = if (transparente) TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent) else TopAppBarDefaults.topAppBarColors(),
     )
 }
