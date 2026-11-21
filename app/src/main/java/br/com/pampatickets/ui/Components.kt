@@ -1,5 +1,9 @@
 package br.com.pampatickets.ui
 
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Card
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -67,6 +70,33 @@ fun PampaOutlinedButton(text: String, onClick: () -> Unit, modifier: Modifier = 
     ) { Text(text) }
 }
 
+/**
+ * Cartão padrão do app, igual ao do site: fundo de cartão, borda fina e cantos de 24.
+ * Use no lugar do `Card` do Material, que vem sem borda e com outra cor.
+ *
+ * @param onClick quando informado, o cartão inteiro vira clicável.
+ * @param corDaBorda troca a cor da borda para destacar o cartão (ex.: ingresso ativo em dourado).
+ */
+@Composable
+fun PampaCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    corDaBorda: Color? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val cores = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+    val borda = if (corDaBorda != null) {
+        BorderStroke(1.5.dp, corDaBorda)
+    } else {
+        BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    }
+    if (onClick != null) {
+        Card(onClick = onClick, modifier = modifier, colors = cores, border = borda, content = content)
+    } else {
+        Card(modifier = modifier, colors = cores, border = borda, content = content)
+    }
+}
+
 @Composable
 fun PriceText(valor: Double, modifier: Modifier = Modifier) {
     Text(
@@ -83,7 +113,7 @@ fun PriceText(valor: Double, modifier: Modifier = Modifier) {
 fun Eyebrow(text: String) {
     Text(
         text = text.uppercase(),
-        color = MaterialTheme.colorScheme.primary,
+        color = LocalPampaCustomColors.current.textoVerde,
         fontWeight = FontWeight.Bold,
         fontSize = 10.sp,
         letterSpacing = 0.8.sp,
@@ -94,11 +124,11 @@ fun Eyebrow(text: String) {
 fun DateBlock(iso: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.small)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(formatarDataCurta(iso).substringAfter(' ').uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        Text(formatarDataCurta(iso).substringAfter(' ').uppercase(), style = MaterialTheme.typography.labelSmall, color = LocalPampaCustomColors.current.textoVerde)
         Text(formatarDataCurta(iso).substringBefore(' '), style = MaterialTheme.typography.headlineMedium)
         Text(formatarDiaSemana(iso), style = MaterialTheme.typography.labelSmall)
     }
@@ -166,7 +196,7 @@ fun StatusMessage(
 @Composable
 fun InfoRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.bodyLarge)
     }
 }

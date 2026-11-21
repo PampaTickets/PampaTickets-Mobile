@@ -61,6 +61,7 @@ import br.com.pampatickets.domain.posicaoCrua
 import br.com.pampatickets.domain.posicaoNaMascara
 import br.com.pampatickets.domain.somenteDigitos
 import br.com.pampatickets.ui.FundoMarca
+import br.com.pampatickets.ui.theme.LocalTemaEscuro
 import br.com.pampatickets.ui.PampaButton
 import br.com.pampatickets.ui.PampaLogo
 import br.com.pampatickets.ui.PampaOutlinedButton
@@ -128,7 +129,10 @@ private fun EntrarScreen(origem: OrigemLogin, onEntrarComEmail: () -> Unit, onVo
         OrigemLogin.Conta -> "Entre para ver seus dados e ingressos."
     }
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        FundoMarca(opacidade = 0.35f)
+        // A arte é escura: no tema claro ela deixaria o fundo sujo, então só aparece no escuro.
+        if (LocalTemaEscuro.current) {
+            FundoMarca(opacidade = 0.35f)
+        }
         Scaffold(
             containerColor = Color.Transparent,
             topBar = { AuthTopBar("Conta", onVoltar, transparente = true) },

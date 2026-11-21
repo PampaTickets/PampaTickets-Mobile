@@ -1,5 +1,9 @@
 package br.com.pampatickets.ui.participante
 
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import br.com.pampatickets.domain.PreferenciaDeTema
+import br.com.pampatickets.data.PreferenciasStore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.pampatickets.data.ApiException
@@ -311,7 +315,11 @@ class IngressosViewModel(
     }
 }
 
-class PerfilViewModel(private val auth: AuthRepository, session: SessionStore) : ViewModel() {
+class PerfilViewModel(
+    private val auth: AuthRepository,
+    session: SessionStore,
+    private val preferencias: PreferenciasStore,
+) : ViewModel() {
     private val _usuario = MutableStateFlow(session.usuario.value)
     val usuario = _usuario
     private val _error = MutableStateFlow<String?>(null)
@@ -325,6 +333,14 @@ class PerfilViewModel(private val auth: AuthRepository, session: SessionStore) :
                 if (_usuario.value == null) _error.value = error.message
             }
         }
+    }
+
+    /** Tema escolhido (escuro, claro ou do sistema), para marcar a opção certa na tela. */
+    val preferenciaDeTema = preferencias.preferenciaDeTema
+        .stateIn(viewModelScope, SharingStarted.Eagerly, PreferenciaDeTema.Escuro)
+
+    fun escolherTema(preferencia: PreferenciaDeTema) {
+        viewModelScope.launch { preferencias.salvarTema(preferencia) }
     }
 
     fun sair() {
