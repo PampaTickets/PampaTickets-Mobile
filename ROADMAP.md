@@ -1,93 +1,105 @@
-# Roteiro do app
+# Roteiro do trabalho final
 
-Atualizado em 2026-11-14. Quem mexe no código: Marco e Igor.
+Atualizado em 2026-11-20. Grupo: Marco e Igor.
 
-**Meta:** paridade com o web (`PampaTickets-MVP/frontend`). Tudo o que o web faz e o backend já oferece passa a existir no app. O que depende de backend novo fica na fase 3.
+**Objetivo:** entregar e apresentar um app que conta uma história só, do começo ao fim:
 
-## Como usar esta lista
+> O participante compra o ingresso → mostra o QR Code na portaria → o organizador faz o check-in → o organizador publica as fotos do evento → o participante abre o app e vê as fotos.
 
-- **Fila única, sem dono fixo.** Pegue a primeira tarefa `Livre` da fase atual cujas dependências estejam `Feita`.
-- **Antes de começar**, troque `Quem` e `Status` (`Em andamento`) num commit pequeno, só com essa mudança, e avise o outro. Assim os dois nunca pegam a mesma tarefa.
-- **Uma branch e um PR por tarefa:** `feature/<ID>-descricao-curta` (ex.: `feature/O4-lotes`). No merge, marque `Feita`.
-- **Tamanho:** P = até 1 dia, M = 2 a 3 dias, G = cerca de uma semana. Se uma tarefa G crescer, divida em duas linhas aqui antes de seguir.
-- **Pronto** = build e testes passando, critérios da tarefa conferidos no aparelho e PR revisado pelo outro.
+**Regra:** nada de mudança na API. Usamos só o que o backend já oferece. Por isso a compra de fotos fica de fora: a galeria existe, a venda não.
+
+## Como trabalhamos
+
+- Cada tarefa abaixo tem um responsável. Antes de começar, troque o `Status` para `Em andamento` num commit pequeno.
+- **Uma branch e um PR por tarefa:** `feature/<ID>-descricao-curta` (ex.: `feature/M3-galeria`). O outro revisa o PR. No merge, marque `Feita`.
+- **Telas novas ficam em arquivos novos** (`ui/fotos/`). Nos arquivos que já existem, mexa só no necessário para ligar a tela (rota e botão). Isso evita conflito de merge entre nós dois.
+- **Pronto** = build e testes passando, conferido no aparelho e PR revisado.
 - Commits e PRs seguem o [CLAUDE.md](CLAUDE.md): sem co-autoria nem assinatura de IA.
 
-## O que o app já faz
+## Telas do app
 
-- **Participante:** catálogo, busca por texto, detalhe do evento, cupom, checkout, pagamento (PIX, boleto, cartão) com acompanhamento, carteira com QR salvo no aparelho, PDF do ingresso, certificado, reembolso, conta e sair.
-- **Login:** app aberto para visitantes, tela "Entre na sua conta" (Google desativado), login, cadastro com confirmação de e-mail, recuperação de senha.
-- **Organizador:** lista de eventos, resumo do relatório e scanner de check-in.
+| # | Tela | Quem usa | Situação |
+|---|---|---|---|
+| 1 | Login, cadastro e recuperação de senha | Todos | Já existe |
+| 2 | Início (lista e busca de eventos) | Participante | Já existe |
+| 3 | Detalhe do evento | Participante | Já existe, ganha a seção de fotos |
+| 4 | Compra e pagamento | Participante | Já existe |
+| 5 | Meus ingressos, com QR Code | Participante | Já existe |
+| 6 | **Fotos do evento** (grade e tela cheia) | Participante | **Nova (M3)** |
+| 7 | Eventos (escolher o evento da portaria) | Organizador | Já existe |
+| 8 | Painel (resumo de vendas e check-ins) | Organizador | Já existe, ganha o botão de fotos |
+| 9 | Scanner de check-in | Organizador | Já existe |
+| 10 | **Fotos do evento** (enviar, ver e excluir) | Organizador | **Nova (I3)** |
 
----
+## Tarefas
 
-## Fase 0 — Base (fazer primeiro: destrava o trabalho em dupla)
+### Etapa 1 — Base (os dois em paralelo)
 
-| ID | Tarefa | Tam. | Depende de | Quem | Status |
-|---|---|---|---|---|---|
-| B1 | CI no GitHub Actions: build e testes em todo PR | P | — | — | Livre |
-| B2 | Dividir `ParticipanteScreens.kt` e `OrganizadorScreens.kt` em um arquivo por tela | M | — | — | Livre |
-| B3 | Contas de teste e dados no staging | P | — | — | Livre |
-| B4 | Corrigir o carregamento infinito com lista de eventos vazia | P | — | — | Livre |
-| B5 | Testar no aparelho os fluxos com login | M | B3 | — | Livre |
-| B6 | Conferir o tema claro do organizador | P | B3 | — | Livre |
-| B7 | Atualizar o README | P | — | — | Livre |
+| ID | Tarefa | Quem | Depende de | Status |
+|---|---|---|---|---|
+| M1 | Base das fotos | Marco | — | Livre |
+| M2 | Contas de teste e dados no staging | Marco | — | Livre |
+| I1 | Corrigir o carregamento infinito com lista vazia | Igor | — | Livre |
+| I2 | CI no GitHub Actions | Igor | — | Livre |
 
-- **B1:** um workflow que roda `./gradlew testDebugUnitTest assembleDebug` com JDK 25 em todo PR. Pronto quando um PR com teste quebrado fica vermelho.
-- **B2:** os dois arquivos concentram quase todas as telas (616 e 318 linhas), e quase toda tarefa abaixo mexe neles. Separar antes evita conflito de merge o tempo todo. Só mover código, sem mudar comportamento. Pronto quando o app se comporta igual e cada tela está no seu arquivo.
-- **B3:** uma conta de participante, uma de organizador e um evento publicado com lotes, no staging (o backend tem `python -m app.db.seed`). As senhas ficam fora do repositório, num cofre ou mensagem combinada entre vocês.
-- **B4:** com a lista vazia, a Início fica carregando para sempre. O `CatalogRepository.events` é um `StateFlow`: vazio antes e vazio depois não emite, então o `CatalogoViewModel` nunca desliga o carregamento. Pronto quando a lista vazia mostra "Nenhum evento por aqui" e o erro de rede mostra "Tentar de novo". Incluir teste.
-- **B5:** os 6 testes manuais do [spec da jornada de login](docs/superpowers/specs/2026-11-14-jornada-login-design.md#manuais-no-aparelho). O mais importante: evento → "Continuar" → login → cai na compra com as quantidades escolhidas. Cada falha vira uma linha nova nesta lista.
-- **B6:** entrar como organizador e conferir contraste e legibilidade no tema claro (verde-petróleo `#0D5C4C`), que ninguém viu desde a troca de identidade visual.
-- **B7:** o README diz "JDK 17" e "este repositório não foi compilado aqui", e as duas coisas estão desatualizadas. O projeto usa JDK 25 pelo toolchain do Gradle. Incluir um link para este roteiro.
+- **M1:** adicionar o Coil para carregar imagem por URL. Criar `FotoResponse` em `data/ApiModels.kt` (`id`, `evento_id`, `url_thumbnail`, `url_original`, `publicado_em`). Adicionar em `data/PampaApi.kt`:
+  - `GET api/eventos/{id}/fotos`;
+  - `POST api/eventos/{id}/fotos` (multipart, campo `files`);
+  - `DELETE api/fotos/{id}`.
 
-## Fase 1 — Participante
+  Criar um `FotosRepository` com listar, enviar e excluir. Pronto quando as duas telas da etapa 2 conseguem usar o repositório. Sem tela nesta tarefa.
+- **M2:** no staging, uma conta de participante e uma de organizador, mais um evento publicado com lotes e algumas fotos (o backend tem `python -m app.db.seed`). As senhas ficam fora do repositório, combinadas entre nós.
+- **I1:** com a lista vazia, a Início fica carregando para sempre. O `CatalogRepository.events` é um `StateFlow`: vazio antes e vazio depois não emite, então o `CatalogoViewModel` nunca desliga o carregamento. Pronto quando a lista vazia mostra "Nenhum evento por aqui" e o erro de rede mostra "Tentar de novo", com teste.
+- **I2:** um workflow que roda `./gradlew testDebugUnitTest assembleDebug` com JDK 25 em todo PR. Pronto quando um PR com teste quebrado fica vermelho.
 
-| ID | Tarefa | Tam. | Depende de | Quem | Status |
-|---|---|---|---|---|---|
-| P1 | Galeria de fotos na tela do evento | M | B2 | — | Livre |
-| P2 | Meus pedidos, com cancelamento de pedido pendente | M | B2 | — | Livre |
-| P3 | Filtro por cidade na busca | P | B2 | — | Livre |
+### Etapa 2 — Telas novas (depois do M1)
 
-- **P1:** `GET /api/eventos/{id}/fotos`. O backend exige login para ver as fotos (URLs assinadas). Sem login, a seção mostra um convite que abre a tela "Entre na sua conta". Grade de miniaturas, toque abre a foto em tela cheia, com opção de baixar.
-- **P2:** `GET /api/pedidos/meus` numa lista com status (pendente, pago, cancelado, reembolsado). Um pedido pendente reabre o pagamento (`pagamento/{id}`) e pode ser cancelado (`POST /api/pedidos/{id}/cancelar`, com confirmação). Entra pela aba Conta.
-- **P3:** como no web (`SearchPage`): cidade extraída do campo `local`, lista de cidades a partir dos eventos, "Limpar filtros" e mensagem quando nada combina.
+| ID | Tarefa | Quem | Depende de | Status |
+|---|---|---|---|---|
+| M3 | Galeria de fotos do participante | Marco | M1 | Livre |
+| I3 | Fotos do evento no organizador | Igor | M1 | Livre |
 
-## Fase 2 — Organizador
+- **M3:** seção "Fotos" no detalhe do evento.
+  - Sem login, mostra um convite que abre a tela "Entre na sua conta" (a API só mostra fotos para quem está logado).
+  - Com login, mostra uma grade de miniaturas (`url_thumbnail`). O toque abre a foto em tela cheia (`url_original`).
+  - Estados: carregando, "Ainda não há fotos deste evento" e erro com "Tentar de novo".
+- **I3:** botão "Fotos do evento" no Painel, para o evento escolhido na aba Eventos. Ele abre uma tela com:
+  - a grade das fotos;
+  - um botão para enviar, que usa o seletor de fotos do Android (jpeg, png ou webp, até 10 MB cada, várias de uma vez);
+  - excluir pela foto, com confirmação.
 
-O1 é a base das outras: cria a tela do evento onde cada seção vai entrar.
+  Estados: vazio, enviando e erro. A mensagem de erro do backend aparece para o usuário (tipo inválido, arquivo grande demais).
 
-| ID | Tarefa | Tam. | Depende de | Quem | Status |
-|---|---|---|---|---|---|
-| O1 | Tela do evento do organizador, com seções e ações | M | B2 | — | Livre |
-| O2 | Participantes do evento | P | O1 | — | Livre |
-| O3 | Financeiro: resumo e PDF do relatório | P | O1 | — | Livre |
-| O4 | Lotes: criar, editar, ativar/desativar e excluir | G | O1 | — | Livre |
-| O5 | Criar e editar evento | G | O1 | — | Livre |
-| O6 | Cupons: criar, editar e excluir | M | O1 | — | Livre |
-| O7 | Cortesias: emitir, listar e excluir | M | O1 | — | Livre |
-| O8 | Fotos: enviar, listar e excluir | M | O1 | — | Livre |
+### Etapa 3 — Fechamento
 
-- **O1:** `GET /api/organizador/eventos/{id}`. A tela mostra os dados do evento e dá acesso a Participantes, Lotes, Cupons, Cortesias, Financeiro, Fotos e Check-in. Ações: publicar, encerrar e cancelar (`PATCH /api/eventos/{id}/publicar|encerrar|cancelar`), sempre com confirmação. Cancelar explica o efeito nos ingressos vendidos.
-- **O2:** `GET /api/organizador/eventos/{id}/ingressos`, com busca por nome e indicação de quem já fez check-in.
-- **O3:** levar o resumo que hoje fica no painel para a seção do evento e adicionar o download do PDF (`GET /api/organizador/eventos/{id}/relatorio`). O PDF vem direto da API, com o token, então precisa ser baixado pelo app e aberto num visualizador. Não dá para abrir só a URL.
-- **O4:** `GET /api/organizador/eventos/{id}/lotes`, `POST /api/eventos/{id}/lotes`, `PUT` e `DELETE /api/lotes/{id}`, `PATCH /api/lotes/{id}/ativar|desativar`. Formulário com nome, preço, quantidade e período de venda.
-- **O5:** `POST /api/eventos` e `PUT /api/eventos/{id}`. Formulário com nome, descrição, local, início e fim. Um evento novo nasce como rascunho e é publicado em O1.
-- **O6:** `GET` e `POST /api/eventos/{id}/cupons`, `PUT` e `DELETE /api/cupons/{id}`.
-- **O7:** `GET` e `POST /api/eventos/{id}/cortesias`, `DELETE /api/cortesias/{id}`.
-- **O8:** `POST /api/eventos/{id}/fotos` (multipart; tipos jpeg, png e webp, até 10 MB), escolhendo da galeria ou da câmera. Lista com exclusão (`DELETE /api/fotos/{id}`).
+| ID | Tarefa | Quem | Depende de | Status |
+|---|---|---|---|---|
+| M4 | Testar no aparelho os fluxos do participante | Marco | M2, M3 | Livre |
+| M5 | Atualizar o README | Marco | — | Livre |
+| I4 | Testar no aparelho os fluxos do organizador | Igor | M2, I3 | Livre |
+| A1 | Roteiro da demonstração e slides | Os dois | M4, I4 | Livre |
 
-**Componentes compartilhados:** O4 e O5 precisam de campo de data e hora e de campo de dinheiro. Quem chegar primeiro cria em `ui/Components.kt`, e o outro reaproveita. Confira os campos e as validações no formulário do web (`CreateEventPage`, `LotesPage`) antes de começar.
+- **M4:** comprar, pagar, ver o ingresso, ver as fotos e sair. Inclui os testes manuais do [spec da jornada de login](docs/superpowers/specs/2026-11-14-jornada-login-design.md#manuais-no-aparelho). Cada falha vira uma linha nova aqui.
+- **M5:** o README ainda fala em "JDK 17" e diz que o repositório não foi compilado. Trocar por JDK 25 e pelo passo a passo para rodar o app, e incluir um link para este roteiro.
+- **I4:** escolher o evento, conferir o painel, fazer o check-in de um ingresso válido e de um já usado, enviar e excluir fotos. Conferir se o tema claro do organizador está legível.
+- **A1:** slides curtos (problema, proposta, telas, arquitetura) e o ensaio da demonstração abaixo. O Marco apresenta o lado do participante; o Igor, o do organizador e o scanner.
 
-## Fase 3 — Depois da paridade
+## Roteiro da demonstração
 
-Precisam de backend novo ou de uma decisão antes de entrar na fila.
+1. Participante: entra no app, abre o evento e compra um ingresso.
+2. Participante: abre "Ingressos" e mostra o QR Code.
+3. Organizador, em outro aparelho: escolhe o evento, lê o QR no scanner e mostra o check-in aceito. Lê de novo e mostra "já utilizado".
+4. Organizador: no Painel, mostra o resumo atualizado e envia fotos do evento.
+5. Participante: volta ao evento e vê as fotos.
 
-| ID | Tarefa | Depende de |
-|---|---|---|
-| D1 | Login com Google | Endpoint no backend e projeto no Google Cloud |
-| D2 | Edição de dados da conta | Endpoint no backend |
-| D3 | Testes automatizados de UI nos fluxos de compra e check-in | Decidir a ferramenta (Compose UI Test) |
-| D4 | Check-in sem internet | Decidir como sincronizar com o backend |
-| D5 | Ingresso no Google Wallet | Conta de emissor no Google |
-| D6 | Publicação na Play Store | Assinatura do app, política de privacidade e ficha da loja |
+Use as contas da tarefa M2. Para não depender do pagamento ao vivo, deixe um ingresso já pago na conta de teste.
+
+## Fora do escopo da disciplina
+
+O web continua fazendo a gestão. Estes itens ficam para depois:
+
+- **Compra de fotos:** a API não tem endpoint de compra.
+- **Lotes, cupons, cortesias, criar e editar evento:** o evento de teste é criado pelo web ou pelo seed.
+- **Lista de participantes e financeiro detalhado:** o resumo do Painel já basta para a demonstração.
+- **Fotógrafo como perfil próprio:** hoje quem publica as fotos é o organizador.
+- **Login com Google, edição da conta, check-in sem internet, Google Wallet e Play Store:** precisam de backend novo ou de configuração externa.
