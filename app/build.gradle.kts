@@ -93,4 +93,6 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(libs.junit)
     testImplementation(libs.serialization.json)
+    // Permite testar ViewModels: troca a thread principal do Android por uma de teste.
+    testImplementation(libs.coroutines.test)
 }
