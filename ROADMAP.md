@@ -125,13 +125,13 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
 | M4 | Testar no aparelho os fluxos do participante | Marco | M2, M3 | Livre |
 | M5 | Atualizar o README | Marco | — | Livre |
 | I4 | Testar no aparelho os fluxos do organizador | Igor | M2, I3 | Em andamento |
-| A1 | Roteiro da demonstração e slides | Os dois | M4, I4 | Livre |
+| A1 | Roteiro da demonstração | Os dois | M4, I4 | Livre |
 
 - **M4:** comprar, pagar, ver o ingresso, ver as fotos e sair. Inclui os testes manuais do [spec da jornada de login](docs/superpowers/specs/2026-11-14-jornada-login-design.md#manuais-no-aparelho). Cada falha vira uma linha nova aqui.
 - **M5:** o README ainda fala em "JDK 17" e diz que o repositório não foi compilado. Trocar por JDK 25 e pelo passo a passo para rodar o app, e incluir um link para este roteiro.
 - **I4:** escolher o evento, conferir o painel, fazer o check-in de um ingresso válido e de um já usado, enviar e excluir fotos. Conferir se o tema claro do organizador está legível.
   - Falha encontrada: no tema claro, abrir o Scanner trocava o app inteiro para o escuro de repente. Corrigido: só a área da câmera é escura; barras, textos e o campo de código seguem o tema.
-- **A1:** slides curtos (problema, proposta, telas, arquitetura) e o ensaio da demonstração abaixo. O Marco apresenta o lado do participante; o Igor, o do organizador e o scanner.
+- **A1:** ensaio da demonstração abaixo, sem slides. O Marco apresenta o lado do participante; o Igor, o do organizador e o scanner.
 
 ## Roteiro da demonstração
 
