@@ -33,6 +33,7 @@ class JornadaLoginTest {
         assertEquals(OrigemLogin.Conta, origemDoPainel("perfil"))
         assertEquals(OrigemLogin.Compra, origemDoPainel("pagamento/abc"))
         assertEquals(OrigemLogin.Ingressos, origemDoPainel("ingresso/9"))
+        assertEquals(OrigemLogin.Fotos, origemDoPainel("fotos"))
         assertEquals(OrigemLogin.Conta, origemDoPainel("qualquer"))
     }
 
@@ -40,6 +41,8 @@ class JornadaLoginTest {
         assertEquals("auth/entrar/Compra", rotaDeEntrada("checkout/abc"))
         assertEquals("auth/entrar/Ingressos", rotaDeEntrada("ingressos"))
         assertEquals("auth/entrar/Conta", rotaDeEntrada("perfil"))
+        assertEquals("auth/entrar/Fotos", rotaDeEntrada("fotos"))
+        assertEquals(OrigemLogin.Fotos, origemDaRota("Fotos"))
         assertTrue(ehRotaDeAutenticacao(rotaDeEntrada("perfil")))
         assertEquals(OrigemLogin.Compra, origemDaRota("Compra"))
         assertEquals(OrigemLogin.Conta, origemDaRota(null))

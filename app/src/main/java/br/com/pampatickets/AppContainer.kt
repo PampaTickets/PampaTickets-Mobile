@@ -24,6 +24,7 @@ import br.com.pampatickets.ui.eventos.EventoFormularioViewModel
 import br.com.pampatickets.ui.eventos.GerenciarEventoViewModel
 import br.com.pampatickets.ui.eventos.LoteFormularioViewModel
 import br.com.pampatickets.ui.fotos.FotosOrganizadorViewModel
+import br.com.pampatickets.ui.fotos.FotosParticipanteViewModel
 import br.com.pampatickets.ui.organizador.OrganizadorViewModel
 import br.com.pampatickets.ui.organizador.ScannerViewModel
 import br.com.pampatickets.ui.agenda.AgendaViewModel
@@ -96,6 +97,8 @@ class AppContainer(app: Application) {
     fun pagamentoFactory(pedidoId: String) = factory { PagamentoViewModel(orders, tickets, pedidoId) }
 
     fun fotosOrganizadorFactory(eventoId: String) = factory { FotosOrganizadorViewModel(fotos, eventoId) }
+
+    fun fotosParticipanteFactory(eventoId: String) = factory { FotosParticipanteViewModel(fotos, eventoId) }
 
     // Gestão de eventos pelo organizador (tarefa I5).
     fun eventoFormularioFactory(eventoId: String?) = factory { EventoFormularioViewModel(gestaoEventos, enderecos, eventoId) }

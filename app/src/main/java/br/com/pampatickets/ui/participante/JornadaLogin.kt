@@ -1,6 +1,6 @@
 package br.com.pampatickets.ui.participante
 
-enum class OrigemLogin { Compra, Ingressos, Conta }
+enum class OrigemLogin { Compra, Ingressos, Conta, Fotos }
 
 private val prefixosProtegidos = listOf("checkout/", "pagamento/", "ingresso/")
 private val rotasProtegidas = setOf("perfil", "ingressos")
@@ -11,6 +11,7 @@ fun exigeLogin(rota: String?): Boolean =
 fun origemDoPainel(destino: String): OrigemLogin = when {
     destino.startsWith("checkout/") || destino.startsWith("pagamento/") -> OrigemLogin.Compra
     destino == "ingressos" || destino.startsWith("ingresso/") -> OrigemLogin.Ingressos
+    destino == "fotos" -> OrigemLogin.Fotos
     else -> OrigemLogin.Conta
 }
 

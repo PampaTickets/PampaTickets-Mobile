@@ -258,6 +258,7 @@
     <string name="auth_origem_compra">Para comprar ingressos, entre na sua conta.</string>
     <string name="auth_origem_ingressos">Seus ingressos ficam na sua conta.</string>
     <string name="auth_origem_conta">Entre para ver seus dados e ingressos.</string>
+    <string name="auth_origem_fotos">Para ver as fotos do evento, entre na sua conta.</string>
     <string name="auth_entre_na_sua_conta">Entre na sua conta</string>
     <string name="auth_entrar_com_google">Entrar com Google</string>
     <string name="auth_em_breve">em breve</string>
@@ -420,6 +421,11 @@
     <string name="fotos_excluir_foto">Excluir foto</string>
     <string name="fotos_excluir_pergunta">Excluir esta foto?</string>
     <string name="fotos_excluir_texto">Ela some do evento para todos os participantes. Não dá para desfazer.</string>
+
+    <!-- Fotos do evento (participante) -->
+    <string name="fotos_participante_titulo">Fotos</string>
+    <string name="fotos_participante_vazio">Ainda não há fotos deste evento</string>
+    <string name="fotos_participante_convite">Entre na sua conta para ver as fotos deste evento.</string>
 
     <!-- Cortesias (organizador) -->
     <string name="cortesias_titulo">Cortesias</string>

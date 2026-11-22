@@ -131,6 +131,7 @@ private fun EntrarScreen(origem: OrigemLogin, onEntrarComEmail: () -> Unit, onVo
         OrigemLogin.Compra -> R.string.auth_origem_compra
         OrigemLogin.Ingressos -> R.string.auth_origem_ingressos
         OrigemLogin.Conta -> R.string.auth_origem_conta
+        OrigemLogin.Fotos -> R.string.auth_origem_fotos
     }
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // A arte é escura: no tema claro ela deixaria o fundo sujo, então só aparece no escuro.

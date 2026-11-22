@@ -126,6 +126,7 @@ Cada pasta é uma área do app. O arquivo `...Screen.kt` desenha a tela e o `...
 | Início (saudação, carrossel, filtros) | `ui/inicio/InicioScreen.kt` | `InicioRoute`, `CarrosselDeDestaques`, `CartaoEmProfundidade` (efeito 3D), `FiltrosDePeriodo`, `CartaoDeEvento` |
 | Buscar | `ui/participante/ParticipanteScreens.kt` | `BuscaRoute`, `FiltrosDaBusca` |
 | Detalhe do evento | `ui/participante/ParticipanteScreens.kt` | `EventoRoute`, `LoteLinha`, `SeletorDeQuantidade` |
+| Fotos do evento (participante) | `ui/fotos/FotosParticipanteScreen.kt` | `SecaoDeFotosDoParticipante`, `GradeDeMiniaturas`, `FotoEmTelaCheia` |
 | Prévia do mapa | `ui/mapa/PreviaDoMapa.kt` | `MapaDoEvento`, `abrirNoAppDeMapas` |
 | Finalizar compra | `ui/compra/CheckoutScreen.kt` | `CheckoutRoute`, `ResumoDoPedido`, `CampoDoCupom`, `OpcaoDePagamento` |
 | Pagamento (aguardando, aprovado) | `ui/participante/ParticipanteScreens.kt` | `PagamentoRoute` |
@@ -176,6 +177,7 @@ Cada pasta é uma área do app. O arquivo `...Screen.kt` desenha a tela e o `...
 | Onde o **QR Code do ingresso** é gerado? | `qrBitmap` em `ui/qr/QrImages.kt`, usado por `QrDoIngresso` em `ui/ingressos/IngressoDetalheScreen.kt`. |
 | Por que o QR abre **sem internet**? | Os ingressos ficam no banco local Room: `data/TicketDatabase.kt`, salvos por `TicketRepository.refresh`. |
 | Onde o app **pede login** antes de comprar? | `exigeLogin` em `ui/participante/JornadaLogin.kt`, usado em `ParticipanteNav`. |
+| Onde o participante **vê as fotos**? | Seção no detalhe do evento (`EventoRoute`) chama `SecaoDeFotosDoParticipante` (`ui/fotos/FotosParticipanteScreen.kt`). Sem login, o convite abre `auth/entrar/Fotos`. Com login, `FotosParticipanteViewModel` → `FotosRepository.listar` → `GET api/eventos/{id}/fotos`. O toque abre `FotoEmTelaCheia`. |
 | Onde fica o **token** de login? | `data/SessionStore.kt` (criptografado com Tink). A renovação automática está em `data/Network.kt` (`TokenAuthenticator`). |
 | Onde está o **carrossel** da tela Início e o efeito? | `CarrosselDeDestaques` e `CartaoEmProfundidade` em `ui/inicio/InicioScreen.kt`. Quais eventos entram: `eventosEmDestaque` (`domain/Vitrine.kt`). |
 | Onde estão as **regras do formulário de evento**? | `problemaNoEvento` em `domain/GestaoEventos.kt` (testado em `GestaoEventosTest`). |
@@ -193,7 +195,7 @@ Cada pasta é uma área do app. O arquivo `...Screen.kt` desenha a tela e o `...
 
 | Pasta/arquivo | Conteúdo |
 |---|---|
-| `values/strings.xml` | **Todos os textos do app** (394 frases e 4 plurais), em seções comentadas por tela. |
+| `values/strings.xml` | **Todos os textos do app** (398 frases e 4 plurais), em seções comentadas por tela. |
 | `values/colors.xml` | Todas as cores (41), com o nome do token do site ao lado. Tema escuro (`escuro_*`), tema claro (`claro_*`), scanner e QR Code. |
 | `values/themes.xml` e `values-v31/themes.xml` | Tema da janela do Android antes de o app desenhar (fundo e tela de abertura do Android 12+). |
 | `font/` | Fontes Plus Jakarta Sans, Inter e JetBrains Mono (licenças em `licencas/`). |
@@ -216,6 +218,7 @@ Prefixos dos nomes no `strings.xml`:
 | `org_`, `painel_`, `scanner_` | Telas principais do organizador |
 | `gerenciar_`, `form_` | Tela do evento e formulários de evento e lote |
 | `cupons_`, `cupom_`, `cortesias_`, `participantes_`, `fotos_` | Telas de um evento do organizador |
+| `fotos_participante_` | Galeria de fotos no detalhe do evento, para o participante |
 | `agenda_`, `mapa_` | Agenda do celular e mapa |
 
 ## Como um texto chega na tela
@@ -271,6 +274,7 @@ Rodar todos: `./gradlew testDebugUnitTest`.
 | `EnderecoTest` | Busca de endereço e nome curto do local. |
 | `MapaTest` | Conta da prévia do mapa. |
 | `FotosTest` | Tipos e tamanho de foto. |
+| `FotosParticipanteViewModelTest` | Galeria do participante: vazia, com fotos e com erro. |
 | `VitrineTest` / `VitrineFormatacaoTest` | Tela Início: filtros, destaques, saudação, preço. |
 | `RegrasTest` | Situação do lote, check-in, dinheiro, datas, mensagem de erro do backend. |
 | `StatusTest` | Selos de status. |

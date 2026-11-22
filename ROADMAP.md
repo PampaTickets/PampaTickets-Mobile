@@ -1,6 +1,6 @@
 # Roteiro do trabalho final
 
-Atualizado em 2026-11-20. Grupo: Marco e Igor.
+Atualizado em 2026-11-22. Grupo: Marco e Igor.
 
 **Objetivo:** entregar e apresentar um app que conta uma história só, do começo ao fim:
 
@@ -25,7 +25,7 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
 | 3 | Detalhe do evento | Participante | Já existe, ganha a seção de fotos |
 | 4 | Compra e pagamento | Participante | Já existe |
 | 5 | Meus ingressos, com QR Code | Participante | Já existe |
-| 6 | **Fotos do evento** (grade e tela cheia) | Participante | **Nova (M3)** |
+| 6 | **Fotos do evento** (grade e tela cheia) | Participante | **Em andamento (M3)** |
 | 7 | Eventos (escolher o evento da portaria) | Organizador | Já existe |
 | 8 | Painel (resumo de vendas e check-ins) | Organizador | Já existe, ganha o botão de fotos |
 | 9 | Scanner de check-in | Organizador | Já existe |
@@ -56,7 +56,7 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
 
 | ID | Tarefa | Quem | Depende de | Status |
 |---|---|---|---|---|
-| M3 | Galeria de fotos do participante | Marco | M1 | Livre |
+| M3 | Galeria de fotos do participante | Marco | M1 | Em andamento |
 | I3 | Fotos do evento no organizador | Igor | M1 | Feita |
 | I5 | Criar e gerenciar eventos pelo celular | Igor | — | Feita |
 | I6 | Redesenho das telas no estilo da landing page | Igor | I5 | Feita |

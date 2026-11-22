@@ -99,6 +99,7 @@ import br.com.pampatickets.ui.CapaDoEvento
 import br.com.pampatickets.ui.LinhaComIcone
 import br.com.pampatickets.ui.TituloDaSecao
 import br.com.pampatickets.ui.mapa.MapaDoEvento
+import br.com.pampatickets.ui.fotos.SecaoDeFotosDoParticipante
 import br.com.pampatickets.ui.compra.CheckoutRoute
 import br.com.pampatickets.ui.agenda.ChaveDaAgenda
 import br.com.pampatickets.ui.agenda.PerguntaDaAgenda
@@ -265,7 +266,16 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
             }
             composable("perfil") { PerfilRoute(container) }
             composable("evento/{id}") { entry ->
-                EventoRoute(container, nav, entry.arguments?.getString("id").orEmpty(), onContinuar = ::exigirLogin)
+                EventoRoute(
+                    container,
+                    nav,
+                    entry.arguments?.getString("id").orEmpty(),
+                    logado = usuario != null,
+                    onContinuar = ::exigirLogin,
+                    // Sem destino pendente: depois de entrar, volta para este evento
+                    // e a seção de fotos carrega. A API só lista fotos de quem está logado.
+                    onEntrarParaVerFotos = { nav.navigate(rotaDeEntrada("fotos")) { launchSingleTop = true } },
+                )
             }
             composable("checkout/{id}") { entry ->
                 CheckoutRoute(
@@ -349,7 +359,14 @@ private fun FiltrosDaBusca(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EventoRoute(container: AppContainer, nav: NavHostController, id: String, onContinuar: (String) -> Unit) {
+private fun EventoRoute(
+    container: AppContainer,
+    nav: NavHostController,
+    id: String,
+    logado: Boolean,
+    onContinuar: (String) -> Unit,
+    onEntrarParaVerFotos: () -> Unit,
+) {
     val vm: EventoViewModel = viewModel(key = id, factory = container.eventoFactory(id))
     val state by vm.state.collectAsState()
     val agora = remember { Instant.now() }
@@ -403,6 +420,9 @@ private fun EventoRoute(container: AppContainer, nav: NavHostController, id: Str
                         }
                         MapaDoEvento(evento.local, evento.latitude, evento.longitude)
                     }
+                    // Galeria do participante (tarefa M3). Fica no detalhe, depois do local.
+                    TituloDaSecao(stringResource(R.string.fotos_participante_titulo), Modifier.padding(top = 8.dp))
+                    SecaoDeFotosDoParticipante(container, evento.id, logado, onEntrarParaVerFotos)
                     if (evento.status != StatusEvento.PUBLICADO) {
                         Text(stringResource(R.string.evento_esta_em_status, stringResource(seloDoEvento(evento.status).texto).lowercase()), color = MaterialTheme.colorScheme.error)
                     }
