@@ -2,16 +2,12 @@ package br.com.pampatickets.ui.participante
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.CircularProgressIndicator
-import br.com.pampatickets.domain.seloDoPedido
-import br.com.pampatickets.domain.seloDoIngresso
 import br.com.pampatickets.domain.seloDoEvento
-import br.com.pampatickets.ui.StatusSelo
 import br.com.pampatickets.ui.BotaoVoltar
 import br.com.pampatickets.domain.PreferenciaDeTema
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SegmentedButton
-import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
 import android.util.Base64
@@ -22,7 +18,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,32 +32,26 @@ import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -72,7 +61,6 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -83,29 +71,20 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import br.com.pampatickets.AppContainer
-import br.com.pampatickets.data.EventoResponse
 import br.com.pampatickets.data.UsuarioResponse
 import br.com.pampatickets.ui.auth.AuthViewModel
 import br.com.pampatickets.ui.auth.rotasDeAutenticacao
-import br.com.pampatickets.data.IngressoResponse
 import br.com.pampatickets.data.LoteResponse
 import br.com.pampatickets.data.MetodoPagamento
 import br.com.pampatickets.data.StatusEvento
-import br.com.pampatickets.data.StatusIngresso
 import br.com.pampatickets.data.StatusPagamento
 import br.com.pampatickets.domain.EstadoLote
-import br.com.pampatickets.domain.capaDoEvento
 import br.com.pampatickets.domain.estadoLote
 import br.com.pampatickets.domain.formatarDataLonga
-import br.com.pampatickets.domain.formatarReais
-import br.com.pampatickets.domain.formatarReaisSempre
 import br.com.pampatickets.domain.lotePodeVender
 import br.com.pampatickets.domain.parseDataApi
-import br.com.pampatickets.ui.DateBlock
-import br.com.pampatickets.ui.EventCover
 import br.com.pampatickets.ui.InfoRow
 import br.com.pampatickets.ui.PampaButton
-import br.com.pampatickets.ui.PampaLogo
 import br.com.pampatickets.ui.PampaOutlinedButton
 import br.com.pampatickets.ui.PriceText
 import br.com.pampatickets.ui.StatusMessage
@@ -115,6 +94,20 @@ import br.com.pampatickets.ui.CapaDoEvento
 import br.com.pampatickets.ui.LinhaComIcone
 import br.com.pampatickets.ui.TituloDaSecao
 import br.com.pampatickets.ui.mapa.MapaDoEvento
+import br.com.pampatickets.ui.compra.CheckoutRoute
+import br.com.pampatickets.ui.BarraDoTotal
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import br.com.pampatickets.data.PerfilUsuario
+import br.com.pampatickets.domain.InfoDoSelo
+import br.com.pampatickets.domain.TomDoSelo
+import br.com.pampatickets.ui.StatusSelo
+import br.com.pampatickets.ui.AvatarComIniciais
+import br.com.pampatickets.ui.ingressos.IngressoDetalheRoute
 import br.com.pampatickets.ui.CampoDeBusca
 import br.com.pampatickets.domain.OrdemDaBusca
 import br.com.pampatickets.domain.buscarEventos
@@ -257,7 +250,12 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
                 EventoRoute(container, nav, entry.arguments?.getString("id").orEmpty(), onContinuar = ::exigirLogin)
             }
             composable("checkout/{id}") { entry ->
-                CheckoutRoute(container, nav, entry.arguments?.getString("id").orEmpty())
+                CheckoutRoute(
+                    container,
+                    entry.arguments?.getString("id").orEmpty(),
+                    onVoltar = { nav.popBackStack() },
+                    onPedidoCriado = { pedidoId -> nav.navigate("pagamento/$pedidoId") },
+                )
             }
             composable("pagamento/{id}") { entry ->
                 PagamentoRoute(container, nav, entry.arguments?.getString("id").orEmpty())
@@ -337,9 +335,29 @@ private fun EventoRoute(container: AppContainer, nav: NavHostController, id: Str
     val vm: EventoViewModel = viewModel(key = id, factory = container.eventoFactory(id))
     val state by vm.state.collectAsState()
     val agora = remember { Instant.now() }
-    Scaffold(topBar = { TopAppBar(title = { Text("Evento") }, navigationIcon = { BotaoVoltar({ nav.popBackStack() }) }) }) { padding ->
+    val evento = state.evento
+    val total = state.lotes.sumOf { (state.quantidades[it.id] ?: 0) * it.preco }
+    Scaffold(
+        topBar = { TopAppBar(title = { Text("Evento") }, navigationIcon = { BotaoVoltar({ nav.popBackStack() }) }) },
+        // Total e "Continuar" presos embaixo (tarefa I10): a pessoa escolhe os
+        // ingressos e já vê o valor, sem rolar até o fim da descrição.
+        bottomBar = {
+            if (evento != null && state.lotes.isNotEmpty()) {
+                BarraDoTotal(
+                    total = total,
+                    textoDoBotao = "Continuar",
+                    habilitado = evento.status == StatusEvento.PUBLICADO && state.quantidades.any { it.value > 0 },
+                    onClick = {
+                        container.cart.eventoId = evento.id
+                        container.cart.quantidades = state.quantidades
+                        onContinuar("checkout/${evento.id}")
+                    },
+                )
+            }
+        },
+    ) { padding ->
         StatusMessage(state.loading, state.error, state.evento == null, "Evento indisponível.", vm::carregar) {
-            val evento = state.evento ?: return@StatusMessage
+            if (evento == null) return@StatusMessage
             Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
                 // Capa grande com o nome por cima, como o destaque da tela Início.
                 Box(Modifier.fillMaxWidth().height(220.dp)) {
@@ -374,39 +392,54 @@ private fun EventoRoute(container: AppContainer, nav: NavHostController, id: Str
                     state.lotes.forEach { lote ->
                         LoteLinha(lote, state.quantidades[lote.id] ?: 0, agora, vm::alterar)
                     }
-                    val total = state.lotes.sumOf { (state.quantidades[it.id] ?: 0) * it.preco }
-                    if (total > 0) PriceText(total)
-                    PampaButton(
-                        "Continuar",
-                        {
-                            container.cart.eventoId = evento.id
-                            container.cart.quantidades = state.quantidades
-                            onContinuar("checkout/${evento.id}")
-                        },
-                        enabled = evento.status == StatusEvento.PUBLICADO && state.quantidades.any { it.value > 0 },
-                    )
+                    if (state.lotes.isEmpty()) {
+                        Text("Nenhum ingresso à venda no momento.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }
     }
 }
 
+/**
+ * Um lote na escolha de ingressos (revisão visual, tarefa I10): nome e
+ * situação à esquerda, preço em destaque, e o seletor de quantidade à
+ * direita, que só aparece se o lote está à venda.
+ */
 @Composable
 private fun LoteLinha(lote: LoteResponse, quantidade: Int, agora: Instant, onChange: (LoteResponse, Int) -> Unit) {
     val estado = estadoLote(lote.ativo, parseDataApi(lote.dataInicioVenda), parseDataApi(lote.dataFimVenda), lote.quantidadeDisponivel, lote.quantidadeTotal, agora)
-    PampaCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp)) {
-            Text(lote.nome, style = MaterialTheme.typography.titleMedium)
-            Text(rotuloEstado(estado), color = if (estado == EstadoLote.UltimasUnidades) LocalPampaCustomColors.current.highlight else MaterialTheme.colorScheme.onSurface)
-            PriceText(lote.preco)
+    val escolhido = quantidade > 0
+    PampaCard(Modifier.fillMaxWidth(), corDaBorda = if (escolhido) MaterialTheme.colorScheme.primary else null) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(lote.nome, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    rotuloEstado(estado),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (estado == EstadoLote.UltimasUnidades) LocalPampaCustomColors.current.highlight else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                PriceText(lote.preco)
+            }
             if (lotePodeVender(estado)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton({ onChange(lote, -1) }) { Icon(Icons.Default.Remove, "Menos") }
-                    Text("$quantidade", fontFamily = JetBrainsMonoFontFamily)
-                    IconButton({ onChange(lote, 1) }) { Icon(Icons.Default.Add, "Mais") }
-                }
+                SeletorDeQuantidade(quantidade, onMenos = { onChange(lote, -1) }, onMais = { onChange(lote, 1) })
             }
         }
+    }
+}
+
+/** Botões - e + com o número no meio. O - fica apagado quando não há o que tirar. */
+@Composable
+private fun SeletorDeQuantidade(quantidade: Int, onMenos: () -> Unit, onMais: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        FilledTonalIconButton(onMenos, enabled = quantidade > 0) { Icon(Icons.Default.Remove, "Menos um") }
+        Text(
+            "$quantidade",
+            fontFamily = JetBrainsMonoFontFamily,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(horizontal = 12.dp),
+        )
+        FilledTonalIconButton(onMais) { Icon(Icons.Default.Add, "Mais um") }
     }
 }
 
@@ -416,51 +449,6 @@ private fun rotuloEstado(estado: EstadoLote) = when (estado) {
     EstadoLote.Esgotado -> "Esgotado"
     EstadoLote.AindaNaoAbriu -> "Ainda não abriu"
     EstadoLote.Encerrado -> "Encerrado"
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun CheckoutRoute(container: AppContainer, nav: NavHostController, eventoId: String) {
-    val vm: CheckoutViewModel = viewModel(key = "checkout-$eventoId", factory = container.checkoutFactory(eventoId))
-    val state by vm.state.collectAsState()
-    var cupom by rememberSaveable { mutableStateOf("") }
-    Scaffold(topBar = { TopAppBar(title = { Text("Checkout") }, navigationIcon = { BotaoVoltar({ nav.popBackStack() }) }) }) { padding ->
-        Column(Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(state.evento?.nome ?: "Pedido", style = MaterialTheme.typography.headlineMedium)
-            state.lotes.filter { (state.quantidades[it.id] ?: 0) > 0 }.forEach { lote ->
-                InfoRow(lote.nome, "${state.quantidades[lote.id]} × ${formatarReais(lote.preco)}")
-            }
-            InfoRow("Comprador", state.compradorNome)
-            InfoRow("Documento", state.compradorDocumento)
-            OutlinedTextField(cupom, { cupom = it }, label = { Text("Cupom") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-            PampaOutlinedButton("Validar cupom", onClick = { vm.validarCupom(cupom) })
-            state.cupom?.let {
-                InfoRow("Desconto", formatarReaisSempre(it.valorDescontoAplicado))
-                InfoRow("Total", formatarReais(it.valorFinal))
-            } ?: InfoRow("Total", formatarReais(vm.subtotal()))
-            Text("Pagamento")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MetodoPagamento.entries.forEach { metodo ->
-                    FilterChip(state.metodo == metodo, { vm.metodo(metodo) }, { Text(rotuloMetodo(metodo)) })
-                }
-            }
-            Text(ajudaMetodo(state.metodo), style = MaterialTheme.typography.bodyMedium)
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            PampaButton("Pagar", { vm.comprar { id -> nav.navigate("pagamento/$id") } }, enabled = state.quantidades.any { it.value > 0 }, loading = state.submitting || state.loading)
-        }
-    }
-}
-
-private fun rotuloMetodo(metodo: MetodoPagamento) = when (metodo) {
-    MetodoPagamento.PIX -> "PIX"
-    MetodoPagamento.CREDIT_CARD -> "Cartão"
-    MetodoPagamento.BOLETO -> "Boleto"
-}
-
-private fun ajudaMetodo(metodo: MetodoPagamento) = when (metodo) {
-    MetodoPagamento.PIX -> "Aprovação assim que o banco confirmar."
-    MetodoPagamento.CREDIT_CARD -> "O cartão abre a fatura segura do Asaas. O app não guarda o número."
-    MetodoPagamento.BOLETO -> "Compensação em 1 a 3 dias úteis."
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -475,7 +463,13 @@ private fun PagamentoRoute(container: AppContainer, nav: NavHostController, pedi
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val haptic = LocalHapticFeedback.current
-    Scaffold(topBar = { TopAppBar(title = { Text("Pagamento") }) }) { padding ->
+    // Aviso rápido embaixo da tela depois de copiar, para a pessoa saber que deu certo.
+    val avisos = remember { SnackbarHostState() }
+    val escopo = rememberCoroutineScope()
+    fun avisarCopiado() {
+        escopo.launch { avisos.showSnackbar("Copiado. Cole no app do seu banco.") }
+    }
+    Scaffold(topBar = { TopAppBar(title = { Text("Pagamento") }) }, snackbarHost = { SnackbarHost(avisos) }) { padding ->
         Column(Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // Cabeçalho igual ao do site: título, explicação e um indicador enquanto espera.
             val aguardando = status?.statusPagamento == null || status.statusPagamento == StatusPagamento.AGUARDANDO
@@ -491,6 +485,7 @@ private fun PagamentoRoute(container: AppContainer, nav: NavHostController, pedi
                 PampaButton("Copiar código PIX", {
                     clipboard.setText(AnnotatedString(pix.payload))
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    avisarCopiado()
                 })
             }
             boleto?.identificationField?.let { linha ->
@@ -498,6 +493,7 @@ private fun PagamentoRoute(container: AppContainer, nav: NavHostController, pedi
                 PampaButton("Copiar linha digitável", {
                     clipboard.setText(AnnotatedString(linha))
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    avisarCopiado()
                 })
             }
             boleto?.bankSlipUrl?.let { url ->
@@ -549,76 +545,11 @@ private fun pixBitmap(encoded: String, payload: String): Bitmap {
     return qrBitmap(payload)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun IngressoDetalheRoute(container: AppContainer, id: String, onBack: () -> Unit) {
-    val vm: IngressosViewModel = viewModel(factory = container.ingressosFactory)
-    val items by vm.items.collectAsState()
-    val ingresso = items.find { it.id == id }
-    val pedido by vm.pedido.collectAsState()
-    val mensagem by vm.refundMessage.collectAsState()
-    var sheet by rememberSaveable { mutableStateOf(false) }
-    var motivo by rememberSaveable { mutableStateOf("") }
-    val context = LocalContext.current
-    LaunchedEffect(ingresso?.pedidoId) { vm.carregarPedido(ingresso?.pedidoId) }
-    DisposableEffect(ingresso?.status) {
-        val window = (context as Activity).window
-        val anterior = window.attributes.screenBrightness
-        if (ingresso?.status == StatusIngresso.ATIVO) {
-            window.attributes = window.attributes.apply { screenBrightness = 1f }
-        }
-        onDispose { window.attributes = window.attributes.apply { screenBrightness = anterior } }
-    }
-    Scaffold(topBar = { TopAppBar(title = { Text("Ingresso") }, navigationIcon = { BotaoVoltar(onBack) }) }) { padding ->
-        if (ingresso == null) {
-            Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) { Text("Ingresso ainda não está na carteira.") }
-            return@Scaffold
-        }
-        Column(Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(ingresso.eventoNome, style = MaterialTheme.typography.headlineMedium)
-            Text(formatarDataLonga(ingresso.eventoDataInicio))
-            Text(ingresso.eventoLocal)
-            Text(ingresso.loteNome)
-            if (ingresso.status == StatusIngresso.ATIVO) {
-                val bitmap = remember(ingresso.qrCodeHash) { qrBitmap(ingresso.qrCodeHash) }
-                Image(
-                    bitmap.asImageBitmap(),
-                    "QR do ingresso",
-                    Modifier.size(260.dp).align(Alignment.CenterHorizontally),
-                    contentScale = ContentScale.Fit,
-                )
-                Text("Mostre este código na entrada. Ele fica salvo neste aparelho.", style = MaterialTheme.typography.bodyMedium)
-            }
-            Text(if (ingresso.pdfUrl.isNullOrBlank()) "PDF em geração…" else "PDF disponível")
-            ingresso.pdfUrl?.let { url ->
-                PampaOutlinedButton("Baixar PDF", onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) })
-            }
-            Text(if (ingresso.certificadoUrl.isNullOrBlank()) "Certificado liberado depois do check-in." else "Certificado disponível")
-            ingresso.certificadoUrl?.let { url ->
-                PampaOutlinedButton("Baixar certificado", onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) })
-            }
-            if (ingresso.reembolsoSolicitado) Text("Reembolso solicitado.")
-            if (vm.podeReembolsar(ingresso)) {
-                PampaOutlinedButton("Solicitar reembolso", onClick = { sheet = true })
-            }
-            mensagem?.let { Text(it) }
-            pedido?.let { InfoRow("Pedido", seloDoPedido(it.status).texto) }
-        }
-    }
-    if (sheet && ingresso?.pedidoId != null) {
-        ModalBottomSheet(onDismissRequest = { sheet = false }, sheetState = rememberModalBottomSheetState()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("O reembolso vale para o pedido inteiro.", style = MaterialTheme.typography.titleMedium)
-                OutlinedTextField(motivo, { motivo = it.take(500) }, label = { Text("Motivo") }, modifier = Modifier.fillMaxWidth())
-                PampaButton("Confirmar reembolso", {
-                    vm.reembolsar(ingresso.pedidoId, motivo)
-                    sheet = false
-                })
-            }
-        }
-    }
-}
-
+/**
+ * Aba Conta (participante) e Perfil (organizador). Revisão visual (tarefa
+ * I10): avatar e nome em cima, dados num cartão, aparência e o botão de sair
+ * no fim, com cor de alerta para não ser tocado por engano.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PerfilRoute(container: AppContainer) {
@@ -626,24 +557,47 @@ fun PerfilRoute(container: AppContainer) {
     val usuario by vm.usuario.collectAsState()
     val error by vm.error.collectAsState()
     val preferenciaDeTema by vm.preferenciaDeTema.collectAsState()
-    Scaffold(topBar = { TopAppBar(title = { Text("Perfil") }) }) { padding ->
-        Column(Modifier.padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Scaffold(topBar = { TopAppBar(title = { Text("Conta") }) }) { padding ->
+        Column(
+            Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             val user = usuario
             if (user == null) {
-                Text("Carregando perfil…")
+                CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
             } else {
-                InfoRow("Nome", user.nome)
-                InfoRow("E-mail", user.email)
-                InfoRow("Documento", user.cpfCnpj)
-                InfoRow("Celular", user.celular)
-                InfoRow("Perfil", if (user.perfil.name == "ORGANIZADOR") "Organizador" else "Participante")
-                Text("A edição de dados ainda não está na API.", style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(12.dp))
+                CabecalhoDoPerfil(user)
+                PampaCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                        InfoRow("E-mail", user.email)
+                        InfoRow("Documento", user.cpfCnpj)
+                        InfoRow("Celular", user.celular)
+                    }
+                }
+                Text(
+                    "A edição dos dados pelo app ainda não existe.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 EscolhaDeTema(preferenciaDeTema, vm::escolherTema)
-                Spacer(Modifier.height(12.dp))
-                PampaButton("Sair", vm::sair)
+                OutlinedButton(vm::sair, Modifier.fillMaxWidth()) {
+                    Text("Sair da conta", color = MaterialTheme.colorScheme.error)
+                }
             }
+        }
+    }
+}
+
+/** Avatar com as iniciais, nome e o perfil (participante ou organizador) num selo. */
+@Composable
+private fun CabecalhoDoPerfil(usuario: UsuarioResponse) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        AvatarComIniciais(usuario.nome, tamanho = 64.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(usuario.nome, style = MaterialTheme.typography.headlineMedium)
+            val organizador = usuario.perfil == PerfilUsuario.ORGANIZADOR
+            StatusSelo(InfoDoSelo(if (organizador) "Organizador" else "Participante", TomDoSelo.Positivo))
         }
     }
 }

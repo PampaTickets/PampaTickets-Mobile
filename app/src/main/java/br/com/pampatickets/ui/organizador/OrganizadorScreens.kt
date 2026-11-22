@@ -2,8 +2,6 @@ package br.com.pampatickets.ui.organizador
 
 import br.com.pampatickets.domain.textoDaPresenca
 import androidx.compose.foundation.layout.WindowInsets
-import br.com.pampatickets.domain.seloDoEvento
-import br.com.pampatickets.ui.StatusSelo
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -17,12 +15,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Event
@@ -33,10 +28,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -64,13 +57,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import br.com.pampatickets.AppContainer
-import br.com.pampatickets.data.EventoResponse
 import br.com.pampatickets.domain.ResultadoCheckin
 import br.com.pampatickets.domain.formatarReaisSempre
 import br.com.pampatickets.ui.InfoRow
 import br.com.pampatickets.ui.PampaButton
 import br.com.pampatickets.ui.PampaOutlinedButton
-import br.com.pampatickets.ui.StatusMessage
 import br.com.pampatickets.ui.fotos.FotosOrganizadorRoute
 import br.com.pampatickets.ui.CartaoDeNumero
 import br.com.pampatickets.ui.TituloDaSecao
@@ -78,10 +69,7 @@ import br.com.pampatickets.data.RelatorioResumoResponse
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.ExtendedFloatingActionButton
 import br.com.pampatickets.ui.participante.PerfilRoute
-import br.com.pampatickets.ui.theme.JetBrainsMonoFontFamily
 import br.com.pampatickets.ui.theme.EscuroNoite
 import br.com.pampatickets.ui.theme.ScannerFundoAceito
 import br.com.pampatickets.ui.theme.ScannerFundoRecusado
@@ -259,6 +247,7 @@ private fun ScannerRoute(container: AppContainer) {
     val pedido = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { permitido = it }
     var manual by remember { mutableStateOf("") }
     var lanterna by remember { mutableStateOf(false) }
+    var digitando by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
     LaunchedEffect(state.resultado) {
         if (state.resultado == ResultadoCheckin.Valido) {
@@ -287,40 +276,21 @@ private fun ScannerRoute(container: AppContainer) {
                 Box(Modifier.fillMaxSize().background(EscuroNoite)) {
                     CameraPreview(lanterna, onCode = vm::ler)
                 }
-                CodigoManual(
-                    codigo = manual,
-                    onCodigoMudou = { manual = it },
-                    onValidar = { vm.ler(manual) },
+                if (!digitando) MolduraDeLeitura()
+                ControlesDoScanner(
                     lanternaAcesa = lanterna,
                     onTrocarLanterna = { lanterna = !lanterna },
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
+                    digitando = digitando,
+                    onTrocarDigitando = { digitando = !digitando },
+                    codigo = manual,
+                    onCodigoMudou = { manual = it },
+                    // Espaços nas pontas vêm de copiar e colar; o código em si não tem espaço.
+                    onValidar = { vm.ler(manual.trim()) },
+                    modifier = Modifier.align(Alignment.BottomCenter),
                 )
             } else {
                 ResultadoTela(state, vm::liberar)
             }
-        }
-    }
-}
-
-/**
- * Campo para digitar o código do ingresso quando a câmera não lê o QR, mais o
- * botão da lanterna. Fica num cartão com as cores do tema para ser legível
- * por cima da imagem da câmera, no tema claro e no escuro.
- */
-@Composable
-private fun CodigoManual(
-    codigo: String,
-    onCodigoMudou: (String) -> Unit,
-    onValidar: () -> Unit,
-    lanternaAcesa: Boolean,
-    onTrocarLanterna: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    PampaCard(modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(codigo, onCodigoMudou, label = { Text("Código do ingresso") }, modifier = Modifier.fillMaxWidth())
-            PampaButton("Validar código", onValidar)
-            TextButton(onTrocarLanterna) { Text(if (lanternaAcesa) "Apagar lanterna" else "Acender lanterna") }
         }
     }
 }

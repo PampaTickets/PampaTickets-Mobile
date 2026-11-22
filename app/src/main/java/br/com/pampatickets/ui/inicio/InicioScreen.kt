@@ -37,6 +37,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.util.lerp
+import androidx.compose.ui.zIndex
+import kotlin.math.abs
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,6 +52,7 @@ import br.com.pampatickets.data.EventoResponse
 import br.com.pampatickets.domain.PeriodoDoFiltro
 import br.com.pampatickets.domain.eventosDoPeriodo
 import br.com.pampatickets.domain.eventosEmDestaque
+import br.com.pampatickets.domain.textoDaQuantidadeDeEventos
 import br.com.pampatickets.domain.formatarDiaEHora
 import br.com.pampatickets.domain.saudacao
 import br.com.pampatickets.domain.textoDoPrecoMinimo
@@ -149,28 +155,101 @@ private fun Cabecalho(nomeDoUsuario: String?, onAbrirConta: () -> Unit) {
     }
 }
 
-/** Carrossel deslizável com os próximos eventos e as bolinhas de página embaixo. */
+/**
+ * Carrossel de destaques em profundidade: o evento escolhido fica na frente,
+ * e os vizinhos aparecem atrás dele, menores e mais escuros, pelos dois
+ * lados. Ao arrastar, o próximo cresce, clareia e vem para a frente,
+ * acompanhando o dedo. Em cima, o título com quantos eventos há; embaixo,
+ * as bolinhas de página.
+ */
 @Composable
 private fun CarrosselDeDestaques(destaques: List<EventoResponse>, onAbrirEvento: (String) -> Unit) {
     val paginas = rememberPagerState { destaques.size }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        TituloDoCarrossel(destaques.size)
+        Spacer(Modifier.height(8.dp))
         HorizontalPager(
             state = paginas,
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            pageSpacing = 12.dp,
+            // Espaço dos dois lados para os cartões de trás aparecerem.
+            contentPadding = PaddingValues(horizontal = 40.dp),
         ) { pagina ->
-            DestaqueDoCarrossel(destaques[pagina]) { onAbrirEvento(destaques[pagina].id) }
+            // Quanto este cartão está fora do centro: 0 = na frente, 1 = uma página para o lado.
+            // O sinal diz o lado (positivo = à esquerda do atual) e acompanha o dedo durante o arraste.
+            val deslocamento = ((paginas.currentPage - pagina) + paginas.currentPageOffsetFraction).coerceIn(-1f, 1f)
+            CartaoEmProfundidade(deslocamento) {
+                DestaqueDoCarrossel(destaques[pagina]) { onAbrirEvento(destaques[pagina].id) }
+            }
         }
         Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            repeat(destaques.size) { indice ->
-                val atual = indice == paginas.currentPage
-                Box(
-                    Modifier.size(if (atual) 8.dp else 6.dp).clip(CircleShape).background(
-                        if (atual) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                    ),
-                )
+        BolinhasDePagina(total = destaques.size, atual = paginas.currentPage)
+    }
+}
+
+/** Tamanho do cartão de trás em relação ao da frente. */
+private const val ESCALA_DO_CARTAO_DE_TRAS = 0.82f
+
+/** Quanto o cartão de trás é puxado para o centro, em fração da largura dele. */
+private const val PUXADA_PARA_O_CENTRO = 0.30f
+
+/** Escuridão máxima por cima do cartão de trás (0 = nada, 1 = preto). */
+private const val ESCURIDAO_DO_CARTAO_DE_TRAS = 0.45f
+
+/**
+ * Aplica o efeito de profundidade a um cartão do carrossel.
+ *
+ * @param deslocamento de -1 a 1; 0 é o cartão da frente.
+ */
+@Composable
+private fun CartaoEmProfundidade(deslocamento: Float, conteudo: @Composable () -> Unit) {
+    val distancia = abs(deslocamento)
+    val forma = MaterialTheme.shapes.medium
+    Box(
+        Modifier
+            // Quem está mais perto do centro é desenhado por cima (e recebe o toque).
+            .zIndex(1f - distancia)
+            .graphicsLayer {
+                val escala = lerp(1f, ESCALA_DO_CARTAO_DE_TRAS, distancia)
+                scaleX = escala
+                scaleY = escala
+                // Puxa o cartão de trás para baixo do da frente, em vez de deixá-lo ao lado.
+                translationX = size.width * PUXADA_PARA_O_CENTRO * deslocamento
+                shape = forma
+                clip = true
             }
+            // Escurece o cartão de trás, como se estivesse na sombra do da frente.
+            .drawWithContent {
+                drawContent()
+                drawRect(Color.Black.copy(alpha = ESCURIDAO_DO_CARTAO_DE_TRAS * distancia))
+            },
+    ) {
+        conteudo()
+    }
+}
+
+/** "Em destaque" e, à direita, quantos eventos o carrossel tem (ex.: "10 eventos"). */
+@Composable
+private fun TituloDoCarrossel(quantidade: Int) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("Em destaque", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        Text(
+            textoDaQuantidadeDeEventos(quantidade),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** Uma bolinha por evento; a da página atual é maior e verde. */
+@Composable
+private fun BolinhasDePagina(total: Int, atual: Int) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        repeat(total) { indice ->
+            val ehAtual = indice == atual
+            Box(
+                Modifier.size(if (ehAtual) 8.dp else 6.dp).clip(CircleShape).background(
+                    if (ehAtual) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                ),
+            )
         }
     }
 }
