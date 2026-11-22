@@ -39,8 +39,8 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
 |---|---|---|---|---|
 | M1 | Base das fotos | Marco | — | Feita |
 | M2 | Contas de teste e dados no staging | Marco | — | Feita |
-| I1 | Corrigir o carregamento infinito com lista vazia | Igor | — | Em andamento |
-| I2 | CI no GitHub Actions | Igor | — | Em andamento |
+| I1 | Corrigir o carregamento infinito com lista vazia | Igor | — | Feita |
+| I2 | CI no GitHub Actions | Igor | — | Feita |
 
 - **M1:** adicionar o Coil para carregar imagem por URL. Criar `FotoResponse` em `data/ApiModels.kt` (`id`, `evento_id`, `url_thumbnail`, `url_original`, `publicado_em`). Adicionar em `data/PampaApi.kt`:
   - `GET api/eventos/{id}/fotos`;
@@ -57,9 +57,9 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
 | ID | Tarefa | Quem | Depende de | Status |
 |---|---|---|---|---|
 | M3 | Galeria de fotos do participante | Marco | M1 | Livre |
-| I3 | Fotos do evento no organizador | Igor | M1 | Em andamento |
-| I5 | Criar e gerenciar eventos pelo celular | Igor | — | Em andamento |
-| I6 | Redesenho das telas no estilo da landing page | Igor | I5 | Em andamento |
+| I3 | Fotos do evento no organizador | Igor | M1 | Feita |
+| I5 | Criar e gerenciar eventos pelo celular | Igor | — | Feita |
+| I6 | Redesenho das telas no estilo da landing page | Igor | I5 | Feita |
 
 - **M3:** seção "Fotos" no detalhe do evento.
   - Sem login, mostra um convite que abre a tela "Entre na sua conta" (a API só mostra fotos para quem está logado).
