@@ -1,8 +1,5 @@
 package br.com.pampatickets.ui.eventos
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import br.com.pampatickets.domain.SugestaoDeEndereco
 import br.com.pampatickets.ui.PampaCard
+import br.com.pampatickets.ui.mapa.abrirNoAppDeMapas
 import br.com.pampatickets.ui.theme.LocalPampaCustomColors
 
 /**
@@ -103,14 +101,6 @@ private fun LocalMarcado(local: String, latitude: Double, longitude: Double) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = LocalPampaCustomColors.current.sucesso)
         Text("Local marcado no mapa", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        TextButton(onClick = {
-            // "geo:" é o endereço padrão do Android para abrir um ponto no app de mapas.
-            val endereco = Uri.parse("geo:$latitude,$longitude?q=$latitude,$longitude(${Uri.encode(local)})")
-            try {
-                context.startActivity(Intent(Intent.ACTION_VIEW, endereco))
-            } catch (_: ActivityNotFoundException) {
-                // Aparelho sem app de mapas: o botão simplesmente não faz nada.
-            }
-        }) { Text("Ver no mapa") }
+        TextButton(onClick = { abrirNoAppDeMapas(context, latitude, longitude, local) }) { Text("Ver no mapa") }
     }
 }

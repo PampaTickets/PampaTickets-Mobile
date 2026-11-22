@@ -14,7 +14,6 @@ import androidx.compose.material3.SegmentedButton
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
-import android.net.Uri
 import android.util.Base64
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.Image
@@ -52,7 +51,6 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -116,6 +114,7 @@ import br.com.pampatickets.ui.inicio.CartaoDeEvento
 import br.com.pampatickets.ui.CapaDoEvento
 import br.com.pampatickets.ui.LinhaComIcone
 import br.com.pampatickets.ui.TituloDaSecao
+import br.com.pampatickets.ui.mapa.MapaDoEvento
 import br.com.pampatickets.domain.formatarHora
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Place
@@ -323,12 +322,14 @@ private fun EventoRoute(container: AppContainer, nav: NavHostController, id: Str
                         TituloDaSecao("Sobre o evento", Modifier.padding(top = 8.dp))
                         Text(evento.descricao, style = MaterialTheme.typography.bodyLarge)
                     }
+                    // Prévia do mapa (tarefa I8). Só aparece se o organizador escolheu
+                    // o local na busca de endereço, que é o que dá latitude e longitude.
                     if (evento.latitude != null && evento.longitude != null) {
-                        val context = LocalContext.current
-                        TextButton({
-                            val uri = "geo:${evento.latitude},${evento.longitude}?q=${Uri.encode(evento.local)}".toUri()
-                            context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-                        }) { Text("Como chegar") }
+                        TituloDaSecao("Local", Modifier.padding(top = 8.dp))
+                        if (!evento.enderecoCompleto.isNullOrBlank()) {
+                            Text(evento.enderecoCompleto, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        MapaDoEvento(evento.local, evento.latitude, evento.longitude)
                     }
                     if (evento.status != StatusEvento.PUBLICADO) {
                         Text("Este evento está ${seloDoEvento(evento.status).texto.lowercase()}.", color = MaterialTheme.colorScheme.error)
