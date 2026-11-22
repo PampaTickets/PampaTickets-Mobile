@@ -69,6 +69,7 @@ import br.com.pampatickets.ui.InfoRow
 import br.com.pampatickets.ui.PampaButton
 import br.com.pampatickets.ui.PampaOutlinedButton
 import br.com.pampatickets.ui.StatusMessage
+import br.com.pampatickets.ui.fotos.FotosOrganizadorRoute
 import br.com.pampatickets.ui.participante.PerfilRoute
 import br.com.pampatickets.ui.theme.JetBrainsMonoFontFamily
 import br.com.pampatickets.ui.theme.PampaTicketsTheme
@@ -132,8 +133,18 @@ private fun OrganizadorScaffold(
         NavHost(nav, startDestination = "eventos", modifier = Modifier.padding(padding)) {
             composable("eventos") { EventosRoute(container) }
             composable("scanner") { ScannerRoute(container) }
-            composable("painel") { PainelRoute(container) }
+            composable("painel") {
+                PainelRoute(container, onAbrirFotos = { eventoId -> nav.navigate("fotos/$eventoId") })
+            }
             composable("perfil") { PerfilRoute(container) }
+            // Fora das abas: a barra de baixo some e a tela tem seta de voltar.
+            composable("fotos/{eventoId}") { entry ->
+                FotosOrganizadorRoute(
+                    container,
+                    eventoId = entry.arguments?.getString("eventoId").orEmpty(),
+                    onVoltar = { nav.popBackStack() },
+                )
+            }
         }
     }
 }
@@ -169,7 +180,7 @@ private fun EventoOrganizadorCard(evento: EventoResponse, selecionado: Boolean, 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PainelRoute(container: AppContainer) {
+private fun PainelRoute(container: AppContainer, onAbrirFotos: (eventoId: String) -> Unit) {
     val vm: OrganizadorViewModel = viewModel(factory = container.organizadorFactory)
     val state by vm.state.collectAsState()
     val context = LocalContext.current
@@ -177,12 +188,14 @@ private fun PainelRoute(container: AppContainer) {
     val evento = state.eventos.find { it.id == state.selecionadoId }
     Scaffold(topBar = { TopAppBar(title = { Text("Painel") }) }) { padding ->
         Column(Modifier.padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (state.selecionadoId == null) {
+            val eventoId = state.selecionadoId
+            if (eventoId == null) {
                 Text("Escolha um evento na aba Eventos.")
                 return@Column
             }
             Text(evento?.nome ?: resumo?.eventoNome ?: "Evento", style = MaterialTheme.typography.headlineMedium)
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            PampaButton("Fotos do evento", { onAbrirFotos(eventoId) })
             if (resumo != null) {
                 InfoRow("Receita bruta", formatarReaisSempre(resumo.receitaBruta))
                 InfoRow("Descontos", formatarReaisSempre(resumo.descontoCupons))

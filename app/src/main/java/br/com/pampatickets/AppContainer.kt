@@ -14,6 +14,7 @@ import br.com.pampatickets.data.SessionStore
 import br.com.pampatickets.data.TicketRepository
 import br.com.pampatickets.data.createApis
 import br.com.pampatickets.ui.auth.AuthViewModel
+import br.com.pampatickets.ui.fotos.FotosOrganizadorViewModel
 import br.com.pampatickets.ui.organizador.OrganizadorViewModel
 import br.com.pampatickets.ui.organizador.ScannerViewModel
 import br.com.pampatickets.ui.participante.CatalogoViewModel
@@ -73,6 +74,8 @@ class AppContainer(app: Application) {
     }
 
     fun pagamentoFactory(pedidoId: String) = factory { PagamentoViewModel(orders, pedidoId) }
+
+    fun fotosOrganizadorFactory(eventoId: String) = factory { FotosOrganizadorViewModel(fotos, eventoId) }
 }
 
 fun <T : ViewModel> factory(create: () -> T): ViewModelProvider.Factory =
