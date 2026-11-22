@@ -58,6 +58,7 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
 |---|---|---|---|---|
 | M3 | Galeria de fotos do participante | Marco | M1 | Livre |
 | I3 | Fotos do evento no organizador | Igor | M1 | Em andamento |
+| I5 | Criar e gerenciar eventos pelo celular | Igor | — | Em andamento |
 
 - **M3:** seção "Fotos" no detalhe do evento.
   - Sem login, mostra um convite que abre a tela "Entre na sua conta" (a API só mostra fotos para quem está logado).
@@ -69,6 +70,12 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
   - excluir pela foto, com confirmação.
 
   Estados: vazio, enviando e erro. A mensagem de erro do backend aparece para o usuário (tipo inválido, arquivo grande demais).
+- **I5:** (incluída depois, a pedido do Igor) o organizador cria e gerencia o evento pelo celular, só com rotas que o backend já tem:
+  - botão "Novo evento" na aba Eventos e formulário de criar/editar (o evento nasce em rascunho);
+  - botão "Gerenciar" em cada evento: publicar, cancelar (o backend não apaga evento), editar e abrir as fotos;
+  - lotes do evento: listar, criar e excluir.
+
+  Rotas usadas: `POST/PUT api/eventos`, `PATCH .../publicar` e `.../cancelar`, `GET api/organizador/eventos/{id}` e `.../lotes`, `POST api/eventos/{id}/lotes`, `DELETE api/lotes/{id}`.
 
 ### Etapa 3 — Fechamento
 
@@ -99,7 +106,7 @@ Use as contas da tarefa M2. Para não depender do pagamento ao vivo, deixe um in
 O web continua fazendo a gestão. Estes itens ficam para depois:
 
 - **Compra de fotos:** a API não tem endpoint de compra.
-- **Lotes, cupons, cortesias, criar e editar evento:** o evento de teste é criado pelo web ou pelo seed.
+- **Cupons, cortesias, editar e ativar/desativar lote:** ficam no web. Criar e editar evento e criar/excluir lote entraram na I5.
 - **Lista de participantes e financeiro detalhado:** o resumo do Painel já basta para a demonstração.
 - **Fotógrafo como perfil próprio:** hoje quem publica as fotos é o organizador.
 - **Login com Google, edição da conta, check-in sem internet, Google Wallet e Play Store:** precisam de backend novo ou de configuração externa.

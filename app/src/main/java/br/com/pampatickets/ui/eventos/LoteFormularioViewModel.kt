@@ -1,0 +1,55 @@
+package br.com.pampatickets.ui.eventos
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import br.com.pampatickets.data.ApiException
+import br.com.pampatickets.data.GestaoEventosRepository
+import br.com.pampatickets.domain.CamposDoLote
+import br.com.pampatickets.domain.formatarDataHora
+import br.com.pampatickets.domain.montarLoteRequest
+import br.com.pampatickets.domain.problemaNoLote
+import java.time.Instant
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+
+data class LoteFormularioUi(
+    val campos: CamposDoLote = CamposDoLote(),
+    val salvando: Boolean = false,
+    val erro: String? = null,
+    val salvo: Boolean = false,
+)
+
+/** Formulário de novo lote de ingressos de um evento (tarefa I5). */
+class LoteFormularioViewModel(
+    private val gestaoEventos: GestaoEventosRepository,
+    private val eventoId: String,
+) : ViewModel() {
+    // As vendas começam agora por padrão; o organizador pode mudar.
+    private val _state = MutableStateFlow(
+        LoteFormularioUi(campos = CamposDoLote(inicioVenda = formatarDataHora(Instant.now().toString()))),
+    )
+    val state: StateFlow<LoteFormularioUi> = _state
+
+    fun alterarCampos(novosCampos: CamposDoLote) {
+        _state.value = _state.value.copy(campos = novosCampos, erro = null)
+    }
+
+    fun salvar() {
+        val campos = _state.value.campos
+        val problema = problemaNoLote(campos)
+        if (problema != null) {
+            _state.value = _state.value.copy(erro = problema)
+            return
+        }
+        viewModelScope.launch {
+            _state.value = _state.value.copy(salvando = true, erro = null)
+            try {
+                gestaoEventos.criarLote(eventoId, montarLoteRequest(campos))
+                _state.value = _state.value.copy(salvando = false, salvo = true)
+            } catch (erro: ApiException) {
+                _state.value = _state.value.copy(salvando = false, erro = erro.message)
+            }
+        }
+    }
+}

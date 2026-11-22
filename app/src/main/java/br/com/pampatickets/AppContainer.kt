@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import br.com.pampatickets.data.AuthRepository
 import br.com.pampatickets.data.CatalogRepository
 import br.com.pampatickets.data.FotosRepository
+import br.com.pampatickets.data.GestaoEventosRepository
 import br.com.pampatickets.data.OrderRepository
 import br.com.pampatickets.data.OrganizerRepository
 import br.com.pampatickets.data.PampaDatabase
@@ -14,6 +15,9 @@ import br.com.pampatickets.data.SessionStore
 import br.com.pampatickets.data.TicketRepository
 import br.com.pampatickets.data.createApis
 import br.com.pampatickets.ui.auth.AuthViewModel
+import br.com.pampatickets.ui.eventos.EventoFormularioViewModel
+import br.com.pampatickets.ui.eventos.GerenciarEventoViewModel
+import br.com.pampatickets.ui.eventos.LoteFormularioViewModel
 import br.com.pampatickets.ui.fotos.FotosOrganizadorViewModel
 import br.com.pampatickets.ui.organizador.OrganizadorViewModel
 import br.com.pampatickets.ui.organizador.ScannerViewModel
@@ -52,6 +56,7 @@ class AppContainer(app: Application) {
     val auth = AuthRepository(api, session)
     val organizer = OrganizerRepository(api, app)
     val fotos = FotosRepository(api, app)
+    val gestaoEventos = GestaoEventosRepository(api)
     val preferencias = PreferenciasStore(app)
     val cart = CartDraft()
 
@@ -76,6 +81,13 @@ class AppContainer(app: Application) {
     fun pagamentoFactory(pedidoId: String) = factory { PagamentoViewModel(orders, pedidoId) }
 
     fun fotosOrganizadorFactory(eventoId: String) = factory { FotosOrganizadorViewModel(fotos, eventoId) }
+
+    // Gestão de eventos pelo organizador (tarefa I5).
+    fun eventoFormularioFactory(eventoId: String?) = factory { EventoFormularioViewModel(gestaoEventos, eventoId) }
+
+    fun gerenciarEventoFactory(eventoId: String) = factory { GerenciarEventoViewModel(gestaoEventos, eventoId) }
+
+    fun loteFormularioFactory(eventoId: String) = factory { LoteFormularioViewModel(gestaoEventos, eventoId) }
 }
 
 fun <T : ViewModel> factory(create: () -> T): ViewModelProvider.Factory =

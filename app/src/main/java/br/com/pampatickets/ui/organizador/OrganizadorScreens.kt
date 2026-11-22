@@ -69,7 +69,12 @@ import br.com.pampatickets.ui.InfoRow
 import br.com.pampatickets.ui.PampaButton
 import br.com.pampatickets.ui.PampaOutlinedButton
 import br.com.pampatickets.ui.StatusMessage
+import br.com.pampatickets.ui.eventos.EventoFormularioRoute
+import br.com.pampatickets.ui.eventos.GerenciarEventoRoute
+import br.com.pampatickets.ui.eventos.LoteFormularioRoute
 import br.com.pampatickets.ui.fotos.FotosOrganizadorRoute
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.ExtendedFloatingActionButton
 import br.com.pampatickets.ui.participante.PerfilRoute
 import br.com.pampatickets.ui.theme.JetBrainsMonoFontFamily
 import br.com.pampatickets.ui.theme.PampaTicketsTheme
@@ -131,7 +136,13 @@ private fun OrganizadorScaffold(
         }
     }) { padding ->
         NavHost(nav, startDestination = "eventos", modifier = Modifier.padding(padding)) {
-            composable("eventos") { EventosRoute(container) }
+            composable("eventos") {
+                EventosRoute(
+                    container,
+                    onNovoEvento = { nav.navigate("novo-evento") },
+                    onGerenciar = { eventoId -> nav.navigate("evento/$eventoId") },
+                )
+            }
             composable("scanner") { ScannerRoute(container) }
             composable("painel") {
                 PainelRoute(container, onAbrirFotos = { eventoId -> nav.navigate("fotos/$eventoId") })
@@ -145,21 +156,90 @@ private fun OrganizadorScaffold(
                     onVoltar = { nav.popBackStack() },
                 )
             }
+            // Gestão de eventos (tarefa I5).
+            composable("novo-evento") {
+                EventoFormularioRoute(
+                    container,
+                    eventoId = null,
+                    onVoltar = { nav.popBackStack() },
+                    // Depois de criar, vai direto para a tela do evento, sem o
+                    // formulário ficar na pilha do "voltar".
+                    onSalvo = { eventoId ->
+                        nav.navigate("evento/$eventoId") { popUpTo("novo-evento") { inclusive = true } }
+                    },
+                )
+            }
+            composable("evento/{eventoId}") { entry ->
+                val eventoId = entry.arguments?.getString("eventoId").orEmpty()
+                GerenciarEventoRoute(
+                    container,
+                    eventoId = eventoId,
+                    onVoltar = { nav.popBackStack() },
+                    onEditar = { nav.navigate("evento/$eventoId/editar") },
+                    onNovoLote = { nav.navigate("evento/$eventoId/novo-lote") },
+                    onAbrirFotos = { nav.navigate("fotos/$eventoId") },
+                )
+            }
+            composable("evento/{eventoId}/editar") { entry ->
+                EventoFormularioRoute(
+                    container,
+                    eventoId = entry.arguments?.getString("eventoId").orEmpty(),
+                    onVoltar = { nav.popBackStack() },
+                    onSalvo = { nav.popBackStack() },
+                )
+            }
+            composable("evento/{eventoId}/novo-lote") { entry ->
+                LoteFormularioRoute(
+                    container,
+                    eventoId = entry.arguments?.getString("eventoId").orEmpty(),
+                    onVoltar = { nav.popBackStack() },
+                )
+            }
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EventosRoute(container: AppContainer) {
+private fun EventosRoute(
+    container: AppContainer,
+    onNovoEvento: () -> Unit,
+    onGerenciar: (eventoId: String) -> Unit,
+) {
     val vm: OrganizadorViewModel = viewModel(factory = container.organizadorFactory)
     val state by vm.state.collectAsState()
-    Scaffold(topBar = { TopAppBar(title = { Text("Eventos") }) }) { padding ->
+    // Recarrega ao voltar para a aba, para mostrar um evento recém-criado ou alterado.
+    LaunchedEffect(Unit) { vm.refresh() }
+    Scaffold(
+        topBar = { TopAppBar(title = { Text("Eventos") }) },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = onNovoEvento,
+                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                text = { Text("Novo evento") },
+            )
+        },
+    ) { padding ->
         Box(Modifier.padding(padding)) {
-            StatusMessage(state.loading, state.error, state.eventos.isEmpty(), "Você ainda não tem eventos.", vm::refresh) {
-                LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            StatusMessage(
+                state.loading,
+                state.error,
+                state.eventos.isEmpty(),
+                "Você ainda não tem eventos. Toque em \"Novo evento\" para criar o primeiro.",
+                vm::refresh,
+            ) {
+                // Espaço embaixo para o último cartão não ficar atrás do botão "Novo evento".
+                LazyColumn(
+                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
                     items(state.eventos, key = { it.id }) { evento ->
-                        EventoOrganizadorCard(evento, evento.id == state.selecionadoId) { vm.selecionar(evento.id) }
+                        EventoOrganizadorCard(
+                            evento,
+                            selecionado = evento.id == state.selecionadoId,
+                            onClick = { vm.selecionar(evento.id) },
+                            onGerenciar = { onGerenciar(evento.id) },
+                        )
                     }
                 }
             }
@@ -168,12 +248,18 @@ private fun EventosRoute(container: AppContainer) {
 }
 
 @Composable
-private fun EventoOrganizadorCard(evento: EventoResponse, selecionado: Boolean, onClick: () -> Unit) {
+private fun EventoOrganizadorCard(
+    evento: EventoResponse,
+    selecionado: Boolean,
+    onClick: () -> Unit,
+    onGerenciar: () -> Unit,
+) {
     PampaCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Text(evento.nome, style = MaterialTheme.typography.titleMedium)
             StatusSelo(seloDoEvento(evento.status), Modifier.padding(vertical = 4.dp))
             Text(if (selecionado) "Evento da portaria" else "Toque para usar no scanner")
+            TextButton(onGerenciar, Modifier.align(Alignment.End)) { Text("Gerenciar") }
         }
     }
 }
