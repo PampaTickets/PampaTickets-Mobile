@@ -96,6 +96,7 @@ import br.com.pampatickets.ui.TituloDaSecao
 import br.com.pampatickets.ui.mapa.MapaDoEvento
 import br.com.pampatickets.ui.compra.CheckoutRoute
 import br.com.pampatickets.ui.agenda.ChaveDaAgenda
+import br.com.pampatickets.ui.agenda.PerguntaDaAgenda
 import br.com.pampatickets.ui.BarraDoTotal
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.OutlinedButton
@@ -195,6 +196,12 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
             // Descarta o estado salvo das abas para o próximo login não restaurar telas do usuário anterior.
             listOf("ingressos", "perfil").forEach { nav.clearBackStack(it) }
         }
+    }
+
+    // "Colocar na agenda?" aparece por cima de qualquer tela quando chega um
+    // ingresso novo, por exemplo logo depois do pagamento aprovado (tarefa I11).
+    if (usuario != null) {
+        PerguntaDaAgenda(viewModel(factory = container.agendaFactory))
     }
 
     Scaffold(

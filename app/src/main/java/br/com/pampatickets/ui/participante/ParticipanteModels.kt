@@ -235,7 +235,11 @@ data class PagamentoUi(
     val error: String? = null,
 )
 
-class PagamentoViewModel(private val orders: OrderRepository, private val pedidoId: String) : ViewModel() {
+class PagamentoViewModel(
+    private val orders: OrderRepository,
+    private val tickets: TicketRepository,
+    private val pedidoId: String,
+) : ViewModel() {
     private val _state = MutableStateFlow(PagamentoUi(criado = orders.criado(pedidoId)))
     val state: StateFlow<PagamentoUi> = _state
 
@@ -245,6 +249,11 @@ class PagamentoViewModel(private val orders: OrderRepository, private val pedido
                 try {
                     val status = orders.pagamento(pedidoId)
                     _state.value = _state.value.copy(status = status, error = null)
+                    if (status.statusPagamento == StatusPagamento.APROVADO) {
+                        // Traz o ingresso novo na hora: ele aparece na carteira e o
+                        // app já pergunta se a pessoa quer colocar na agenda (tarefa I11).
+                        runCatching { tickets.refresh() }
+                    }
                     if (status.statusPagamento != StatusPagamento.AGUARDANDO) break
                 } catch (error: ApiException) {
                     _state.value = _state.value.copy(error = error.message)

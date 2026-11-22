@@ -4,9 +4,11 @@ import br.com.pampatickets.data.IngressoResponse
 import br.com.pampatickets.data.StatusIngresso
 import br.com.pampatickets.domain.chaveNaAgenda
 import br.com.pampatickets.domain.compromissoDoIngresso
+import br.com.pampatickets.domain.compromissoParaPerguntar
 import br.com.pampatickets.domain.compromissosQueFaltam
 import java.time.Instant
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -14,12 +16,18 @@ import org.junit.Test
 class AgendaTest {
     private val agora = Instant.parse("2026-11-22T15:00:00Z")
 
-    private fun ingresso(id: String, evento: String, inicio: String, status: StatusIngresso = StatusIngresso.ATIVO) =
+    private fun ingresso(
+        id: String,
+        evento: String,
+        inicio: String,
+        status: StatusIngresso = StatusIngresso.ATIVO,
+        emitidoEm: String = "2026-11-01T10:00:00Z",
+    ) =
         IngressoResponse(
             id = id,
             qrCodeHash = "hash-$id",
             status = status,
-            emitidoEm = "2026-11-01T10:00:00Z",
+            emitidoEm = emitidoEm,
             eventoNome = evento,
             eventoDataInicio = inicio,
             eventoLocal = "UPF Parque, Passo Fundo",
@@ -52,5 +60,18 @@ class AgendaTest {
         )
         val faltam = compromissosQueFaltam(ingressos, setOf(chaveNaAgenda(jaNaAgenda)), agora)
         assertEquals(listOf("Novo"), faltam.map { it.titulo })
+    }
+
+    @Test fun perguntaSoSobreIngressoQueAcabouDeChegar() {
+        val antigo = ingresso("1", "Comprado mês passado", "2026-12-01T20:00:00Z")
+        val novo = ingresso("2", "Comprado agora", "2026-12-05T20:00:00Z", emitidoEm = "2026-11-22T14:50:00Z")
+        assertEquals("Comprado agora", compromissoParaPerguntar(listOf(antigo, novo), emptySet(), emptySet(), agora)?.titulo)
+    }
+
+    @Test fun naoPerguntaDeNovoDepoisDeRespondido() {
+        val novo = ingresso("2", "Comprado agora", "2026-12-05T20:00:00Z", emitidoEm = "2026-11-22T14:50:00Z")
+        val chave = chaveNaAgenda(novo)
+        assertNull(compromissoParaPerguntar(listOf(novo), emptySet(), setOf(chave), agora))
+        assertNull(compromissoParaPerguntar(listOf(novo), setOf(chave), emptySet(), agora))
     }
 }

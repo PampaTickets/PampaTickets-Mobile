@@ -26,11 +26,13 @@ import kotlinx.coroutines.withContext
  * Não usa a API do PampaTickets: fala direto com a agenda do Android
  * (Google Agenda ou a que o aparelho tiver), pelo `CalendarContract`.
  *
- * Dois jeitos:
- * - automático: com a permissão da agenda e a opção ligada, todo ingresso
- *   novo vira um compromisso, sem a pessoa fazer nada;
- * - manual: [intentDeAdicionar] abre o app de agenda já preenchido e a
- *   pessoa confirma. Esse jeito não precisa de permissão.
+ * Três jeitos:
+ * - perguntando: quando chega um ingresso novo, o app pergunta "Colocar na
+ *   agenda?" e, ao confirmar, chama [adicionar];
+ * - sem perguntar: com a opção da aba Conta ligada, [sincronizar] coloca
+ *   todo ingresso novo sozinho;
+ * - pelo botão do ingresso: [intentDeAdicionar] abre o app de agenda já
+ *   preenchido. Esse jeito não precisa de permissão.
  */
 class AgendaDoCelular(
     private val context: Context,
@@ -51,16 +53,25 @@ class AgendaDoCelular(
     suspend fun sincronizar(ingressos: List<IngressoResponse>): Int = umaSincronizacaoPorVez.withLock {
         if (!preferencias.agendaAutomatica.first() || !temPermissao()) return 0
         val faltam = compromissosQueFaltam(ingressos, preferencias.eventosNaAgenda.first())
-        if (faltam.isEmpty()) return 0
-        val calendario = calendarioPrincipal() ?: return 0
-        var colocados = 0
-        faltam.forEach { compromisso ->
-            if (inserir(calendario, compromisso)) {
-                preferencias.marcarNaAgenda(compromisso.chave)
-                colocados++
-            }
-        }
-        colocados
+        faltam.count { compromisso -> colocarNaAgenda(compromisso) }
+    }
+
+    /**
+     * Coloca um compromisso que a pessoa confirmou. Precisa da permissão.
+     * Devolve `false` se não deu (sem permissão ou sem agenda no aparelho).
+     */
+    suspend fun adicionar(compromisso: CompromissoNaAgenda): Boolean = umaSincronizacaoPorVez.withLock {
+        if (!temPermissao()) return false
+        colocarNaAgenda(compromisso)
+    }
+
+    /** Insere na agenda principal e anota a chave, para não repetir. Chame dentro do Mutex. */
+    private suspend fun colocarNaAgenda(compromisso: CompromissoNaAgenda): Boolean {
+        if (compromisso.chave in preferencias.eventosNaAgenda.first()) return true
+        val calendario = calendarioPrincipal() ?: return false
+        if (!inserir(calendario, compromisso)) return false
+        preferencias.marcarNaAgenda(compromisso.chave)
+        return true
     }
 
     /**

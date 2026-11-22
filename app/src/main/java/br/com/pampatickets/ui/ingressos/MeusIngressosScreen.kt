@@ -51,8 +51,6 @@ import br.com.pampatickets.ui.LinhaComIcone
 import br.com.pampatickets.ui.PampaCard
 import br.com.pampatickets.ui.StatusSelo
 import br.com.pampatickets.ui.participante.IngressosViewModel
-import br.com.pampatickets.ui.agenda.AgendaViewModel
-import br.com.pampatickets.ui.agenda.ConviteDaAgenda
 import br.com.pampatickets.ui.theme.LocalPampaCustomColors
 import java.time.Instant
 
@@ -78,7 +76,6 @@ fun MeusIngressosRoute(
     var mostrandoEncerrados by rememberSaveable { mutableStateOf(false) }
     val agora = remember { Instant.now() }
     val visiveis = ingressos.filter { ingressoEncerrado(it, agora) == mostrandoEncerrados }
-    val agendaVm: AgendaViewModel = viewModel(factory = container.agendaFactory)
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Cabecalho(nomeDoUsuario, onAbrirConta)
@@ -110,10 +107,7 @@ fun MeusIngressosRoute(
                 "Nada por aqui ainda",
                 "Os ingressos usados e de eventos que já passaram aparecem nesta aba.",
             )
-            else -> ListaDeIngressos(visiveis, onAbrirIngresso) {
-                // O convite da agenda só faz sentido na aba dos ingressos que ainda valem.
-                if (!mostrandoEncerrados) ConviteDaAgenda(agendaVm)
-            }
+            else -> ListaDeIngressos(visiveis, onAbrirIngresso)
         }
     }
 }
@@ -135,9 +129,8 @@ private fun Cabecalho(nomeDoUsuario: String, onAbrirConta: () -> Unit) {
 }
 
 @Composable
-private fun ListaDeIngressos(ingressos: List<IngressoResponse>, onAbrirIngresso: (String) -> Unit, antesDaLista: @Composable () -> Unit) {
+private fun ListaDeIngressos(ingressos: List<IngressoResponse>, onAbrirIngresso: (String) -> Unit) {
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { antesDaLista() }
         items(ingressos, key = { it.id }) { ingresso ->
             CartaoDeIngresso(ingresso) { onAbrirIngresso(ingresso.id) }
         }

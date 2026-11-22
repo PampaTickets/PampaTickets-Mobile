@@ -48,6 +48,30 @@ fun compromissoDoIngresso(ingresso: IngressoResponse): CompromissoNaAgenda {
 }
 
 /**
+ * Só pergunta sobre ingresso que chegou há pouco (compra ou cortesia das
+ * últimas 24 horas). Assim, quem já tinha ingressos antes desta versão do
+ * app não recebe uma pergunta para cada ingresso antigo.
+ */
+val JANELA_DE_INGRESSO_NOVO: Duration = Duration.ofHours(24)
+
+/**
+ * O evento sobre o qual o app deve perguntar "Colocar na agenda?" agora, ou
+ * `null` se não há o que perguntar. Um por vez: o primeiro ingresso novo que
+ * ainda não está na agenda e sobre o qual a pessoa ainda não respondeu.
+ *
+ * @param jaRespondidos eventos em que a pessoa já tocou em "Agora não".
+ */
+fun compromissoParaPerguntar(
+    ingressos: List<IngressoResponse>,
+    jaNaAgenda: Set<String>,
+    jaRespondidos: Set<String>,
+    agora: Instant = Instant.now(),
+): CompromissoNaAgenda? {
+    val recemChegados = ingressos.filter { parseDataApi(it.emitidoEm).isAfter(agora.minus(JANELA_DE_INGRESSO_NOVO)) }
+    return compromissosQueFaltam(recemChegados, jaNaAgenda + jaRespondidos, agora).firstOrNull()
+}
+
+/**
  * Compromissos que ainda faltam na agenda: só ingressos que valem, de
  * eventos que não começaram, e um por evento.
  *

@@ -106,8 +106,10 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
   Rotas novas no app: `PATCH .../encerrar`, `PUT api/lotes/{id}`, `PATCH .../ativar` e `.../desativar`, `GET/POST api/eventos/{id}/cupons`, `PUT/DELETE api/cupons/{id}`, `GET/POST api/eventos/{id}/cortesias`, `DELETE api/cortesias/{id}` e `GET api/organizador/eventos/{id}/ingressos`. O site não usa `pedidos/meus` nem cancelar pedido em nenhuma tela, então isso ficou de fora.
 - **I10:** (incluída depois, a pedido do Igor) revisão visual e de usabilidade, no estilo da landing page. Inclui o carrossel de destaques em profundidade (até 10 eventos, o atual na frente e os vizinhos atrás) e a tela do evento do organizador reorganizada.
 - **I11:** (incluída depois, a pedido do Igor) o evento do ingresso vai para a agenda do celular, sem mudar a API:
-  - automático: convite na aba Ingressos e chave na aba Conta. Com a permissão da agenda, cada ingresso novo (compra ou cortesia) vira um compromisso na agenda principal, com lembretes 1 dia e 2 horas antes. Um compromisso por evento, sem repetir;
-  - manual: "Adicionar à agenda" no ingresso abre o app de agenda preenchido, sem pedir permissão.
+  - quando chega um ingresso novo (pagamento aprovado ou cortesia), aparece na tela "Colocar na agenda?". Ao confirmar, o evento entra na agenda principal, com lembretes 1 dia e 2 horas antes, sem abrir outro app. Na primeira vez, o Android pede a permissão. "Agora não" não pergunta de novo sobre aquele evento;
+  - a pergunta só vale para ingresso emitido nas últimas 24 horas, para quem já tinha ingressos não receber uma pergunta para cada um;
+  - na aba Conta, "Agenda sem perguntar" coloca todo ingresso novo sozinho;
+  - no ingresso, "Adicionar à agenda" abre o app de agenda preenchido, sem pedir permissão.
 
   O ingresso só traz o início do evento, então o compromisso dura 3 horas. A **Carteira do Google** ficou de fora: o passe precisa ser assinado no servidor com uma conta de emissor aprovada pelo Google, ou seja, precisa de rota nova no backend.
 

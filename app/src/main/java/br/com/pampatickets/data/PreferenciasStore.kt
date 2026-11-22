@@ -22,7 +22,7 @@ private val Context.preferenciasDataStore by preferencesDataStore("pampa_prefere
 class PreferenciasStore(private val context: Context) {
     private val chaveDoTema = stringPreferencesKey("tema")
     private val chaveDaAgendaAutomatica = booleanPreferencesKey("agenda_automatica")
-    private val chaveDoConviteDaAgenda = booleanPreferencesKey("convite_da_agenda_dispensado")
+    private val chaveDosEventosRespondidos = stringSetPreferencesKey("eventos_recusados_na_agenda")
     private val chaveDosEventosNaAgenda = stringSetPreferencesKey("eventos_na_agenda")
 
     /** Tema escolhido. Emite de novo sempre que a pessoa troca. */
@@ -37,7 +37,7 @@ class PreferenciasStore(private val context: Context) {
         }
     }
 
-    /** Colocar os eventos dos ingressos na agenda sozinho. Começa desligado: só liga se a pessoa quiser. */
+    /** Colocar os eventos na agenda sem perguntar. Começa desligado: só liga se a pessoa quiser. */
     val agendaAutomatica: Flow<Boolean> =
         context.preferenciasDataStore.data.map { it[chaveDaAgendaAutomatica] ?: false }
 
@@ -45,12 +45,14 @@ class PreferenciasStore(private val context: Context) {
         context.preferenciasDataStore.edit { it[chaveDaAgendaAutomatica] = ligada }
     }
 
-    /** Se a pessoa já respondeu "Agora não" ao convite da aba Ingressos. */
-    val conviteDaAgendaDispensado: Flow<Boolean> =
-        context.preferenciasDataStore.data.map { it[chaveDoConviteDaAgenda] ?: false }
+    /** Eventos em que a pessoa respondeu "Agora não": o app não pergunta de novo. */
+    val eventosRecusadosNaAgenda: Flow<Set<String>> =
+        context.preferenciasDataStore.data.map { it[chaveDosEventosRespondidos] ?: emptySet() }
 
-    suspend fun dispensarConviteDaAgenda() {
-        context.preferenciasDataStore.edit { it[chaveDoConviteDaAgenda] = true }
+    suspend fun marcarRecusadoNaAgenda(chave: String) {
+        context.preferenciasDataStore.edit { preferencias ->
+            preferencias[chaveDosEventosRespondidos] = (preferencias[chaveDosEventosRespondidos] ?: emptySet()) + chave
+        }
     }
 
     /** Eventos que o app já colocou na agenda (ver `chaveNaAgenda`). */

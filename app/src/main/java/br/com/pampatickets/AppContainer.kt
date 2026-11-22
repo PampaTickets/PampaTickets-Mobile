@@ -93,7 +93,7 @@ class AppContainer(app: Application) {
         CheckoutViewModel(catalog, orders, session, eventoId, quantidades)
     }
 
-    fun pagamentoFactory(pedidoId: String) = factory { PagamentoViewModel(orders, pedidoId) }
+    fun pagamentoFactory(pedidoId: String) = factory { PagamentoViewModel(orders, tickets, pedidoId) }
 
     fun fotosOrganizadorFactory(eventoId: String) = factory { FotosOrganizadorViewModel(fotos, eventoId) }
 
