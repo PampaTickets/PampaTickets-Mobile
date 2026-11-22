@@ -85,9 +85,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExtendedFloatingActionButton
 import br.com.pampatickets.ui.participante.PerfilRoute
 import br.com.pampatickets.ui.theme.JetBrainsMonoFontFamily
-import br.com.pampatickets.ui.theme.PampaTicketsTheme
 import br.com.pampatickets.ui.theme.EscuroNoite
-import br.com.pampatickets.ui.theme.LocalTemaEscuro
 import br.com.pampatickets.ui.theme.ScannerFundoAceito
 import br.com.pampatickets.ui.theme.ScannerFundoRecusado
 import br.com.pampatickets.ui.PampaCard
@@ -109,12 +107,10 @@ private val tabIcons = mapOf(
 fun OrganizadorNav(container: AppContainer) {
     val nav = rememberNavController()
     val route = nav.currentBackStackEntryAsState().value?.destination?.route
-    val temaEscolhidoEhEscuro = LocalTemaEscuro.current
-    // O scanner fica sempre no escuro: a câmera ocupa a tela e a portaria
-    // costuma ser mal iluminada. As outras abas seguem o tema escolhido.
-    PampaTicketsTheme(escuro = route == "scanner" || temaEscolhidoEhEscuro) {
-        OrganizadorScaffold(container, nav, route)
-    }
+    // Todas as abas seguem o tema escolhido, inclusive o Scanner. Antes o
+    // Scanner trocava o app inteiro para o escuro e, no tema claro, as barras
+    // mudavam de cor de repente. Agora só a área da câmera é escura.
+    OrganizadorScaffold(container, nav, route)
 }
 
 @Composable
@@ -312,28 +308,57 @@ private fun ScannerRoute(container: AppContainer) {
         }
     }
     Scaffold(topBar = { TopAppBar(title = { Text(state.eventoNome ?: "Scanner") }) }) { padding ->
-        Box(Modifier.padding(padding).fillMaxSize().background(EscuroNoite)) {
+        Box(Modifier.padding(padding).fillMaxSize()) {
             if (!state.eventoCarregado) {
                 Box(Modifier.fillMaxSize())
             } else if (state.eventoId == null) {
                 Column(Modifier.align(Alignment.Center).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Escolha um evento na aba Eventos antes de ler ingressos.", color = Color.White)
+                    Text("Escolha um evento na aba Eventos antes de ler ingressos.")
                 }
             } else if (!permitido) {
                 Column(Modifier.align(Alignment.Center).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("A câmera é necessária para o check-in.", color = Color.White)
+                    Text("A câmera é necessária para o check-in.")
                     PampaButton("Permitir câmera", { pedido.launch(Manifest.permission.CAMERA) })
                 }
             } else if (state.resultado == null) {
-                CameraPreview(lanterna, onCode = vm::ler)
-                Column(Modifier.align(Alignment.BottomCenter).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(manual, { manual = it }, label = { Text("Hash manual") }, modifier = Modifier.fillMaxWidth())
-                    PampaButton("Validar código", { vm.ler(manual) })
-                    TextButton({ lanterna = !lanterna }) { Text(if (lanterna) "Apagar lanterna" else "Acender lanterna") }
+                // Fundo escuro só atrás da câmera, enquanto a imagem não aparece.
+                Box(Modifier.fillMaxSize().background(EscuroNoite)) {
+                    CameraPreview(lanterna, onCode = vm::ler)
                 }
+                CodigoManual(
+                    codigo = manual,
+                    onCodigoMudou = { manual = it },
+                    onValidar = { vm.ler(manual) },
+                    lanternaAcesa = lanterna,
+                    onTrocarLanterna = { lanterna = !lanterna },
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
+                )
             } else {
                 ResultadoTela(state, vm::liberar)
             }
+        }
+    }
+}
+
+/**
+ * Campo para digitar o código do ingresso quando a câmera não lê o QR, mais o
+ * botão da lanterna. Fica num cartão com as cores do tema para ser legível
+ * por cima da imagem da câmera, no tema claro e no escuro.
+ */
+@Composable
+private fun CodigoManual(
+    codigo: String,
+    onCodigoMudou: (String) -> Unit,
+    onValidar: () -> Unit,
+    lanternaAcesa: Boolean,
+    onTrocarLanterna: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    PampaCard(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(codigo, onCodigoMudou, label = { Text("Código do ingresso") }, modifier = Modifier.fillMaxWidth())
+            PampaButton("Validar código", onValidar)
+            TextButton(onTrocarLanterna) { Text(if (lanternaAcesa) "Apagar lanterna" else "Acender lanterna") }
         }
     }
 }

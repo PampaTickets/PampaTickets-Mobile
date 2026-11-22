@@ -48,7 +48,7 @@ val ClaroFundoErro = Color(0xFFFFF1F2) // --pt-danger-bg
 val ClaroTextoErro = Color(0xFF9F1239) // --pt-danger-text-strong
 val ClaroSucesso = Color(0xFF15803D) // --pt-success
 
-// ---------- Scanner (sempre escuro) ----------
+// ---------- Scanner (resultado do check-in, igual nos dois temas) ----------
 // Telas de resultado do check-in: verde para ingresso aceito, vermelho para recusado.
 val ScannerFundoAceito = Color(0xFF234500)
 val ScannerFundoRecusado = Color(0xFF4C0519)

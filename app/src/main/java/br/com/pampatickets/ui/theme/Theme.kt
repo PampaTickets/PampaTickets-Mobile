@@ -40,7 +40,7 @@ val LocalPampaCustomColors = staticCompositionLocalOf {
     )
 }
 
-/** Diz se o tema em uso é o escuro. O scanner usa para forçar o escuro só na tela dele. */
+/** Diz se o tema em uso é o escuro. A tela de login usa para mostrar a arte da marca só no escuro. */
 val LocalTemaEscuro = staticCompositionLocalOf { true }
 
 private val EsquemaEscuro = darkColorScheme(
