@@ -7,7 +7,9 @@ import br.com.pampatickets.data.CodigoValidadoResponse
 import br.com.pampatickets.data.ConfirmarEmailRequest
 import br.com.pampatickets.data.CupomValidarRequest
 import br.com.pampatickets.data.CupomValidarResponse
+import br.com.pampatickets.data.EventoFormularioRequest
 import br.com.pampatickets.data.EventoResponse
+import br.com.pampatickets.data.LoteCreate
 import br.com.pampatickets.data.FotoResponse
 import br.com.pampatickets.data.IngressoResponse
 import br.com.pampatickets.data.LoginRequest
@@ -69,4 +71,12 @@ open class PampaApiFalsa : PampaApi {
     override suspend fun listarFotos(eventoId: String): List<FotoResponse> = naoPreparada("listarFotos")
     override suspend fun enviarFotos(eventoId: String, arquivos: List<MultipartBody.Part>): List<FotoResponse> = naoPreparada("enviarFotos")
     override suspend fun excluirFoto(fotoId: String) = naoPreparada("excluirFoto")
+    override suspend fun criarEvento(body: EventoFormularioRequest): EventoResponse = naoPreparada("criarEvento")
+    override suspend fun editarEvento(eventoId: String, body: EventoFormularioRequest): EventoResponse = naoPreparada("editarEvento")
+    override suspend fun publicarEvento(eventoId: String): EventoResponse = naoPreparada("publicarEvento")
+    override suspend fun cancelarEvento(eventoId: String): EventoResponse = naoPreparada("cancelarEvento")
+    override suspend fun meuEvento(eventoId: String): EventoResponse = naoPreparada("meuEvento")
+    override suspend fun lotesDoOrganizador(eventoId: String): List<LoteResponse> = naoPreparada("lotesDoOrganizador")
+    override suspend fun criarLote(eventoId: String, body: LoteCreate): LoteResponse = naoPreparada("criarLote")
+    override suspend fun excluirLote(loteId: String) = naoPreparada("excluirLote")
 }

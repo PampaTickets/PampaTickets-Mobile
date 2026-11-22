@@ -9,7 +9,9 @@ import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Multipart
+import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -108,6 +110,41 @@ interface PampaApi {
 
     @DELETE("api/fotos/{id}")
     suspend fun excluirFoto(@Path("id") fotoId: String)
+
+    // Gestão de eventos pelo organizador (tarefa I5). O backend só deixa o
+    // dono do evento mexer nele. Não existe rota para apagar um evento:
+    // o "excluir" do organizador é cancelar.
+    @POST("api/eventos")
+    suspend fun criarEvento(@Body body: EventoFormularioRequest): EventoResponse
+
+    @PUT("api/eventos/{id}")
+    suspend fun editarEvento(
+        @Path("id") eventoId: String,
+        @Body body: EventoFormularioRequest,
+    ): EventoResponse
+
+    @PATCH("api/eventos/{id}/publicar")
+    suspend fun publicarEvento(@Path("id") eventoId: String): EventoResponse
+
+    @PATCH("api/eventos/{id}/cancelar")
+    suspend fun cancelarEvento(@Path("id") eventoId: String): EventoResponse
+
+    // Diferente de obterEvento: também devolve eventos em rascunho do organizador.
+    @GET("api/organizador/eventos/{id}")
+    suspend fun meuEvento(@Path("id") eventoId: String): EventoResponse
+
+    // Diferente de listarLotes: também devolve lotes desativados ou fora do período de venda.
+    @GET("api/organizador/eventos/{id}/lotes")
+    suspend fun lotesDoOrganizador(@Path("id") eventoId: String): List<LoteResponse>
+
+    @POST("api/eventos/{id}/lotes")
+    suspend fun criarLote(
+        @Path("id") eventoId: String,
+        @Body body: LoteCreate,
+    ): LoteResponse
+
+    @DELETE("api/lotes/{id}")
+    suspend fun excluirLote(@Path("id") loteId: String)
 }
 
 interface RefreshApi {

@@ -326,3 +326,27 @@ data class FotoResponse(
     @SerialName("url_original") val urlOriginal: String,
     @SerialName("publicado_em") val publicadoEm: String,
 )
+
+// Criar e editar evento pelo app (tarefa I5). O mesmo corpo serve para criar
+// (POST) e para editar (PUT): na edição o backend aceita todos os campos.
+// As datas vão em UTC no formato ISO (ex.: "2026-12-31T23:00:00Z").
+@Serializable
+data class EventoFormularioRequest(
+    val nome: String,
+    val descricao: String,
+    @SerialName("data_inicio") val dataInicio: String,
+    @SerialName("data_fim") val dataFim: String,
+    val local: String,
+    @SerialName("endereco_completo") val enderecoCompleto: String? = null,
+)
+
+// Novo lote de ingressos de um evento (tarefa I5).
+@Serializable
+data class LoteCreate(
+    val nome: String,
+    val tipo: TipoLote,
+    val preco: Double,
+    @SerialName("quantidade_total") val quantidadeTotal: Int,
+    @SerialName("data_inicio_venda") val dataInicioVenda: String,
+    @SerialName("data_fim_venda") val dataFimVenda: String,
+)
