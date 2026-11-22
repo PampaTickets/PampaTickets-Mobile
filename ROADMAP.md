@@ -59,6 +59,7 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
 | M3 | Galeria de fotos do participante | Marco | M1 | Livre |
 | I3 | Fotos do evento no organizador | Igor | M1 | Em andamento |
 | I5 | Criar e gerenciar eventos pelo celular | Igor | — | Em andamento |
+| I6 | Redesenho das telas no estilo da landing page | Igor | I5 | Em andamento |
 
 - **M3:** seção "Fotos" no detalhe do evento.
   - Sem login, mostra um convite que abre a tela "Entre na sua conta" (a API só mostra fotos para quem está logado).
@@ -76,6 +77,13 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
   - lotes do evento: listar, criar e excluir.
 
   Rotas usadas: `POST/PUT api/eventos`, `PATCH .../publicar` e `.../cancelar`, `GET api/organizador/eventos/{id}` e `.../lotes`, `POST api/eventos/{id}/lotes`, `DELETE api/lotes/{id}`.
+- **I6:** (incluída depois, a pedido do Igor) redesenho das telas, com referência de organização em apps de ingresso e o estilo da landing page (arte escura, verde da marca, números em mono):
+  - abertura com a logo ao abrir o app (`ui/abertura/`);
+  - Início do participante com saudação, carrossel de destaques, filtros por período e cartões com capa (`ui/inicio/`);
+  - Ingressos com abas Ativos/Encerrados e convite quando não há ingresso (`ui/ingressos/`);
+  - tela inicial do organizador com números, evento da portaria e atalhos (`ui/organizador/EventosOrganizadorScreen.kt`) e Painel em cartões.
+
+  **Atenção, Marco:** a I6 mexe no `ParticipanteScreens.kt` (Início, Buscar, detalhe do evento). Faça a M3 em cima dela para evitar conflito. Favoritos ficaram de fora: a API não tem essa rota.
 
 ### Etapa 3 — Fechamento
 

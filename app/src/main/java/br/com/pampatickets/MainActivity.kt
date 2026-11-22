@@ -5,14 +5,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import br.com.pampatickets.ui.abertura.AberturaScreen
+import br.com.pampatickets.ui.abertura.DURACAO_MINIMA_DA_ABERTURA_MS
+import kotlinx.coroutines.delay
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -21,8 +22,6 @@ import br.com.pampatickets.data.SessionStore
 import br.com.pampatickets.data.UsuarioResponse
 import br.com.pampatickets.domain.PreferenciaDeTema
 import br.com.pampatickets.domain.usarTemaEscuro
-import br.com.pampatickets.ui.FundoMarca
-import br.com.pampatickets.ui.PampaLogo
 import br.com.pampatickets.ui.organizador.OrganizadorNav
 import br.com.pampatickets.ui.participante.ParticipanteNav
 import br.com.pampatickets.ui.theme.PampaTicketsTheme
@@ -42,12 +41,20 @@ class MainActivity : ComponentActivity() {
             val preferenciaDeTema by container.preferencias.preferenciaDeTema
                 .collectAsState(initial = PreferenciaDeTema.Escuro)
             val temaEscuro = usarTemaEscuro(preferenciaDeTema, isSystemInDarkTheme())
+            // A abertura fica um tempo mínimo na tela, mesmo se a sessão carregar antes.
+            // rememberSaveable: ao girar a tela, a abertura não aparece de novo.
+            var aberturaTerminou by rememberSaveable { mutableStateOf(false) }
+            LaunchedEffect(Unit) {
+                delay(DURACAO_MINIMA_DA_ABERTURA_MS)
+                aberturaTerminou = true
+            }
             PampaTicketsTheme(escuro = temaEscuro) {
-                when (val atual = gate) {
+                val atual = gate
+                when {
                     // A abertura usa a arte escura da marca, então fica sempre no tema escuro.
-                    Gate.Carregando -> PampaTicketsTheme(escuro = true) { Splash() }
-                    is Gate.Publico -> ParticipanteNav(container, atual.usuario)
-                    is Gate.Organizador -> OrganizadorNav(container)
+                    atual == Gate.Carregando || !aberturaTerminou -> PampaTicketsTheme(escuro = true) { AberturaScreen() }
+                    atual is Gate.Publico -> ParticipanteNav(container, atual.usuario)
+                    atual is Gate.Organizador -> OrganizadorNav(container)
                 }
             }
         }
@@ -75,13 +82,5 @@ class GateViewModel(session: SessionStore) : ViewModel() {
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun Splash() {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        FundoMarca()
-        PampaLogo(altura = 44.dp)
     }
 }

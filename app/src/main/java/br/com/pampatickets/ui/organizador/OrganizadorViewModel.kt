@@ -58,7 +58,12 @@ class OrganizadorViewModel(private val organizer: OrganizerRepository) : ViewMod
     private fun carregarResumo(id: String) {
         viewModelScope.launch {
             try {
-                _state.value = _state.value.copy(resumo = organizer.resumo(id), error = null)
+                // Primeiro espera a resposta e só depois copia o estado. Escrever
+                // `_state.value.copy(resumo = organizer.resumo(id))` lia o estado
+                // ANTES da espera e, quando o resumo chegava depois da lista de
+                // eventos, apagava a lista (a tela Eventos ficava carregando).
+                val resumo = organizer.resumo(id)
+                _state.value = _state.value.copy(resumo = resumo, error = null)
             } catch (error: ApiException) {
                 _state.value = _state.value.copy(resumo = null, error = error.message)
             }

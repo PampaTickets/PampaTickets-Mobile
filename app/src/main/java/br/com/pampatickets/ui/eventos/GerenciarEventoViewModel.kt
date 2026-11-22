@@ -52,11 +52,17 @@ class GerenciarEventoViewModel(
     }
 
     fun publicar() {
-        executarAcao { _state.value = _state.value.copy(evento = gestaoEventos.publicar(eventoId)) }
+        executarAcao {
+            val eventoPublicado = gestaoEventos.publicar(eventoId)
+            _state.value = _state.value.copy(evento = eventoPublicado)
+        }
     }
 
     fun cancelar() {
-        executarAcao { _state.value = _state.value.copy(evento = gestaoEventos.cancelar(eventoId)) }
+        executarAcao {
+            val eventoCancelado = gestaoEventos.cancelar(eventoId)
+            _state.value = _state.value.copy(evento = eventoCancelado)
+        }
     }
 
     fun excluirLote(lote: LoteResponse) {

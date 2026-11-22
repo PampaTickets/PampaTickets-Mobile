@@ -1,5 +1,6 @@
 package br.com.pampatickets.ui.participante
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.CircularProgressIndicator
 import br.com.pampatickets.domain.seloDoPedido
 import br.com.pampatickets.domain.seloDoIngresso
@@ -111,6 +112,16 @@ import br.com.pampatickets.ui.PampaOutlinedButton
 import br.com.pampatickets.ui.PriceText
 import br.com.pampatickets.ui.StatusMessage
 import br.com.pampatickets.ui.qr.qrBitmap
+import br.com.pampatickets.ui.inicio.CartaoDeEvento
+import br.com.pampatickets.ui.CapaDoEvento
+import br.com.pampatickets.ui.LinhaComIcone
+import br.com.pampatickets.ui.TituloDaSecao
+import br.com.pampatickets.domain.formatarHora
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.ui.graphics.Color
+import br.com.pampatickets.ui.inicio.InicioRoute
+import br.com.pampatickets.ui.ingressos.MeusIngressosRoute
 import br.com.pampatickets.ui.theme.JetBrainsMonoFontFamily
 import br.com.pampatickets.ui.theme.LocalPampaCustomColors
 import br.com.pampatickets.ui.PampaCard
@@ -188,6 +199,9 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
     }
 
     Scaffold(
+        // Cada tela cuida do espaço da barra de status (a barra do topo já faz
+        // isso). Sem esta linha, o espaço era somado duas vezes e sobrava um vão.
+        contentWindowInsets = WindowInsets(0),
         bottomBar = {
             if (showBar) {
                 NavigationBar {
@@ -215,9 +229,24 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
     ) { padding ->
         NavHost(nav, startDestination = "inicio", modifier = Modifier.padding(padding)) {
             rotasDeAutenticacao(nav, authVm)
-            composable("inicio") { HomeRoute(container, nav, busca = false) }
-            composable("buscar") { HomeRoute(container, nav, busca = true) }
-            composable("ingressos") { IngressosRoute(container, nav) }
+            composable("inicio") {
+                InicioRoute(
+                    container,
+                    nomeDoUsuario = usuario?.nome,
+                    onAbrirEvento = { eventoId -> nav.navigate("evento/$eventoId") },
+                    onAbrirConta = { exigirLogin("perfil") },
+                )
+            }
+            composable("buscar") { BuscaRoute(container, nav) }
+            composable("ingressos") {
+                MeusIngressosRoute(
+                    container,
+                    nomeDoUsuario = usuario?.nome.orEmpty(),
+                    onAbrirIngresso = { ingressoId -> nav.navigate("ingresso/$ingressoId") },
+                    onEncontrarEventos = { nav.popBackStack("inicio", inclusive = false) },
+                    onAbrirConta = { navegarPara("perfil") },
+                )
+            }
             composable("perfil") { PerfilRoute(container) }
             composable("evento/{id}") { entry ->
                 EventoRoute(container, nav, entry.arguments?.getString("id").orEmpty(), onContinuar = ::exigirLogin)
@@ -235,61 +264,33 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
     }
 }
 
+/** Aba Buscar: filtra os eventos já carregados pelo nome ou pelo local. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeRoute(container: AppContainer, nav: NavHostController, busca: Boolean) {
+private fun BuscaRoute(container: AppContainer, nav: NavHostController) {
     val vm: CatalogoViewModel = viewModel(factory = container.catalogoFactory)
     val state by vm.state.collectAsState()
-    var query by rememberSaveable { mutableStateOf("") }
-    val filtrados = state.items.filter { evento ->
-        if (!busca || query.isBlank()) true
-        else {
-            val texto = query.trim()
-            evento.nome.contains(texto, true) || evento.local.contains(texto, true)
-        }
+    var textoDaBusca by rememberSaveable { mutableStateOf("") }
+    val encontrados = state.items.filter { evento ->
+        val texto = textoDaBusca.trim()
+        texto.isBlank() || evento.nome.contains(texto, true) || evento.local.contains(texto, true)
     }
-    Scaffold(topBar = { TopAppBar(title = { if (busca) Text("Buscar") else PampaLogo() }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text("Buscar") }) }) { padding ->
         Column(Modifier.padding(padding)) {
-            if (busca) {
-                OutlinedTextField(
-                    query,
-                    { query = it },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    label = { Text("Nome ou local") },
-                    singleLine = true,
-                )
-                Text(
-                    "Cidade, data e mapa entram quando a API publicar esses filtros.",
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-            StatusMessage(state.loading, state.error, filtrados.isEmpty(), "Nenhum evento por aqui.", vm::refresh) {
+            OutlinedTextField(
+                textoDaBusca,
+                { textoDaBusca = it },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                label = { Text("Nome do evento ou cidade") },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                singleLine = true,
+            )
+            StatusMessage(state.loading, state.error, encontrados.isEmpty(), "Nenhum evento encontrado.", vm::refresh) {
                 LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(filtrados, key = { it.id }) { evento ->
-                        EventoCard(evento) { nav.navigate("evento/${evento.id}") }
-                    }
-                    item {
-                        if (!vm.fim && !busca) {
-                            TextButton(vm::loadMore, Modifier.fillMaxWidth()) { Text("Carregar mais") }
-                        }
+                    items(encontrados, key = { it.id }) { evento ->
+                        CartaoDeEvento(evento) { nav.navigate("evento/${evento.id}") }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun EventoCard(evento: EventoResponse, onClick: () -> Unit) {
-    PampaCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Row {
-            EventCover(capaDoEvento(evento.id), Modifier.size(width = 108.dp, height = 120.dp))
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                DateBlock(evento.dataInicio)
-                Text(evento.nome, style = MaterialTheme.typography.titleMedium)
-                Text(evento.local, style = MaterialTheme.typography.bodyMedium)
-                evento.precoMinimo?.let { PriceText(it) }
             }
         }
     }
@@ -305,12 +306,23 @@ private fun EventoRoute(container: AppContainer, nav: NavHostController, id: Str
         StatusMessage(state.loading, state.error, state.evento == null, "Evento indisponível.", vm::carregar) {
             val evento = state.evento ?: return@StatusMessage
             Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
-                EventCover(capaDoEvento(evento.id), Modifier.fillMaxWidth().height(180.dp))
+                // Capa grande com o nome por cima, como o destaque da tela Início.
+                Box(Modifier.fillMaxWidth().height(220.dp)) {
+                    CapaDoEvento(evento, Modifier.fillMaxSize(), escurecerEmbaixo = true)
+                    Text(
+                        evento.nome,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = Color.White,
+                        modifier = Modifier.align(Alignment.BottomStart).padding(16.dp),
+                    )
+                }
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(evento.nome, style = MaterialTheme.typography.headlineMedium)
-                    Text(formatarDataLonga(evento.dataInicio))
-                    Text(evento.local)
-                    evento.descricao?.let { Text(it) }
+                    LinhaComIcone(Icons.Filled.CalendarMonth, "${formatarDataLonga(evento.dataInicio)} · ${formatarHora(evento.dataInicio)}")
+                    LinhaComIcone(Icons.Filled.Place, evento.local)
+                    if (!evento.descricao.isNullOrBlank()) {
+                        TituloDaSecao("Sobre o evento", Modifier.padding(top = 8.dp))
+                        Text(evento.descricao, style = MaterialTheme.typography.bodyLarge)
+                    }
                     if (evento.latitude != null && evento.longitude != null) {
                         val context = LocalContext.current
                         TextButton({
@@ -321,6 +333,7 @@ private fun EventoRoute(container: AppContainer, nav: NavHostController, id: Str
                     if (evento.status != StatusEvento.PUBLICADO) {
                         Text("Este evento está ${seloDoEvento(evento.status).texto.lowercase()}.", color = MaterialTheme.colorScheme.error)
                     }
+                    TituloDaSecao("Ingressos", Modifier.padding(top = 8.dp))
                     state.lotes.forEach { lote ->
                         LoteLinha(lote, state.quantidades[lote.id] ?: 0, agora, vm::alterar)
                     }
@@ -470,11 +483,6 @@ private fun PagamentoRoute(container: AppContainer, nav: NavHostController, pedi
     }
 }
 
-private fun ingressoEhHistorico(ingresso: IngressoResponse, agora: Instant): Boolean {
-    val passado = runCatching { parseDataApi(ingresso.eventoDataInicio).isBefore(agora) }.getOrDefault(false)
-    return ingresso.status != StatusIngresso.ATIVO || passado
-}
-
 // O QR Code PIX está escondido por enquanto: o backend não está conseguindo buscar
 // o QR no Asaas e devolve o campo vazio. Enquanto isso, a tela mostra só
 // "Aguardando pagamento", como o site. Quando o problema for resolvido, troque para true.
@@ -502,47 +510,6 @@ private fun pixBitmap(encoded: String, payload: String): Bitmap {
         if (decoded != null) return decoded
     }
     return qrBitmap(payload)
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun IngressosRoute(container: AppContainer, nav: NavHostController) {
-    val vm: IngressosViewModel = viewModel(factory = container.ingressosFactory)
-    val items by vm.items.collectAsState()
-    val loading by vm.loading.collectAsState()
-    val error by vm.error.collectAsState()
-    var historico by rememberSaveable { mutableStateOf(false) }
-    val agora = remember { Instant.now() }
-    val visiveis = items.filter { ingressoEhHistorico(it, agora) == historico }
-    val proximos = items.count { !ingressoEhHistorico(it, agora) }
-    Scaffold(topBar = { TopAppBar(title = { Text("Ingressos") }) }) { padding ->
-        Column(Modifier.padding(padding)) {
-            Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(!historico, { historico = false }, { Text("Próximos $proximos") })
-                FilterChip(historico, { historico = true }, { Text("Histórico") })
-            }
-            if (error != null && items.isNotEmpty()) Text(error ?: "", color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
-            StatusMessage(loading, error, visiveis.isEmpty(), "Nenhum ingresso nesta aba.", vm::refresh) {
-                LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(visiveis, key = { it.id }) { ingresso ->
-                        // Ingresso que ainda vale ganha a borda dourada, para achar rápido na portaria.
-                        val corDaBorda = if (ingresso.status == StatusIngresso.ATIVO) LocalPampaCustomColors.current.highlight else null
-                        PampaCard(
-                            onClick = { nav.navigate("ingresso/${ingresso.id}") },
-                            modifier = Modifier.fillMaxWidth(),
-                            corDaBorda = corDaBorda,
-                        ) {
-                            Column(Modifier.padding(16.dp)) {
-                                Text(ingresso.eventoNome, style = MaterialTheme.typography.titleMedium)
-                                Text(ingresso.loteNome)
-                                StatusSelo(seloDoIngresso(ingresso.status), Modifier.padding(top = 6.dp))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
