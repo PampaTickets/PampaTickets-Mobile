@@ -61,6 +61,11 @@ class CatalogoViewModel(private val catalog: CatalogRepository) : ViewModel() {
             _state.value = _state.value.copy(loading = _state.value.items.isEmpty(), error = null)
             try {
                 catalog.refresh()
+                // Desliga o carregamento aqui, e não só no collect do init: se a
+                // lista vier vazia, o StateFlow do repositório não emite (vazio
+                // antes e vazio depois são iguais) e a tela ficaria carregando
+                // para sempre em vez de mostrar "Nenhum evento por aqui".
+                _state.value = _state.value.copy(loading = false)
             } catch (error: ApiException) {
                 _state.value = _state.value.copy(loading = false, error = error.message, offline = error.httpStatus == 0)
             }

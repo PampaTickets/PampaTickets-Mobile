@@ -39,8 +39,8 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
 |---|---|---|---|---|
 | M1 | Base das fotos | Marco | — | Feita |
 | M2 | Contas de teste e dados no staging | Marco | — | Feita |
-| I1 | Corrigir o carregamento infinito com lista vazia | Igor | — | Livre |
-| I2 | CI no GitHub Actions | Igor | — | Livre |
+| I1 | Corrigir o carregamento infinito com lista vazia | Igor | — | Em andamento |
+| I2 | CI no GitHub Actions | Igor | — | Em andamento |
 
 - **M1:** adicionar o Coil para carregar imagem por URL. Criar `FotoResponse` em `data/ApiModels.kt` (`id`, `evento_id`, `url_thumbnail`, `url_original`, `publicado_em`). Adicionar em `data/PampaApi.kt`:
   - `GET api/eventos/{id}/fotos`;
