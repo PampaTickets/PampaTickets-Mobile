@@ -60,6 +60,8 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
 | I3 | Fotos do evento no organizador | Igor | M1 | Feita |
 | I5 | Criar e gerenciar eventos pelo celular | Igor | — | Feita |
 | I6 | Redesenho das telas no estilo da landing page | Igor | I5 | Feita |
+| I7 | Formulário de evento com calendário, horário e busca de endereço | Igor | I5 | Em andamento |
+| I8 | Prévia do mapa no detalhe do evento | Igor | I7 | Em andamento |
 
 - **M3:** seção "Fotos" no detalhe do evento.
   - Sem login, mostra um convite que abre a tela "Entre na sua conta" (a API só mostra fotos para quem está logado).
@@ -84,6 +86,15 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
   - tela inicial do organizador com números, evento da portaria e atalhos (`ui/organizador/EventosOrganizadorScreen.kt`) e Painel em cartões.
 
   **Atenção, Marco:** a I6 mexe no `ParticipanteScreens.kt` (Início, Buscar, detalhe do evento). Faça a M3 em cima dela para evitar conflito. Favoritos ficaram de fora: a API não tem essa rota.
+- **I7:** (incluída depois, a pedido do Igor) deixar o formulário de evento igual ao do site:
+  - datas de evento e de lote escolhidas no calendário e no relógio, em vez de digitadas;
+  - campo Local com busca de endereço: sugestões enquanto digita, que preenchem local, endereço completo, latitude e longitude. Usa o Nominatim (OpenStreetMap), o mesmo serviço do site: é gratuito, sem chave, e não é a nossa API;
+  - "Ver no mapa" abre o local no app de mapas do aparelho.
+
+  O backend já aceitava `latitude` e `longitude` no evento; o app é que não mandava. Com isso, o botão de mapa do detalhe do evento passa a aparecer para eventos criados pelo celular.
+- **I8:** (incluída depois, a pedido do Igor) no detalhe do evento, seção "Local" com o endereço completo e uma prévia do mapa com um alfinete no local (`ui/mapa/`). Tocar na prévia ou em "Ver no mapa" abre o app de mapas do celular (Google Maps ou outro); sem app de mapas, abre o Google Maps no navegador. A prévia usa as imagens do OpenStreetMap, carregadas pelo Coil: não precisa de chave do Google nem de biblioteca nova. Só aparece em eventos com latitude e longitude.
+
+  **Atenção, Marco:** a I8 mexe no detalhe do evento em `ParticipanteScreens.kt` (troca o antigo botão "Como chegar" pela seção "Local"). A M3 também mexe ali.
 
 ### Etapa 3 — Fechamento
 
@@ -91,12 +102,13 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
 |---|---|---|---|---|
 | M4 | Testar no aparelho os fluxos do participante | Marco | M2, M3 | Livre |
 | M5 | Atualizar o README | Marco | — | Livre |
-| I4 | Testar no aparelho os fluxos do organizador | Igor | M2, I3 | Livre |
+| I4 | Testar no aparelho os fluxos do organizador | Igor | M2, I3 | Em andamento |
 | A1 | Roteiro da demonstração e slides | Os dois | M4, I4 | Livre |
 
 - **M4:** comprar, pagar, ver o ingresso, ver as fotos e sair. Inclui os testes manuais do [spec da jornada de login](docs/superpowers/specs/2026-11-14-jornada-login-design.md#manuais-no-aparelho). Cada falha vira uma linha nova aqui.
 - **M5:** o README ainda fala em "JDK 17" e diz que o repositório não foi compilado. Trocar por JDK 25 e pelo passo a passo para rodar o app, e incluir um link para este roteiro.
 - **I4:** escolher o evento, conferir o painel, fazer o check-in de um ingresso válido e de um já usado, enviar e excluir fotos. Conferir se o tema claro do organizador está legível.
+  - Falha encontrada: no tema claro, abrir o Scanner trocava o app inteiro para o escuro de repente. Corrigido: só a área da câmera é escura; barras, textos e o campo de código seguem o tema.
 - **A1:** slides curtos (problema, proposta, telas, arquitetura) e o ensaio da demonstração abaixo. O Marco apresenta o lado do participante; o Igor, o do organizador e o scanner.
 
 ## Roteiro da demonstração
