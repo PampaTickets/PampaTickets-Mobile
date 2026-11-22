@@ -6,6 +6,7 @@ import br.com.pampatickets.domain.PreferenciaDeTema
 import br.com.pampatickets.data.PreferenciasStore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import br.com.pampatickets.data.AgendaDoCelular
 import br.com.pampatickets.data.ApiException
 import br.com.pampatickets.data.AuthRepository
 import br.com.pampatickets.data.CatalogRepository
@@ -258,6 +259,7 @@ class PagamentoViewModel(private val orders: OrderRepository, private val pedido
 class IngressosViewModel(
     private val tickets: TicketRepository,
     private val orders: OrderRepository,
+    private val agenda: AgendaDoCelular,
 ) : ViewModel() {
     private val _items = MutableStateFlow<List<IngressoResponse>>(emptyList())
     val items: StateFlow<List<IngressoResponse>> = _items
@@ -271,7 +273,14 @@ class IngressosViewModel(
     val refundMessage: StateFlow<String?> = _refundMessage
 
     init {
-        viewModelScope.launch { tickets.observe().collect { _items.value = it } }
+        viewModelScope.launch {
+            tickets.observe().collect { ingressos ->
+                _items.value = ingressos
+                // Ingresso novo (compra ou cortesia) entra na agenda do celular,
+                // se a pessoa ligou essa opção (tarefa I11).
+                agenda.sincronizar(ingressos)
+            }
+        }
         refresh()
     }
 

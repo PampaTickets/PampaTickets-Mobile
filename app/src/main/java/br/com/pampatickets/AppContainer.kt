@@ -3,6 +3,7 @@ package br.com.pampatickets
 import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import br.com.pampatickets.data.AgendaDoCelular
 import br.com.pampatickets.data.AuthRepository
 import br.com.pampatickets.data.CatalogRepository
 import br.com.pampatickets.data.CortesiasRepository
@@ -25,6 +26,7 @@ import br.com.pampatickets.ui.eventos.LoteFormularioViewModel
 import br.com.pampatickets.ui.fotos.FotosOrganizadorViewModel
 import br.com.pampatickets.ui.organizador.OrganizadorViewModel
 import br.com.pampatickets.ui.organizador.ScannerViewModel
+import br.com.pampatickets.ui.agenda.AgendaViewModel
 import br.com.pampatickets.ui.promocoes.CortesiasViewModel
 import br.com.pampatickets.ui.promocoes.CupomFormularioViewModel
 import br.com.pampatickets.ui.promocoes.CuponsViewModel
@@ -69,6 +71,7 @@ class AppContainer(app: Application) {
     val cupons = CuponsRepository(api)
     val cortesias = CortesiasRepository(api)
     val preferencias = PreferenciasStore(app)
+    val agenda = AgendaDoCelular(app, preferencias)
     val cart = CartDraft()
 
     init {
@@ -77,7 +80,8 @@ class AppContainer(app: Application) {
 
     val authFactory = factory { AuthViewModel(auth) }
     val catalogoFactory = factory { CatalogoViewModel(catalog) }
-    val ingressosFactory = factory { IngressosViewModel(tickets, orders) }
+    val ingressosFactory = factory { IngressosViewModel(tickets, orders, agenda) }
+    val agendaFactory = factory { AgendaViewModel(agenda, preferencias, tickets) }
     val perfilFactory = factory { PerfilViewModel(auth, session, preferencias) }
     val organizadorFactory = factory { OrganizadorViewModel(organizer) }
     val scannerFactory = factory { ScannerViewModel(organizer) }

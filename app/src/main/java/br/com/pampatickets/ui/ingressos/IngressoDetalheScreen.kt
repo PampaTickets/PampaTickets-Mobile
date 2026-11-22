@@ -1,6 +1,7 @@
 package br.com.pampatickets.ui.ingressos
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -20,6 +21,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -55,8 +57,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import br.com.pampatickets.AppContainer
+import br.com.pampatickets.data.AgendaDoCelular
 import br.com.pampatickets.data.IngressoResponse
 import br.com.pampatickets.data.StatusIngresso
+import br.com.pampatickets.domain.compromissoDoIngresso
 import br.com.pampatickets.domain.formatarDataLonga
 import br.com.pampatickets.domain.formatarHora
 import br.com.pampatickets.domain.seloDoIngresso
@@ -238,6 +242,23 @@ private fun Documentos(ingresso: IngressoResponse) {
             url = ingresso.pdfUrl,
             onAbrir = ::abrir,
         )
+        // Agenda manual (tarefa I11): abre o app de agenda preenchido, sem pedir permissão.
+        if (ingresso.status == StatusIngresso.ATIVO) {
+            HorizontalDivider()
+            LinhaDeDocumento(
+                icone = Icons.Filled.EventAvailable,
+                titulo = "Adicionar à agenda",
+                detalhe = "Abre a agenda do celular com o evento preenchido",
+                url = "agenda",
+                onAbrir = {
+                    try {
+                        context.startActivity(AgendaDoCelular.intentDeAdicionar(compromissoDoIngresso(ingresso)))
+                    } catch (_: ActivityNotFoundException) {
+                        // Aparelho sem app de agenda: não há o que abrir.
+                    }
+                },
+            )
+        }
         HorizontalDivider()
         LinhaDeDocumento(
             icone = Icons.Filled.WorkspacePremium,

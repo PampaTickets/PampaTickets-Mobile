@@ -95,6 +95,7 @@ import br.com.pampatickets.ui.LinhaComIcone
 import br.com.pampatickets.ui.TituloDaSecao
 import br.com.pampatickets.ui.mapa.MapaDoEvento
 import br.com.pampatickets.ui.compra.CheckoutRoute
+import br.com.pampatickets.ui.agenda.ChaveDaAgenda
 import br.com.pampatickets.ui.BarraDoTotal
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.OutlinedButton
@@ -581,6 +582,10 @@ fun PerfilRoute(container: AppContainer) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 EscolhaDeTema(preferenciaDeTema, vm::escolherTema)
+                // Só participante tem ingresso para pôr na agenda (tarefa I11).
+                if (user.perfil == PerfilUsuario.PARTICIPANTE) {
+                    ChaveDaAgenda(viewModel(factory = container.agendaFactory))
+                }
                 OutlinedButton(vm::sair, Modifier.fillMaxWidth()) {
                     Text("Sair da conta", color = MaterialTheme.colorScheme.error)
                 }

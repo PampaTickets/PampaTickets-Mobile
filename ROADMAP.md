@@ -64,6 +64,7 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
 | I8 | Prévia do mapa no detalhe do evento | Igor | I7 | Em andamento |
 | I9 | Funcionalidades do site que faltavam no app | Igor | I5 | Em andamento |
 | I10 | Revisão visual e de usabilidade | Igor | I9 | Em andamento |
+| I11 | Eventos dos ingressos na agenda do celular | Igor | I10 | Em andamento |
 
 - **M3:** seção "Fotos" no detalhe do evento.
   - Sem login, mostra um convite que abre a tela "Entre na sua conta" (a API só mostra fotos para quem está logado).
@@ -104,6 +105,11 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
 
   Rotas novas no app: `PATCH .../encerrar`, `PUT api/lotes/{id}`, `PATCH .../ativar` e `.../desativar`, `GET/POST api/eventos/{id}/cupons`, `PUT/DELETE api/cupons/{id}`, `GET/POST api/eventos/{id}/cortesias`, `DELETE api/cortesias/{id}` e `GET api/organizador/eventos/{id}/ingressos`. O site não usa `pedidos/meus` nem cancelar pedido em nenhuma tela, então isso ficou de fora.
 - **I10:** (incluída depois, a pedido do Igor) revisão visual e de usabilidade, no estilo da landing page. Inclui o carrossel de destaques em profundidade (até 10 eventos, o atual na frente e os vizinhos atrás) e a tela do evento do organizador reorganizada.
+- **I11:** (incluída depois, a pedido do Igor) o evento do ingresso vai para a agenda do celular, sem mudar a API:
+  - automático: convite na aba Ingressos e chave na aba Conta. Com a permissão da agenda, cada ingresso novo (compra ou cortesia) vira um compromisso na agenda principal, com lembretes 1 dia e 2 horas antes. Um compromisso por evento, sem repetir;
+  - manual: "Adicionar à agenda" no ingresso abre o app de agenda preenchido, sem pedir permissão.
+
+  O ingresso só traz o início do evento, então o compromisso dura 3 horas. A **Carteira do Google** ficou de fora: o passe precisa ser assinado no servidor com uma conta de emissor aprovada pelo Google, ou seja, precisa de rota nova no backend.
 
 ### Etapa 3 — Fechamento
 
