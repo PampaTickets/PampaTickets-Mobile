@@ -3,6 +3,9 @@ package br.com.pampatickets.data
 import android.content.Context
 import android.net.Uri
 import br.com.pampatickets.domain.problemaNaFoto
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -27,8 +30,12 @@ class FotosRepository(
      * servir, nada é enviado e a mensagem do problema chega à tela como erro.
      */
     suspend fun enviar(eventoId: String, fotosEscolhidas: List<Uri>): List<FotoResponse> {
-        val partesDoEnvio = fotosEscolhidas.mapIndexed { posicao, endereco ->
-            montarParteDoEnvio(endereco, posicao)
+        // Ler os arquivos (até 10 MB cada) fora da thread principal,
+        // senão a tela trava enquanto as fotos são lidas.
+        val partesDoEnvio = withContext(Dispatchers.IO) {
+            fotosEscolhidas.mapIndexed { posicao, endereco ->
+                montarParteDoEnvio(endereco, posicao)
+            }
         }
         return ioApi { api.enviarFotos(eventoId, partesDoEnvio) }
     }
@@ -42,8 +49,12 @@ class FotosRepository(
     private fun montarParteDoEnvio(endereco: Uri, posicao: Int): MultipartBody.Part {
         val leitorDeArquivos = context.contentResolver
         val tipoDoArquivo = leitorDeArquivos.getType(endereco)
-        val conteudo = leitorDeArquivos.openInputStream(endereco)?.use { it.readBytes() }
-            ?: throw ApiException(0, "Não foi possível ler a foto escolhida.")
+        val conteudo = try {
+            leitorDeArquivos.openInputStream(endereco)?.use { it.readBytes() }
+        } catch (_: IOException) {
+            // Ex.: a foto estava na nuvem e não baixou, ou foi apagada.
+            null
+        } ?: throw ApiException(0, "Não foi possível ler a foto escolhida.")
 
         val problema = problemaNaFoto(tipoDoArquivo, conteudo.size.toLong())
         if (problema != null) {
