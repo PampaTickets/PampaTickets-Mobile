@@ -57,7 +57,7 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
 | ID | Tarefa | Quem | Depende de | Status |
 |---|---|---|---|---|
 | M3 | Galeria de fotos do participante | Marco | M1 | Livre |
-| I3 | Fotos do evento no organizador | Igor | M1 | Livre |
+| I3 | Fotos do evento no organizador | Igor | M1 | Em andamento |
 
 - **M3:** seção "Fotos" no detalhe do evento.
   - Sem login, mostra um convite que abre a tela "Entre na sua conta" (a API só mostra fotos para quem está logado).
