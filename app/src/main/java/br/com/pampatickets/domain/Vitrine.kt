@@ -1,5 +1,7 @@
 package br.com.pampatickets.domain
 
+import androidx.annotation.StringRes
+import br.com.pampatickets.R
 import br.com.pampatickets.data.EventoResponse
 import br.com.pampatickets.data.IngressoResponse
 import br.com.pampatickets.data.StatusIngresso
@@ -13,11 +15,11 @@ import java.time.temporal.ChronoUnit
 // telas para poderem ser testadas sem o Android (VitrineTest).
 
 /** Filtros de período da tela Início. */
-enum class PeriodoDoFiltro(val rotulo: String) {
-    Todos("Todos"),
-    Hoje("Hoje"),
-    EstaSemana("Próximos 7 dias"),
-    EsteMes("Este mês"),
+enum class PeriodoDoFiltro(@StringRes val rotulo: Int) {
+    Todos(R.string.periodo_todos),
+    Hoje(R.string.periodo_hoje),
+    EstaSemana(R.string.periodo_proximos_7_dias),
+    EsteMes(R.string.periodo_este_mes),
 }
 
 /**
@@ -59,10 +61,6 @@ fun eventosEmDestaque(eventos: List<EventoResponse>, agora: Instant = Instant.no
         .sortedBy { parseDataApi(it.dataInicio) }
         .take(QUANTIDADE_DE_DESTAQUES)
 
-/** "1 evento" ou "10 eventos", para o título do carrossel. */
-fun textoDaQuantidadeDeEventos(quantidade: Int): String =
-    if (quantidade == 1) "1 evento" else "$quantidade eventos"
-
 /** "IGOR ZANETTE" vira "Igor". Usado na saudação da tela Início. */
 fun primeiroNome(nomeCompleto: String): String {
     val primeiro = nomeCompleto.trim().substringBefore(' ')
@@ -76,9 +74,9 @@ fun iniciais(nomeCompleto: String): String =
         .joinToString("") { it.first().uppercase() }
 
 /** Saudação do topo da tela Início, com ou sem login. */
-fun saudacao(nomeCompleto: String?): String =
-    if (nomeCompleto.isNullOrBlank()) "Seu próximo evento está aqui!"
-    else "Ei, ${primeiroNome(nomeCompleto)}, seu próximo evento está aqui!"
+fun saudacao(nomeCompleto: String?): Texto =
+    if (nomeCompleto.isNullOrBlank()) texto(R.string.saudacao_sem_nome)
+    else texto(R.string.saudacao_com_nome, primeiroNome(nomeCompleto))
 
 /** Números do topo da tela de eventos do organizador. */
 data class ResumoDosEventos(val publicados: Int, val rascunhos: Int, val encerrados: Int)
@@ -101,10 +99,10 @@ fun formatarHora(valorDaApi: String, zona: ZoneId = ZoneId.systemDefault()): Str
 }
 
 /** Texto do preço no cartão: "Grátis", "A partir de R$ 50,00" ou nada, se a API não mandou o preço. */
-fun textoDoPrecoMinimo(precoMinimo: Double?): String? = when {
+fun textoDoPrecoMinimo(precoMinimo: Double?): Texto? = when {
     precoMinimo == null -> null
-    precoMinimo == 0.0 -> "Grátis"
-    else -> "A partir de ${formatarReaisSempre(precoMinimo)}"
+    precoMinimo == 0.0 -> texto(R.string.comum_gratis)
+    else -> texto(R.string.preco_a_partir_de, formatarReaisSempre(precoMinimo))
 }
 
 /**

@@ -1,5 +1,8 @@
 package br.com.pampatickets.ui.ingressos
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
+import br.com.pampatickets.ui.textoNaTela
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -80,8 +83,8 @@ fun MeusIngressosRoute(
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Cabecalho(nomeDoUsuario, onAbrirConta)
         PrimaryTabRow(selectedTabIndex = if (mostrandoEncerrados) 1 else 0) {
-            Tab(selected = !mostrandoEncerrados, onClick = { mostrandoEncerrados = false }, text = { Text("Ativos") })
-            Tab(selected = mostrandoEncerrados, onClick = { mostrandoEncerrados = true }, text = { Text("Encerrados") })
+            Tab(selected = !mostrandoEncerrados, onClick = { mostrandoEncerrados = false }, text = { Text(stringResource(R.string.ingressos_aba_ativos)) })
+            Tab(selected = mostrandoEncerrados, onClick = { mostrandoEncerrados = true }, text = { Text(stringResource(R.string.ingressos_aba_encerrados)) })
         }
         val mensagemDeErro = erro
         when {
@@ -90,22 +93,22 @@ fun MeusIngressosRoute(
             }
             mensagemDeErro != null && ingressos.isEmpty() -> EstadoVazio(
                 Icons.Filled.ConfirmationNumber,
-                "Não foi possível carregar",
-                mensagemDeErro,
-                botao = "Tentar de novo",
+                stringResource(R.string.ingressos_erro_ao_carregar),
+                textoNaTela(mensagemDeErro),
+                botao = stringResource(R.string.comum_tentar_de_novo),
                 onBotao = vm::refresh,
             )
             visiveis.isEmpty() && !mostrandoEncerrados -> EstadoVazio(
                 Icons.Filled.ConfirmationNumber,
-                "Nenhum ingresso ativo",
-                "Que tal procurar seu próximo evento?",
-                botao = "Encontrar eventos",
+                stringResource(R.string.ingressos_nenhum_ativo),
+                stringResource(R.string.ingressos_nenhum_ativo_dica),
+                botao = stringResource(R.string.ingressos_encontrar_eventos),
                 onBotao = onEncontrarEventos,
             )
             visiveis.isEmpty() -> EstadoVazio(
                 Icons.Filled.ConfirmationNumber,
-                "Nada por aqui ainda",
-                "Os ingressos usados e de eventos que já passaram aparecem nesta aba.",
+                stringResource(R.string.ingressos_nada_encerrado),
+                stringResource(R.string.ingressos_nada_encerrado_dica),
             )
             else -> ListaDeIngressos(visiveis, onAbrirIngresso)
         }
@@ -115,13 +118,13 @@ fun MeusIngressosRoute(
 @Composable
 private fun Cabecalho(nomeDoUsuario: String, onAbrirConta: () -> Unit) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Ingressos", style = MaterialTheme.typography.headlineLarge)
+        Text(stringResource(R.string.ingressos_titulo), style = MaterialTheme.typography.headlineLarge)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             AvatarComIniciais(nomeDoUsuario)
             Column {
-                Text("Olá, $nomeDoUsuario", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.ingressos_ola, nomeDoUsuario), style = MaterialTheme.typography.titleMedium)
                 TextButton(onAbrirConta, contentPadding = PaddingValues(0.dp)) {
-                    Text("Ver perfil", color = LocalPampaCustomColors.current.textoVerde)
+                    Text(stringResource(R.string.ingressos_ver_perfil), color = LocalPampaCustomColors.current.textoVerde)
                 }
             }
         }
@@ -164,7 +167,7 @@ private fun CartaoDeIngresso(ingresso: IngressoResponse, onClick: () -> Unit) {
             }
             if (ativo) {
                 Box(Modifier.fillMaxHeight().padding(end = 16.dp), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.QrCode2, contentDescription = "Ver QR Code", tint = LocalPampaCustomColors.current.textoVerde)
+                    Icon(Icons.Filled.QrCode2, contentDescription = stringResource(R.string.ingressos_ver_qr), tint = LocalPampaCustomColors.current.textoVerde)
                 }
             }
         }

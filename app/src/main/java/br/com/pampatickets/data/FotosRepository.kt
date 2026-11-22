@@ -1,5 +1,7 @@
 package br.com.pampatickets.data
 
+import br.com.pampatickets.R
+import br.com.pampatickets.domain.texto
 import android.content.Context
 import android.net.Uri
 import br.com.pampatickets.domain.problemaNaFoto
@@ -54,7 +56,7 @@ class FotosRepository(
         } catch (_: IOException) {
             // Ex.: a foto estava na nuvem e não baixou, ou foi apagada.
             null
-        } ?: throw ApiException(0, "Não foi possível ler a foto escolhida.")
+        } ?: throw ApiException(0, texto(R.string.erro_ler_foto))
 
         val problema = problemaNaFoto(tipoDoArquivo, conteudo.size.toLong())
         if (problema != null) {

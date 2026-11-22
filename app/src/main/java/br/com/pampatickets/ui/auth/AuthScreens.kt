@@ -1,5 +1,8 @@
 package br.com.pampatickets.ui.auth
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
+import br.com.pampatickets.ui.textoNaTela
 import br.com.pampatickets.ui.BotaoVoltar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -125,9 +128,9 @@ private fun AuthTopBar(title: String, onBack: (() -> Unit)?, transparente: Boole
 @Composable
 private fun EntrarScreen(origem: OrigemLogin, onEntrarComEmail: () -> Unit, onVoltar: () -> Unit) {
     val subtitulo = when (origem) {
-        OrigemLogin.Compra -> "Para comprar ingressos, entre na sua conta."
-        OrigemLogin.Ingressos -> "Seus ingressos ficam na sua conta."
-        OrigemLogin.Conta -> "Entre para ver seus dados e ingressos."
+        OrigemLogin.Compra -> R.string.auth_origem_compra
+        OrigemLogin.Ingressos -> R.string.auth_origem_ingressos
+        OrigemLogin.Conta -> R.string.auth_origem_conta
     }
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // A arte é escura: no tema claro ela deixaria o fundo sujo, então só aparece no escuro.
@@ -136,7 +139,7 @@ private fun EntrarScreen(origem: OrigemLogin, onEntrarComEmail: () -> Unit, onVo
         }
         Scaffold(
             containerColor = Color.Transparent,
-            topBar = { AuthTopBar("Conta", onVoltar, transparente = true) },
+            topBar = { AuthTopBar(stringResource(R.string.auth_conta), onVoltar, transparente = true) },
         ) { padding ->
             BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
                 // Logo no topo; o bloco do meio fica centrado na tela. O espaço no fim tem a altura do
@@ -154,8 +157,8 @@ private fun EntrarScreen(origem: OrigemLogin, onEntrarComEmail: () -> Unit, onVo
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text("Entre na sua conta", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-                        Text(subtitulo, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                        Text(stringResource(R.string.auth_entre_na_sua_conta), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+                        Text(stringResource(subtitulo), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(8.dp))
                         OutlinedButton(
                             onClick = {},
@@ -164,11 +167,11 @@ private fun EntrarScreen(origem: OrigemLogin, onEntrarComEmail: () -> Unit, onVo
                         ) {
                             Icon(Icons.Filled.AccountCircle, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Entrar com Google")
+                            Text(stringResource(R.string.auth_entrar_com_google))
                             Spacer(Modifier.width(8.dp))
-                            Text("em breve", style = MaterialTheme.typography.labelSmall)
+                            Text(stringResource(R.string.auth_em_breve), style = MaterialTheme.typography.labelSmall)
                         }
-                        PampaButton("Entrar com e-mail e senha", onClick = onEntrarComEmail)
+                        PampaButton(stringResource(R.string.auth_entrar_com_email), onClick = onEntrarComEmail)
                     }
                     Spacer(Modifier.height(48.dp))
                 }
@@ -182,15 +185,15 @@ private fun LoginScreen(vm: AuthViewModel, nav: NavHostController) {
     val state by vm.state.collectAsState()
     var email by rememberSaveable { mutableStateOf("") }
     var senha by rememberSaveable { mutableStateOf("") }
-    AuthScaffold("Entrar", { nav.popBackStack() }) {
+    AuthScaffold(stringResource(R.string.auth_entrar), { nav.popBackStack() }) {
         PampaLogo()
-        Text("Bem-vindo de volta", style = MaterialTheme.typography.headlineMedium)
-        Field("E-mail", email, { email = it }, KeyboardType.Email)
-        Field("Senha", senha, { senha = it }, KeyboardType.Password, password = true)
-        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        PampaButton("Entrar", { vm.login(email, senha) }, enabled = email.contains("@") && senha.length >= 8, loading = state.loading)
-        PampaOutlinedButton("Criar conta", onClick = { nav.navigate("auth/cadastro") })
-        TextButton({ nav.navigate("auth/forgot") }, Modifier.fillMaxWidth()) { Text("Esqueci a senha") }
+        Text(stringResource(R.string.auth_bem_vindo), style = MaterialTheme.typography.headlineMedium)
+        Field(stringResource(R.string.comum_email), email, { email = it }, KeyboardType.Email)
+        Field(stringResource(R.string.auth_senha), senha, { senha = it }, KeyboardType.Password, password = true)
+        state.error?.let { Text(textoNaTela(it), color = MaterialTheme.colorScheme.error) }
+        PampaButton(stringResource(R.string.auth_entrar), { vm.login(email, senha) }, enabled = email.contains("@") && senha.length >= 8, loading = state.loading)
+        PampaOutlinedButton(stringResource(R.string.auth_criar_conta), onClick = { nav.navigate("auth/cadastro") })
+        TextButton({ nav.navigate("auth/forgot") }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.auth_esqueci_senha)) }
     }
 }
 
@@ -206,33 +209,33 @@ private fun CadastroScreen(vm: AuthViewModel, nav: NavHostController) {
     var perfil by rememberSaveable { mutableStateOf(PerfilUsuario.PARTICIPANTE.name) }
     var termos by rememberSaveable { mutableStateOf(false) }
     val perfilEnum = PerfilUsuario.valueOf(perfil)
-    AuthScaffold(if (passo == 1) "Seus dados" else "Acesso", { if (passo == 2) passo = 1 else nav.popBackStack() }) {
-        Text("O perfil escolhido não muda depois.", style = MaterialTheme.typography.bodyMedium)
+    AuthScaffold(stringResource(if (passo == 1) R.string.auth_seus_dados else R.string.auth_acesso), { if (passo == 2) passo = 1 else nav.popBackStack() }) {
+        Text(stringResource(R.string.auth_perfil_nao_muda), style = MaterialTheme.typography.bodyMedium)
         if (passo == 1) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(perfilEnum == PerfilUsuario.PARTICIPANTE, { perfil = PerfilUsuario.PARTICIPANTE.name }, { Text("Participante") })
-                FilterChip(perfilEnum == PerfilUsuario.ORGANIZADOR, { perfil = PerfilUsuario.ORGANIZADOR.name }, { Text("Organizador") })
+                FilterChip(perfilEnum == PerfilUsuario.PARTICIPANTE, { perfil = PerfilUsuario.PARTICIPANTE.name }, { Text(stringResource(R.string.status_participante)) })
+                FilterChip(perfilEnum == PerfilUsuario.ORGANIZADOR, { perfil = PerfilUsuario.ORGANIZADOR.name }, { Text(stringResource(R.string.status_organizador)) })
             }
-            Field("Nome", nome, { nome = it }, KeyboardType.Text)
-            Field("E-mail", email, { email = it }, KeyboardType.Email)
+            Field(stringResource(R.string.auth_nome), nome, { nome = it }, KeyboardType.Text)
+            Field(stringResource(R.string.comum_email), email, { email = it }, KeyboardType.Email)
             // O estado guarda só os dígitos; a máscara é aplicada na exibição para o cursor não se perder.
-            Field("CPF ou CNPJ", documento, { documento = somenteDigitos(it).take(14) }, KeyboardType.Number, mascara = MascaraCpfCnpj)
-            Field("Celular", celular, { celular = somenteDigitos(it).take(11) }, KeyboardType.Phone, mascara = MascaraCelular)
+            Field(stringResource(R.string.auth_cpf_cnpj), documento, { documento = somenteDigitos(it).take(14) }, KeyboardType.Number, mascara = MascaraCpfCnpj)
+            Field(stringResource(R.string.comum_celular), celular, { celular = somenteDigitos(it).take(11) }, KeyboardType.Phone, mascara = MascaraCelular)
             PampaButton(
-                "Continuar",
+                stringResource(R.string.comum_continuar),
                 { passo = 2 },
                 enabled = nome.trim().length >= 2 && email.contains("@") && documento.length in setOf(11, 14) && celular.length in 10..11,
             )
         } else {
-            Field("Senha", senha, { senha = it.take(72) }, KeyboardType.Password, password = true)
-            Text(if (senha.length in 8..72) "Senha dentro do tamanho exigido (8 a 72)." else "Use de 8 a 72 caracteres.", style = MaterialTheme.typography.bodyMedium)
+            Field(stringResource(R.string.auth_senha), senha, { senha = it.take(72) }, KeyboardType.Password, password = true)
+            Text(stringResource(if (senha.length in 8..72) R.string.auth_senha_ok else R.string.auth_senha_tamanho), style = MaterialTheme.typography.bodyMedium)
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Checkbox(termos, { termos = it })
-                Text("Li e aceito os Termos de Uso e a Política de Privacidade.")
+                Text(stringResource(R.string.auth_termos))
             }
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            state.error?.let { Text(textoNaTela(it), color = MaterialTheme.colorScheme.error) }
             PampaButton(
-                "Criar conta",
+                stringResource(R.string.auth_criar_conta),
                 {
                     vm.cadastrar(nome, email, mascararCpfCnpj(documento), celular, senha, perfilEnum) {
                         vm.pendingEmail = email.trim()
@@ -251,21 +254,21 @@ private fun OtpScreen(vm: AuthViewModel, nav: NavHostController) {
     val email = vm.pendingEmail
     val state by vm.state.collectAsState()
     var codigo by rememberSaveable { mutableStateOf("") }
-    AuthScaffold("Confirmar e-mail", { nav.popBackStack() }) {
-        Text("Enviamos um código de 6 dígitos para $email.", style = MaterialTheme.typography.bodyLarge)
-        Field("Código", codigo, { codigo = somenteDigitos(it).take(6) }, KeyboardType.Number)
-        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        state.info?.let { Text(it) }
-        PampaButton("Confirmar", { vm.confirmar(email, codigo) { nav.navigate("auth/criada") { popUpTo("auth/login") } } }, enabled = codigo.length == 6, loading = state.loading)
-        TextButton({ vm.reenviar(email) }) { Text("Reenviar código") }
+    AuthScaffold(stringResource(R.string.auth_confirmar_email), { nav.popBackStack() }) {
+        Text(stringResource(R.string.auth_codigo_enviado, email), style = MaterialTheme.typography.bodyLarge)
+        Field(stringResource(R.string.auth_codigo), codigo, { codigo = somenteDigitos(it).take(6) }, KeyboardType.Number)
+        state.error?.let { Text(textoNaTela(it), color = MaterialTheme.colorScheme.error) }
+        state.info?.let { Text(textoNaTela(it)) }
+        PampaButton(stringResource(R.string.comum_confirmar), { vm.confirmar(email, codigo) { nav.navigate("auth/criada") { popUpTo("auth/login") } } }, enabled = codigo.length == 6, loading = state.loading)
+        TextButton({ vm.reenviar(email) }) { Text(stringResource(R.string.auth_reenviar_codigo)) }
     }
 }
 
 @Composable
 private fun ContaCriadaScreen(nav: NavHostController) {
-    AuthScaffold("Conta criada", null) {
-        Text("E-mail confirmado. Entre com a senha que você escolheu.", style = MaterialTheme.typography.headlineMedium)
-        PampaButton("Ir para o login", onClick = { nav.navigate("auth/login") { popUpTo("auth/login") { inclusive = true } } })
+    AuthScaffold(stringResource(R.string.auth_conta_criada), null) {
+        Text(stringResource(R.string.auth_email_confirmado), style = MaterialTheme.typography.headlineMedium)
+        PampaButton(stringResource(R.string.auth_ir_para_login), onClick = { nav.navigate("auth/login") { popUpTo("auth/login") { inclusive = true } } })
     }
 }
 
@@ -273,11 +276,11 @@ private fun ContaCriadaScreen(nav: NavHostController) {
 private fun ForgotScreen(vm: AuthViewModel, nav: NavHostController) {
     val state by vm.state.collectAsState()
     var email by rememberSaveable { mutableStateOf("") }
-    AuthScaffold("Recuperar senha", { nav.popBackStack() }) {
-        Text("O código chega por e-mail.", style = MaterialTheme.typography.bodyLarge)
-        Field("E-mail", email, { email = it }, KeyboardType.Email)
-        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        PampaButton("Enviar código", { vm.solicitarRecuperacao(email) { vm.pendingEmail = email.trim(); nav.navigate("auth/codigo") } }, enabled = email.contains("@"), loading = state.loading)
+    AuthScaffold(stringResource(R.string.auth_recuperar_senha), { nav.popBackStack() }) {
+        Text(stringResource(R.string.auth_codigo_por_email), style = MaterialTheme.typography.bodyLarge)
+        Field(stringResource(R.string.comum_email), email, { email = it }, KeyboardType.Email)
+        state.error?.let { Text(textoNaTela(it), color = MaterialTheme.colorScheme.error) }
+        PampaButton(stringResource(R.string.auth_enviar_codigo), { vm.solicitarRecuperacao(email) { vm.pendingEmail = email.trim(); nav.navigate("auth/codigo") } }, enabled = email.contains("@"), loading = state.loading)
     }
 }
 
@@ -286,11 +289,11 @@ private fun CodigoResetScreen(vm: AuthViewModel, nav: NavHostController) {
     val email = vm.pendingEmail
     val state by vm.state.collectAsState()
     var codigo by rememberSaveable { mutableStateOf("") }
-    AuthScaffold("Código", { nav.popBackStack() }) {
-        Field("Código de 6 dígitos", codigo, { codigo = somenteDigitos(it).take(6) }, KeyboardType.Number)
-        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    AuthScaffold(stringResource(R.string.auth_codigo), { nav.popBackStack() }) {
+        Field(stringResource(R.string.auth_codigo_6_digitos), codigo, { codigo = somenteDigitos(it).take(6) }, KeyboardType.Number)
+        state.error?.let { Text(textoNaTela(it), color = MaterialTheme.colorScheme.error) }
         PampaButton(
-            "Validar",
+            stringResource(R.string.auth_validar),
             { vm.validarCodigo(email, codigo) { token -> vm.pendingToken = token; nav.navigate("auth/nova") } },
             enabled = codigo.length == 6,
             loading = state.loading,
@@ -304,11 +307,11 @@ private fun NovaSenhaScreen(vm: AuthViewModel, nav: NavHostController) {
     val token = vm.pendingToken
     val state by vm.state.collectAsState()
     var senha by rememberSaveable { mutableStateOf("") }
-    AuthScaffold("Nova senha", { nav.popBackStack() }) {
-        Field("Nova senha", senha, { senha = it.take(72) }, KeyboardType.Password, password = true)
-        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    AuthScaffold(stringResource(R.string.auth_nova_senha), { nav.popBackStack() }) {
+        Field(stringResource(R.string.auth_nova_senha), senha, { senha = it.take(72) }, KeyboardType.Password, password = true)
+        state.error?.let { Text(textoNaTela(it), color = MaterialTheme.colorScheme.error) }
         PampaButton(
-            "Salvar senha",
+            stringResource(R.string.auth_salvar_senha),
             { vm.redefinir(email, token, senha) { nav.navigate("auth/login") { popUpTo("auth/login") { inclusive = true } } } },
             enabled = senha.length in 8..72,
             loading = state.loading,
@@ -337,7 +340,7 @@ private fun Field(
                 IconButton(onClick = { senhaVisivel = !senhaVisivel }) {
                     Icon(
                         imageVector = if (senhaVisivel) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                        contentDescription = if (senhaVisivel) "Ocultar senha" else "Mostrar senha",
+                        contentDescription = stringResource(if (senhaVisivel) R.string.auth_ocultar_senha else R.string.auth_mostrar_senha),
                     )
                 }
             }

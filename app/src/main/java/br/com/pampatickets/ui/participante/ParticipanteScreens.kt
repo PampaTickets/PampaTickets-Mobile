@@ -1,5 +1,10 @@
 package br.com.pampatickets.ui.participante
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
+import androidx.compose.ui.res.pluralStringResource
+import br.com.pampatickets.ui.textoNaTela
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.CircularProgressIndicator
 import br.com.pampatickets.domain.seloDoEvento
@@ -114,7 +119,6 @@ import br.com.pampatickets.ui.CampoDeBusca
 import br.com.pampatickets.domain.OrdemDaBusca
 import br.com.pampatickets.domain.buscarEventos
 import br.com.pampatickets.domain.cidadesDosEventos
-import br.com.pampatickets.domain.textoDaQuantidadeDeEventos
 import androidx.compose.foundation.lazy.LazyRow
 import br.com.pampatickets.domain.formatarHora
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -127,7 +131,13 @@ import br.com.pampatickets.ui.theme.LocalPampaCustomColors
 import br.com.pampatickets.ui.PampaCard
 import java.time.Instant
 
-private val tabs = listOf("inicio" to "Início", "buscar" to "Buscar", "ingressos" to "Ingressos", "perfil" to "Conta")
+// Rota de cada aba e o nome dela no strings.xml.
+private val tabs = listOf(
+    "inicio" to R.string.aba_inicio,
+    "buscar" to R.string.aba_buscar,
+    "ingressos" to R.string.aba_ingressos,
+    "perfil" to R.string.aba_conta,
+)
 private val tabIcons = mapOf(
     "inicio" to Icons.Filled.Home,
     "buscar" to Icons.Filled.Search,
@@ -225,8 +235,8 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
                                     }
                                 }
                             },
-                            label = { Text(label) },
-                            icon = { Icon(tabIcons.getValue(id), label) },
+                            label = { Text(stringResource(label)) },
+                            icon = { Icon(tabIcons.getValue(id), stringResource(label)) },
                         )
                     }
                 }
@@ -289,17 +299,17 @@ private fun BuscaRoute(container: AppContainer, nav: NavHostController) {
     var cidade by rememberSaveable { mutableStateOf<String?>(null) }
     var ordem by rememberSaveable { mutableStateOf(OrdemDaBusca.Data) }
     val encontrados = buscarEventos(state.items, textoDaBusca, cidade, ordem)
-    Scaffold(topBar = { TopAppBar(title = { Text("Buscar") }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.buscar_titulo)) }) }) { padding ->
         Column(Modifier.padding(padding)) {
-            CampoDeBusca(textoDaBusca, { textoDaBusca = it }, "Evento, artista ou local", Modifier.padding(horizontal = 16.dp))
+            CampoDeBusca(textoDaBusca, { textoDaBusca = it }, stringResource(R.string.buscar_dica), Modifier.padding(horizontal = 16.dp))
             FiltrosDaBusca(cidadesDosEventos(state.items), cidade, { cidade = it }, ordem, { ordem = it })
             Text(
-                textoDaQuantidadeDeEventos(encontrados.size) + if (cidade != null) " em $cidade" else "",
+                textoDoResultadoDaBusca(encontrados.size, cidade),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
-            StatusMessage(state.loading, state.error, encontrados.isEmpty(), "Nenhum evento encontrado. Tente outra cidade ou outro nome.", vm::refresh) {
+            StatusMessage(state.loading, state.error, encontrados.isEmpty(), stringResource(R.string.buscar_nenhum_encontrado), vm::refresh) {
                 LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(encontrados, key = { it.id }) { evento ->
                         CartaoDeEvento(evento) { nav.navigate("evento/${evento.id}") }
@@ -324,15 +334,15 @@ private fun FiltrosDaBusca(
     onEscolherOrdem: (OrdemDaBusca) -> Unit,
 ) {
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { FilterChip(cidadeEscolhida == null, { onEscolherCidade(null) }, { Text("Todas") }) }
+        item { FilterChip(cidadeEscolhida == null, { onEscolherCidade(null) }, { Text(stringResource(R.string.buscar_todas_as_cidades)) }) }
         items(cidades) { cidade ->
             FilterChip(cidade == cidadeEscolhida, { onEscolherCidade(cidade) }, { Text(cidade) })
         }
     }
     Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Ordenar por", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.buscar_ordenar_por), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OrdemDaBusca.entries.forEach { opcao ->
-            FilterChip(opcao == ordem, { onEscolherOrdem(opcao) }, { Text(opcao.rotulo) })
+            FilterChip(opcao == ordem, { onEscolherOrdem(opcao) }, { Text(stringResource(opcao.rotulo)) })
         }
     }
 }
@@ -346,14 +356,14 @@ private fun EventoRoute(container: AppContainer, nav: NavHostController, id: Str
     val evento = state.evento
     val total = state.lotes.sumOf { (state.quantidades[it.id] ?: 0) * it.preco }
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Evento") }, navigationIcon = { BotaoVoltar({ nav.popBackStack() }) }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.evento_titulo)) }, navigationIcon = { BotaoVoltar({ nav.popBackStack() }) }) },
         // Total e "Continuar" presos embaixo (tarefa I10): a pessoa escolhe os
         // ingressos e já vê o valor, sem rolar até o fim da descrição.
         bottomBar = {
             if (evento != null && state.lotes.isNotEmpty()) {
                 BarraDoTotal(
                     total = total,
-                    textoDoBotao = "Continuar",
+                    textoDoBotao = stringResource(R.string.comum_continuar),
                     habilitado = evento.status == StatusEvento.PUBLICADO && state.quantidades.any { it.value > 0 },
                     onClick = {
                         container.cart.eventoId = evento.id
@@ -364,7 +374,7 @@ private fun EventoRoute(container: AppContainer, nav: NavHostController, id: Str
             }
         },
     ) { padding ->
-        StatusMessage(state.loading, state.error, state.evento == null, "Evento indisponível.", vm::carregar) {
+        StatusMessage(state.loading, state.error, state.evento == null, stringResource(R.string.evento_indisponivel), vm::carregar) {
             if (evento == null) return@StatusMessage
             Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
                 // Capa grande com o nome por cima, como o destaque da tela Início.
@@ -378,30 +388,30 @@ private fun EventoRoute(container: AppContainer, nav: NavHostController, id: Str
                     )
                 }
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LinhaComIcone(Icons.Filled.CalendarMonth, "${formatarDataLonga(evento.dataInicio)} · ${formatarHora(evento.dataInicio)}")
+                    LinhaComIcone(Icons.Filled.CalendarMonth, stringResource(R.string.ingresso_data_e_hora, formatarDataLonga(evento.dataInicio), formatarHora(evento.dataInicio)))
                     LinhaComIcone(Icons.Filled.Place, evento.local)
                     if (!evento.descricao.isNullOrBlank()) {
-                        TituloDaSecao("Sobre o evento", Modifier.padding(top = 8.dp))
+                        TituloDaSecao(stringResource(R.string.evento_sobre), Modifier.padding(top = 8.dp))
                         Text(evento.descricao, style = MaterialTheme.typography.bodyLarge)
                     }
                     // Prévia do mapa (tarefa I8). Só aparece se o organizador escolheu
                     // o local na busca de endereço, que é o que dá latitude e longitude.
                     if (evento.latitude != null && evento.longitude != null) {
-                        TituloDaSecao("Local", Modifier.padding(top = 8.dp))
+                        TituloDaSecao(stringResource(R.string.evento_local), Modifier.padding(top = 8.dp))
                         if (!evento.enderecoCompleto.isNullOrBlank()) {
                             Text(evento.enderecoCompleto, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         MapaDoEvento(evento.local, evento.latitude, evento.longitude)
                     }
                     if (evento.status != StatusEvento.PUBLICADO) {
-                        Text("Este evento está ${seloDoEvento(evento.status).texto.lowercase()}.", color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(R.string.evento_esta_em_status, stringResource(seloDoEvento(evento.status).texto).lowercase()), color = MaterialTheme.colorScheme.error)
                     }
-                    TituloDaSecao("Ingressos", Modifier.padding(top = 8.dp))
+                    TituloDaSecao(stringResource(R.string.evento_ingressos), Modifier.padding(top = 8.dp))
                     state.lotes.forEach { lote ->
                         LoteLinha(lote, state.quantidades[lote.id] ?: 0, agora, vm::alterar)
                     }
                     if (state.lotes.isEmpty()) {
-                        Text("Nenhum ingresso à venda no momento.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.evento_sem_ingressos), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -423,7 +433,7 @@ private fun LoteLinha(lote: LoteResponse, quantidade: Int, agora: Instant, onCha
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(lote.nome, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    rotuloEstado(estado),
+                    stringResource(rotuloEstado(estado)),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (estado == EstadoLote.UltimasUnidades) LocalPampaCustomColors.current.highlight else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -440,23 +450,31 @@ private fun LoteLinha(lote: LoteResponse, quantidade: Int, agora: Instant, onCha
 @Composable
 private fun SeletorDeQuantidade(quantidade: Int, onMenos: () -> Unit, onMais: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        FilledTonalIconButton(onMenos, enabled = quantidade > 0) { Icon(Icons.Default.Remove, "Menos um") }
+        FilledTonalIconButton(onMenos, enabled = quantidade > 0) { Icon(Icons.Default.Remove, stringResource(R.string.evento_menos_um)) }
         Text(
             "$quantidade",
             fontFamily = JetBrainsMonoFontFamily,
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(horizontal = 12.dp),
         )
-        FilledTonalIconButton(onMais) { Icon(Icons.Default.Add, "Mais um") }
+        FilledTonalIconButton(onMais) { Icon(Icons.Default.Add, stringResource(R.string.evento_mais_um)) }
     }
 }
 
-private fun rotuloEstado(estado: EstadoLote) = when (estado) {
-    EstadoLote.AVenda -> "À venda"
-    EstadoLote.UltimasUnidades -> "Últimas unidades"
-    EstadoLote.Esgotado -> "Esgotado"
-    EstadoLote.AindaNaoAbriu -> "Ainda não abriu"
-    EstadoLote.Encerrado -> "Encerrado"
+@StringRes
+private fun rotuloEstado(estado: EstadoLote): Int = when (estado) {
+    EstadoLote.AVenda -> R.string.lote_a_venda
+    EstadoLote.UltimasUnidades -> R.string.lote_ultimas_unidades
+    EstadoLote.Esgotado -> R.string.lote_esgotado
+    EstadoLote.AindaNaoAbriu -> R.string.lote_ainda_nao_abriu
+    EstadoLote.Encerrado -> R.string.lote_encerrado
+}
+
+/** "3 eventos", ou "3 eventos em Passo Fundo" quando há uma cidade escolhida. */
+@Composable
+private fun textoDoResultadoDaBusca(quantidade: Int, cidade: String?): String {
+    val eventos = pluralStringResource(R.plurals.quantidade_de_eventos, quantidade, quantidade)
+    return if (cidade == null) eventos else stringResource(R.string.buscar_em_cidade, eventos, cidade)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -474,23 +492,25 @@ private fun PagamentoRoute(container: AppContainer, nav: NavHostController, pedi
     // Aviso rápido embaixo da tela depois de copiar, para a pessoa saber que deu certo.
     val avisos = remember { SnackbarHostState() }
     val escopo = rememberCoroutineScope()
+    // Lido aqui, dentro da tela: a função de copiar roda fora do Compose.
+    val textoDeCopiado = stringResource(R.string.pagamento_copiado)
     fun avisarCopiado() {
-        escopo.launch { avisos.showSnackbar("Copiado. Cole no app do seu banco.") }
+        escopo.launch { avisos.showSnackbar(textoDeCopiado) }
     }
-    Scaffold(topBar = { TopAppBar(title = { Text("Pagamento") }) }, snackbarHost = { SnackbarHost(avisos) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.pagamento_titulo)) }) }, snackbarHost = { SnackbarHost(avisos) }) { padding ->
         Column(Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // Cabeçalho igual ao do site: título, explicação e um indicador enquanto espera.
             val aguardando = status?.statusPagamento == null || status.statusPagamento == StatusPagamento.AGUARDANDO
-            Text(tituloDoPagamento(status?.statusPagamento), style = MaterialTheme.typography.headlineMedium)
-            Text(explicacaoDoPagamento(status?.statusPagamento), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(tituloDoPagamento(status?.statusPagamento)), style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(explicacaoDoPagamento(status?.statusPagamento)), style = MaterialTheme.typography.bodyLarge)
             if (aguardando) {
                 CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally).padding(vertical = 16.dp))
             }
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            state.error?.let { Text(textoNaTela(it), color = MaterialTheme.colorScheme.error) }
             if (MOSTRAR_QR_CODE_PIX && pix != null) {
                 val bitmap = remember(pix.encodedImage, pix.payload) { pixBitmap(pix.encodedImage, pix.payload) }
-                Image(bitmap.asImageBitmap(), "QR Code PIX", Modifier.size(240.dp).align(Alignment.CenterHorizontally), contentScale = ContentScale.Fit)
-                PampaButton("Copiar código PIX", {
+                Image(bitmap.asImageBitmap(), stringResource(R.string.pagamento_qr_pix), Modifier.size(240.dp).align(Alignment.CenterHorizontally), contentScale = ContentScale.Fit)
+                PampaButton(stringResource(R.string.pagamento_copiar_pix), {
                     clipboard.setText(AnnotatedString(pix.payload))
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     avisarCopiado()
@@ -498,25 +518,25 @@ private fun PagamentoRoute(container: AppContainer, nav: NavHostController, pedi
             }
             boleto?.identificationField?.let { linha ->
                 Text(linha, fontFamily = JetBrainsMonoFontFamily)
-                PampaButton("Copiar linha digitável", {
+                PampaButton(stringResource(R.string.pagamento_copiar_linha), {
                     clipboard.setText(AnnotatedString(linha))
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     avisarCopiado()
                 })
             }
             boleto?.bankSlipUrl?.let { url ->
-                PampaOutlinedButton("Abrir boleto", onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) })
+                PampaOutlinedButton(stringResource(R.string.pagamento_abrir_boleto), onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) })
             }
             val metodo = status?.metodo
             if (metodo == MetodoPagamento.CREDIT_CARD || (metodo == null && pix == null && boleto == null)) {
                 invoice?.let { url ->
-                    PampaButton("Abrir pagamento", onClick = {
+                    PampaButton(stringResource(R.string.pagamento_abrir_pagamento), onClick = {
                         CustomTabsIntent.Builder().build().launchUrl(context, url.toUri())
                     })
                 }
             }
             if (status?.statusPagamento == StatusPagamento.APROVADO) {
-                PampaButton("Ver ingressos", onClick = {
+                PampaButton(stringResource(R.string.pagamento_ver_ingressos), onClick = {
                     nav.navigate("ingressos") { popUpTo("inicio") }
                 })
             }
@@ -530,17 +550,18 @@ private fun PagamentoRoute(container: AppContainer, nav: NavHostController, pedi
 private const val MOSTRAR_QR_CODE_PIX = false
 
 // Textos iguais aos da tela de pagamento do site (PagamentoStatusPage).
-private fun tituloDoPagamento(status: StatusPagamento?) = when (status) {
-    StatusPagamento.APROVADO -> "Compra realizada com sucesso!"
-    StatusPagamento.RECUSADO, StatusPagamento.CANCELADO, StatusPagamento.ESTORNADO -> "Pagamento não confirmado"
-    null, StatusPagamento.AGUARDANDO -> "Aguardando pagamento"
+@StringRes
+private fun tituloDoPagamento(status: StatusPagamento?): Int = when (status) {
+    StatusPagamento.APROVADO -> R.string.pagamento_aprovado_titulo
+    StatusPagamento.RECUSADO, StatusPagamento.CANCELADO, StatusPagamento.ESTORNADO -> R.string.pagamento_recusado_titulo
+    null, StatusPagamento.AGUARDANDO -> R.string.pagamento_aguardando_titulo
 }
 
-private fun explicacaoDoPagamento(status: StatusPagamento?) = when (status) {
-    StatusPagamento.APROVADO -> "Seus ingressos foram emitidos e já estão disponíveis em Ingressos."
-    StatusPagamento.RECUSADO, StatusPagamento.CANCELADO, StatusPagamento.ESTORNADO ->
-        "Não conseguimos confirmar o pagamento deste pedido. Nenhum valor foi cobrado e os ingressos não foram emitidos."
-    null, StatusPagamento.AGUARDANDO -> "Assim que o pagamento for confirmado, esta tela é atualizada automaticamente."
+@StringRes
+private fun explicacaoDoPagamento(status: StatusPagamento?): Int = when (status) {
+    StatusPagamento.APROVADO -> R.string.pagamento_aprovado_texto
+    StatusPagamento.RECUSADO, StatusPagamento.CANCELADO, StatusPagamento.ESTORNADO -> R.string.pagamento_recusado_texto
+    null, StatusPagamento.AGUARDANDO -> R.string.pagamento_aguardando_texto
 }
 
 private fun pixBitmap(encoded: String, payload: String): Bitmap {
@@ -565,12 +586,12 @@ fun PerfilRoute(container: AppContainer) {
     val usuario by vm.usuario.collectAsState()
     val error by vm.error.collectAsState()
     val preferenciaDeTema by vm.preferenciaDeTema.collectAsState()
-    Scaffold(topBar = { TopAppBar(title = { Text("Conta") }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.conta_titulo)) }) }) { padding ->
         Column(
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            error?.let { Text(textoNaTela(it), color = MaterialTheme.colorScheme.error) }
             val user = usuario
             if (user == null) {
                 CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
@@ -578,13 +599,13 @@ fun PerfilRoute(container: AppContainer) {
                 CabecalhoDoPerfil(user)
                 PampaCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                        InfoRow("E-mail", user.email)
-                        InfoRow("Documento", user.cpfCnpj)
-                        InfoRow("Celular", user.celular)
+                        InfoRow(stringResource(R.string.comum_email), user.email)
+                        InfoRow(stringResource(R.string.comum_documento), user.cpfCnpj)
+                        InfoRow(stringResource(R.string.comum_celular), user.celular)
                     }
                 }
                 Text(
-                    "A edição dos dados pelo app ainda não existe.",
+                    stringResource(R.string.conta_edicao_indisponivel),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -594,7 +615,7 @@ fun PerfilRoute(container: AppContainer) {
                     ChaveDaAgenda(viewModel(factory = container.agendaFactory))
                 }
                 OutlinedButton(vm::sair, Modifier.fillMaxWidth()) {
-                    Text("Sair da conta", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.conta_sair), color = MaterialTheme.colorScheme.error)
                 }
             }
         }
@@ -609,7 +630,7 @@ private fun CabecalhoDoPerfil(usuario: UsuarioResponse) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(usuario.nome, style = MaterialTheme.typography.headlineMedium)
             val organizador = usuario.perfil == PerfilUsuario.ORGANIZADOR
-            StatusSelo(InfoDoSelo(if (organizador) "Organizador" else "Participante", TomDoSelo.Positivo))
+            StatusSelo(InfoDoSelo(if (organizador) R.string.status_organizador else R.string.status_participante, TomDoSelo.Positivo))
         }
     }
 }
@@ -619,11 +640,11 @@ private fun CabecalhoDoPerfil(usuario: UsuarioResponse) {
 @Composable
 private fun EscolhaDeTema(temaAtual: PreferenciaDeTema, aoEscolher: (PreferenciaDeTema) -> Unit) {
     val opcoes = listOf(
-        PreferenciaDeTema.Escuro to "Escuro",
-        PreferenciaDeTema.Claro to "Claro",
-        PreferenciaDeTema.Sistema to "Sistema",
+        PreferenciaDeTema.Escuro to R.string.conta_tema_escuro,
+        PreferenciaDeTema.Claro to R.string.conta_tema_claro,
+        PreferenciaDeTema.Sistema to R.string.conta_tema_sistema,
     )
-    Text("Aparência", style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.conta_aparencia), style = MaterialTheme.typography.titleMedium)
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         opcoes.forEachIndexed { posicao, (tema, rotulo) ->
             SegmentedButton(
@@ -631,7 +652,7 @@ private fun EscolhaDeTema(temaAtual: PreferenciaDeTema, aoEscolher: (Preferencia
                 onClick = { aoEscolher(tema) },
                 shape = SegmentedButtonDefaults.itemShape(index = posicao, count = opcoes.size),
             ) {
-                Text(rotulo)
+                Text(stringResource(rotulo))
             }
         }
     }

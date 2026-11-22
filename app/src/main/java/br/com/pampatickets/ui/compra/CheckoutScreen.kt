@@ -1,5 +1,10 @@
 package br.com.pampatickets.ui.compra
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
+import br.com.pampatickets.ui.textoNaTela
+import androidx.annotation.StringRes
+import br.com.pampatickets.ui.textoDoPreco
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import br.com.pampatickets.AppContainer
 import br.com.pampatickets.data.MetodoPagamento
-import br.com.pampatickets.domain.formatarReais
 import br.com.pampatickets.domain.formatarReaisSempre
 import br.com.pampatickets.domain.normalizarCodigoDoCupom
 import br.com.pampatickets.ui.BarraDoTotal
@@ -63,11 +67,11 @@ fun CheckoutRoute(container: AppContainer, eventoId: String, onVoltar: () -> Uni
     val total = state.cupom?.valorFinal ?: vm.subtotal()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Finalizar compra") }, navigationIcon = { BotaoVoltar(onVoltar) }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.checkout_titulo)) }, navigationIcon = { BotaoVoltar(onVoltar) }) },
         bottomBar = {
             BarraDoTotal(
                 total = total,
-                textoDoBotao = "Pagar",
+                textoDoBotao = stringResource(R.string.checkout_pagar),
                 habilitado = state.quantidades.any { it.value > 0 },
                 carregando = state.submitting || state.loading,
                 onClick = { vm.comprar(onPedidoCriado) },
@@ -80,11 +84,11 @@ fun CheckoutRoute(container: AppContainer, eventoId: String, onVoltar: () -> Uni
         ) {
             ResumoDoPedido(state, vm.subtotal())
             CampoDoCupom(state, vm::validarCupom)
-            Text("Como você quer pagar?", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.checkout_como_pagar), style = MaterialTheme.typography.titleLarge)
             MetodoPagamento.entries.forEach { metodo ->
                 OpcaoDePagamento(metodo, selecionado = metodo == state.metodo) { vm.metodo(metodo) }
             }
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            state.error?.let { Text(textoNaTela(it), color = MaterialTheme.colorScheme.error) }
         }
     }
 }
@@ -94,18 +98,18 @@ fun CheckoutRoute(container: AppContainer, eventoId: String, onVoltar: () -> Uni
 private fun ResumoDoPedido(state: CheckoutUi, subtotal: Double) {
     PampaCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(state.evento?.nome ?: "Seu pedido", style = MaterialTheme.typography.titleLarge)
+            Text(state.evento?.nome ?: stringResource(R.string.checkout_seu_pedido), style = MaterialTheme.typography.titleLarge)
             state.lotes.filter { (state.quantidades[it.id] ?: 0) > 0 }.forEach { lote ->
-                InfoRow("${state.quantidades[lote.id]}× ${lote.nome}", formatarReais(lote.preco * (state.quantidades[lote.id] ?: 0)))
+                InfoRow(stringResource(R.string.checkout_item, state.quantidades[lote.id] ?: 0, lote.nome), textoDoPreco(lote.preco * (state.quantidades[lote.id] ?: 0)))
             }
             HorizontalDivider(Modifier.padding(vertical = 4.dp))
-            InfoRow("Subtotal", formatarReais(subtotal))
+            InfoRow(stringResource(R.string.checkout_subtotal), textoDoPreco(subtotal))
             state.cupom?.let { cupom ->
-                InfoRow("Cupom ${cupom.codigo}", "- ${formatarReaisSempre(cupom.valorDescontoAplicado)}")
+                InfoRow(stringResource(R.string.checkout_cupom, cupom.codigo), stringResource(R.string.checkout_desconto, formatarReaisSempre(cupom.valorDescontoAplicado)))
             }
             HorizontalDivider(Modifier.padding(vertical = 4.dp))
-            InfoRow("Comprador", state.compradorNome)
-            InfoRow("Documento", state.compradorDocumento)
+            InfoRow(stringResource(R.string.checkout_comprador), state.compradorNome)
+            InfoRow(stringResource(R.string.comum_documento), state.compradorDocumento)
         }
     }
 }
@@ -122,19 +126,19 @@ private fun CampoDoCupom(state: CheckoutUi, onAplicar: (String) -> Unit) {
             OutlinedTextField(
                 value = codigo,
                 onValueChange = { codigo = normalizarCodigoDoCupom(it) },
-                label = { Text("Cupom de desconto") },
+                label = { Text(stringResource(R.string.checkout_cupom_de_desconto)) },
                 leadingIcon = { Icon(Icons.Filled.LocalOffer, contentDescription = null) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                 modifier = Modifier.weight(1f),
             )
-            OutlinedButton({ onAplicar(codigo) }, enabled = codigo.length >= 3 && !state.submitting) { Text("Aplicar") }
+            OutlinedButton({ onAplicar(codigo) }, enabled = codigo.length >= 3 && !state.submitting) { Text(stringResource(R.string.checkout_aplicar)) }
         }
         state.cupom?.let { cupom ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = LocalPampaCustomColors.current.sucesso)
                 Text(
-                    "Cupom ${cupom.codigo} aplicado: você economiza ${formatarReaisSempre(cupom.valorDescontoAplicado)}.",
+                    stringResource(R.string.checkout_cupom_aplicado, cupom.codigo, formatarReaisSempre(cupom.valorDescontoAplicado)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = LocalPampaCustomColors.current.textoVerde,
                 )
@@ -151,28 +155,30 @@ private fun OpcaoDePagamento(metodo: MetodoPagamento, selecionado: Boolean, onEs
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Icon(iconeDoMetodo(metodo), contentDescription = null, tint = LocalPampaCustomColors.current.textoVerde)
             Column(Modifier.weight(1f)) {
-                Text(nomeDoMetodo(metodo), style = MaterialTheme.typography.titleMedium)
-                Text(ajudaDoMetodo(metodo), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(nomeDoMetodo(metodo)), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(ajudaDoMetodo(metodo)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Icon(
                 if (selecionado) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
-                contentDescription = if (selecionado) "Escolhido" else null,
+                contentDescription = if (selecionado) stringResource(R.string.checkout_escolhido) else null,
                 tint = if (selecionado) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
             )
         }
     }
 }
 
-private fun nomeDoMetodo(metodo: MetodoPagamento) = when (metodo) {
-    MetodoPagamento.PIX -> "PIX"
-    MetodoPagamento.CREDIT_CARD -> "Cartão de crédito"
-    MetodoPagamento.BOLETO -> "Boleto"
+@StringRes
+private fun nomeDoMetodo(metodo: MetodoPagamento): Int = when (metodo) {
+    MetodoPagamento.PIX -> R.string.pagamento_metodo_pix
+    MetodoPagamento.CREDIT_CARD -> R.string.pagamento_metodo_cartao
+    MetodoPagamento.BOLETO -> R.string.pagamento_metodo_boleto
 }
 
-private fun ajudaDoMetodo(metodo: MetodoPagamento) = when (metodo) {
-    MetodoPagamento.PIX -> "Aprovação assim que o banco confirmar."
-    MetodoPagamento.CREDIT_CARD -> "Abre a página segura do Asaas. O app não guarda o número do cartão."
-    MetodoPagamento.BOLETO -> "Compensação em 1 a 3 dias úteis."
+@StringRes
+private fun ajudaDoMetodo(metodo: MetodoPagamento): Int = when (metodo) {
+    MetodoPagamento.PIX -> R.string.pagamento_ajuda_pix
+    MetodoPagamento.CREDIT_CARD -> R.string.pagamento_ajuda_cartao
+    MetodoPagamento.BOLETO -> R.string.pagamento_ajuda_boleto
 }
 
 private fun iconeDoMetodo(metodo: MetodoPagamento): ImageVector = when (metodo) {

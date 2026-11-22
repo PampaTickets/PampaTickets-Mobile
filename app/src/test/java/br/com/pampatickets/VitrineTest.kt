@@ -1,5 +1,9 @@
 package br.com.pampatickets
 
+import br.com.pampatickets.R
+import br.com.pampatickets.domain.texto
+import br.com.pampatickets.domain.textoDoPrecoMinimo
+import br.com.pampatickets.domain.formatarReaisSempre
 import br.com.pampatickets.data.EventoResponse
 import br.com.pampatickets.data.StatusEvento
 import br.com.pampatickets.domain.PeriodoDoFiltro
@@ -60,8 +64,8 @@ class VitrineTest {
         assertEquals("Igor", primeiroNome("IGOR ZANETTE"))
         assertEquals("IZ", iniciais("Igor Zanette"))
         assertEquals("M", iniciais("Marco"))
-        assertEquals("Ei, Igor, seu próximo evento está aqui!", saudacao("IGOR ZANETTE"))
-        assertEquals("Seu próximo evento está aqui!", saudacao(null))
+        assertEquals(texto(R.string.saudacao_com_nome, "Igor"), saudacao("IGOR ZANETTE"))
+        assertEquals(texto(R.string.saudacao_sem_nome), saudacao(null))
     }
 
     @Test fun resumoDosEventosDoOrganizador() {
@@ -84,9 +88,9 @@ class VitrineFormatacaoTest {
     }
 
     @Test fun textoDoPreco() {
-        assertEquals("Grátis", br.com.pampatickets.domain.textoDoPrecoMinimo(0.0))
-        assertEquals(null, br.com.pampatickets.domain.textoDoPrecoMinimo(null))
-        assertEquals(true, br.com.pampatickets.domain.textoDoPrecoMinimo(50.0)!!.startsWith("A partir de R$"))
+        assertEquals(texto(R.string.comum_gratis), textoDoPrecoMinimo(0.0))
+        assertEquals(null, textoDoPrecoMinimo(null))
+        assertEquals(texto(R.string.preco_a_partir_de, formatarReaisSempre(50.0)), textoDoPrecoMinimo(50.0))
     }
 }
 

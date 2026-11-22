@@ -1,5 +1,8 @@
 package br.com.pampatickets.ui.eventos
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
+import br.com.pampatickets.ui.textoNaTela
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -111,11 +114,11 @@ fun GerenciarEventoRoute(container: AppContainer, eventoId: String, destinos: De
     LaunchedEffect(Unit) { vm.carregar() }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Gerenciar evento") }, navigationIcon = { BotaoVoltar(destinos.voltar) }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.gerenciar_titulo)) }, navigationIcon = { BotaoVoltar(destinos.voltar) }) },
     ) { padding ->
         Box(Modifier.padding(padding)) {
             val evento = state.evento
-            StatusMessage(state.carregando, state.erroAoCarregar, evento == null, "Evento não encontrado.", vm::carregar) {
+            StatusMessage(state.carregando, state.erroAoCarregar, evento == null, stringResource(R.string.gerenciar_nao_encontrado), vm::carregar) {
                 if (evento != null) {
                     ConteudoDoEvento(evento, state, vm, destinos) { confirmacao = it }
                 }
@@ -156,20 +159,20 @@ private fun ConteudoDoEvento(
                 onEncerrar = { onPedirConfirmacao(Confirmacao.EncerrarEvento) },
             )
         }
-        state.erroDaAcao?.let { erro -> item { Text(erro, color = MaterialTheme.colorScheme.error) } }
+        state.erroDaAcao?.let { erro -> item { Text(textoNaTela(erro), color = MaterialTheme.colorScheme.error) } }
         item { AtalhosDoEvento(aberto, destinos) }
         item {
             TituloDaSecao(
-                "Lotes de ingressos",
+                stringResource(R.string.gerenciar_lotes),
                 Modifier.padding(top = 8.dp),
-                acao = if (aberto) "+ Novo lote" else null,
+                acao = if (aberto) stringResource(R.string.gerenciar_novo_lote) else null,
                 onAcao = destinos.novoLote,
             )
         }
         if (state.lotes.isEmpty()) {
             item {
                 Text(
-                    "Nenhum lote ainda. Crie um lote para poder vender ingressos.",
+                    stringResource(R.string.gerenciar_sem_lotes),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -189,7 +192,7 @@ private fun ConteudoDoEvento(
                     { onPedirConfirmacao(Confirmacao.CancelarEvento) },
                     Modifier.fillMaxWidth().padding(top = 16.dp),
                     enabled = !state.processando,
-                ) { Text("Cancelar evento", color = MaterialTheme.colorScheme.error) }
+                ) { Text(stringResource(R.string.gerenciar_cancelar_evento), color = MaterialTheme.colorScheme.error) }
             }
         }
     }
@@ -212,7 +215,7 @@ private fun CabecalhoDoEvento(evento: EventoResponse) {
         }
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             StatusSelo(seloDoEvento(evento.status))
-            LinhaComIcone(Icons.Filled.CalendarMonth, "${formatarDataHora(evento.dataInicio)} até ${formatarDataHora(evento.dataFim)}")
+            LinhaComIcone(Icons.Filled.CalendarMonth, stringResource(R.string.gerenciar_periodo, formatarDataHora(evento.dataInicio), formatarDataHora(evento.dataFim)))
             LinhaComIcone(Icons.Filled.Place, evento.local)
         }
     }
@@ -227,14 +230,14 @@ private fun ProximoPasso(evento: EventoResponse, processando: Boolean, onPublica
     when {
         podePublicar(evento.status) -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                "Em rascunho: ainda não aparece para os participantes. Crie pelo menos um lote e publique.",
+                stringResource(R.string.gerenciar_rascunho_aviso),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            PampaButton("Publicar evento", onPublicar, loading = processando)
+            PampaButton(stringResource(R.string.gerenciar_publicar), onPublicar, loading = processando)
         }
         podeEncerrar(evento.status) -> OutlinedButton(onEncerrar, Modifier.fillMaxWidth(), enabled = !processando) {
-            Text("Encerrar evento")
+            Text(stringResource(R.string.gerenciar_encerrar))
         }
     }
 }
@@ -244,15 +247,15 @@ private fun ProximoPasso(evento: EventoResponse, processando: Boolean, onPublica
 private fun AtalhosDoEvento(aberto: Boolean, destinos: DestinosDoEvento) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Atalho(Icons.Filled.Groups, "Participantes", destinos.participantes, Modifier.weight(1f))
-            Atalho(Icons.Filled.LocalOffer, "Cupons", destinos.cupons, Modifier.weight(1f))
-            Atalho(Icons.Filled.CardGiftcard, "Cortesias", destinos.cortesias, Modifier.weight(1f))
+            Atalho(Icons.Filled.Groups, stringResource(R.string.gerenciar_participantes), destinos.participantes, Modifier.weight(1f))
+            Atalho(Icons.Filled.LocalOffer, stringResource(R.string.gerenciar_cupons), destinos.cupons, Modifier.weight(1f))
+            Atalho(Icons.Filled.CardGiftcard, stringResource(R.string.gerenciar_cortesias), destinos.cortesias, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Atalho(Icons.Filled.PhotoLibrary, "Fotos", destinos.fotos, Modifier.weight(1f))
+            Atalho(Icons.Filled.PhotoLibrary, stringResource(R.string.gerenciar_fotos), destinos.fotos, Modifier.weight(1f))
             // Evento encerrado ou cancelado fica só para consulta.
             if (aberto) {
-                Atalho(Icons.Filled.Edit, "Editar dados", destinos.editar, Modifier.weight(2f))
+                Atalho(Icons.Filled.Edit, stringResource(R.string.gerenciar_editar_dados), destinos.editar, Modifier.weight(2f))
             } else {
                 Box(Modifier.weight(2f))
             }
@@ -281,7 +284,7 @@ private fun CartaoDoLote(lote: LoteResponse, podeMexer: Boolean, onEditar: () ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(lote.nome, style = MaterialTheme.typography.titleMedium)
-                    Text(nomeDoTipoDeLote(lote.tipo), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(nomeDoTipoDeLote(lote.tipo)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text(
                     formatarReaisSempre(lote.preco),
@@ -297,14 +300,14 @@ private fun CartaoDoLote(lote: LoteResponse, podeMexer: Boolean, onEditar: () ->
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "${lote.quantidadeVendida} de ${lote.quantidadeTotal} vendidos",
+                    stringResource(R.string.gerenciar_vendidos, lote.quantidadeVendida, lote.quantidadeTotal),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f),
                 )
-                if (!lote.ativo) StatusSelo(InfoDoSelo("Desligado", TomDoSelo.Neutro))
+                if (!lote.ativo) StatusSelo(InfoDoSelo(R.string.status_desligado, TomDoSelo.Neutro))
             }
             Text(
-                "Vendas: ${formatarDataHora(lote.dataInicioVenda)} até ${formatarDataHora(lote.dataFimVenda)}",
+                stringResource(R.string.gerenciar_vendas_periodo, formatarDataHora(lote.dataInicioVenda), formatarDataHora(lote.dataFimVenda)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -316,15 +319,15 @@ private fun CartaoDoLote(lote: LoteResponse, podeMexer: Boolean, onEditar: () ->
 private fun MenuDoLote(ativo: Boolean, onEditar: () -> Unit, onTrocarAtivo: () -> Unit, onExcluir: () -> Unit) {
     var aberto by remember { mutableStateOf(false) }
     Box {
-        IconButton({ aberto = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Opções do lote") }
+        IconButton({ aberto = true }) { Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.gerenciar_opcoes_lote)) }
         DropdownMenu(expanded = aberto, onDismissRequest = { aberto = false }) {
-            DropdownMenuItem(text = { Text("Editar") }, onClick = { aberto = false; onEditar() })
+            DropdownMenuItem(text = { Text(stringResource(R.string.comum_editar)) }, onClick = { aberto = false; onEditar() })
             DropdownMenuItem(
-                text = { Text(if (ativo) "Desligar vendas" else "Ligar vendas") },
+                text = { Text(stringResource(if (ativo) R.string.gerenciar_desligar_vendas else R.string.gerenciar_ligar_vendas)) },
                 onClick = { aberto = false; onTrocarAtivo() },
             )
             DropdownMenuItem(
-                text = { Text("Excluir", color = MaterialTheme.colorScheme.error) },
+                text = { Text(stringResource(R.string.comum_excluir), color = MaterialTheme.colorScheme.error) },
                 onClick = { aberto = false; onExcluir() },
             )
         }
@@ -337,24 +340,24 @@ private fun DialogoDaConfirmacao(confirmacao: Confirmacao?, onConfirmar: (Confir
     when (confirmacao) {
         null -> Unit
         Confirmacao.EncerrarEvento -> DialogoDeConfirmacao(
-            titulo = "Encerrar este evento?",
-            texto = "As vendas param e o evento passa a aparecer como encerrado. Use depois que o evento acontecer.",
-            textoDoBotao = "Encerrar",
+            titulo = stringResource(R.string.gerenciar_encerrar_pergunta),
+            texto = stringResource(R.string.gerenciar_encerrar_texto),
+            textoDoBotao = stringResource(R.string.gerenciar_encerrar_botao),
             onConfirmar = { onConfirmar(confirmacao) },
             onFechar = onFechar,
             destrutiva = false,
         )
         Confirmacao.CancelarEvento -> DialogoDeConfirmacao(
-            titulo = "Cancelar este evento?",
-            texto = "O evento sai do ar para os participantes. Não dá para desfazer.",
-            textoDoBotao = "Cancelar evento",
+            titulo = stringResource(R.string.gerenciar_cancelar_pergunta),
+            texto = stringResource(R.string.gerenciar_cancelar_texto),
+            textoDoBotao = stringResource(R.string.gerenciar_cancelar_evento),
             onConfirmar = { onConfirmar(confirmacao) },
             onFechar = onFechar,
         )
         is Confirmacao.ExcluirLote -> DialogoDeConfirmacao(
-            titulo = "Excluir o lote ${confirmacao.lote.nome}?",
-            texto = "O lote some do evento. Lote com vendas não pode ser excluído: nesse caso, desligue as vendas.",
-            textoDoBotao = "Excluir",
+            titulo = stringResource(R.string.gerenciar_excluir_lote_pergunta, confirmacao.lote.nome),
+            texto = stringResource(R.string.gerenciar_excluir_lote_texto),
+            textoDoBotao = stringResource(R.string.comum_excluir),
             onConfirmar = { onConfirmar(confirmacao) },
             onFechar = onFechar,
         )

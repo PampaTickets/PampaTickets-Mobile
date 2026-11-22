@@ -1,5 +1,6 @@
 package br.com.pampatickets
 
+import br.com.pampatickets.R
 import br.com.pampatickets.data.CupomResponse
 import br.com.pampatickets.data.TipoDesconto
 import br.com.pampatickets.domain.CamposDoCupom
@@ -9,7 +10,6 @@ import br.com.pampatickets.domain.normalizarCodigoDoCupom
 import br.com.pampatickets.domain.problemaNoCupom
 import br.com.pampatickets.domain.seloDoCupom
 import br.com.pampatickets.domain.textoDoDesconto
-import br.com.pampatickets.domain.textoDosUsos
 import java.time.Instant
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
@@ -71,15 +71,13 @@ class CuponsTest {
     @Test fun textosDaLista() {
         assertEquals("10%", textoDoDesconto(TipoDesconto.PERCENTUAL, 10.0))
         assertEquals("7,50%", textoDoDesconto(TipoDesconto.PERCENTUAL, 7.5))
-        assertEquals("3 de 100 usos", textoDosUsos(3, 100))
-        assertEquals("1 uso", textoDosUsos(1, null))
     }
 
     @Test fun seloMostraASituacaoDoCupom() {
-        assertEquals("Ativo", seloDoCupom(cupom(), agora).texto)
-        assertEquals("Desligado", seloDoCupom(cupom(ativo = false), agora).texto)
-        assertEquals("Vencido", seloDoCupom(cupom(validoAte = "2026-11-01T00:00:00Z"), agora).texto)
-        assertEquals("Esgotado", seloDoCupom(cupom(usados = 5, limite = 5), agora).texto)
+        assertEquals(R.string.status_ativo, seloDoCupom(cupom(), agora).texto)
+        assertEquals(R.string.status_desligado, seloDoCupom(cupom(ativo = false), agora).texto)
+        assertEquals(R.string.status_vencido, seloDoCupom(cupom(validoAte = "2026-11-01T00:00:00Z"), agora).texto)
+        assertEquals(R.string.status_esgotado, seloDoCupom(cupom(usados = 5, limite = 5), agora).texto)
     }
 
     @Test fun edicaoAbreComOsDadosDoCupom() {

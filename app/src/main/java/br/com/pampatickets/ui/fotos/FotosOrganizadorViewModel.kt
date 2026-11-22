@@ -1,5 +1,6 @@
 package br.com.pampatickets.ui.fotos
 
+import br.com.pampatickets.domain.Texto
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -22,8 +23,8 @@ data class FotosOrganizadorUi(
     val fotos: List<FotoResponse> = emptyList(),
     val carregando: Boolean = true,
     val enviando: Boolean = false,
-    val erroAoCarregar: String? = null,
-    val erroAoAlterar: String? = null,
+    val erroAoCarregar: Texto? = null,
+    val erroAoAlterar: Texto? = null,
 )
 
 /**
@@ -48,7 +49,7 @@ class FotosOrganizadorViewModel(
                 val fotos = fotosRepository.listar(eventoId)
                 _state.value = _state.value.copy(fotos = fotos, carregando = false)
             } catch (erro: ApiException) {
-                _state.value = _state.value.copy(carregando = false, erroAoCarregar = erro.message)
+                _state.value = _state.value.copy(carregando = false, erroAoCarregar = erro.texto)
             }
         }
     }
@@ -72,7 +73,7 @@ class FotosOrganizadorViewModel(
                     enviando = false,
                 )
             } catch (erro: ApiException) {
-                _state.value = _state.value.copy(enviando = false, erroAoAlterar = erro.message)
+                _state.value = _state.value.copy(enviando = false, erroAoAlterar = erro.texto)
             }
         }
     }
@@ -84,7 +85,7 @@ class FotosOrganizadorViewModel(
                 fotosRepository.excluir(foto.id)
                 _state.value = _state.value.copy(fotos = _state.value.fotos - foto)
             } catch (erro: ApiException) {
-                _state.value = _state.value.copy(erroAoAlterar = erro.message)
+                _state.value = _state.value.copy(erroAoAlterar = erro.texto)
             }
         }
     }

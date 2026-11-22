@@ -1,5 +1,7 @@
 package br.com.pampatickets
 
+import br.com.pampatickets.R
+import br.com.pampatickets.domain.texto
 import br.com.pampatickets.data.IngressoResponse
 import br.com.pampatickets.data.StatusIngresso
 import br.com.pampatickets.domain.chaveNaAgenda
@@ -39,7 +41,7 @@ class AgendaTest {
         assertEquals(Instant.parse("2026-11-23T23:00:00Z"), compromisso.inicio)
         assertEquals(Instant.parse("2026-11-24T02:00:00Z"), compromisso.fim)
         assertEquals("UPF Parque, Passo Fundo", compromisso.local)
-        assertTrue(compromisso.descricao.contains("1º lote"))
+        assertEquals(texto(R.string.agenda_descricao_do_compromisso, "1º lote"), compromisso.descricao)
     }
 
     @Test fun variosIngressosDoMesmoEventoViramUmCompromisso() {

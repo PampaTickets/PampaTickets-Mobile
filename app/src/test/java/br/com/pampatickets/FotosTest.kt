@@ -1,5 +1,7 @@
 package br.com.pampatickets
 
+import br.com.pampatickets.R
+import br.com.pampatickets.domain.texto
 import br.com.pampatickets.data.FotoResponse
 import br.com.pampatickets.data.PampaJson
 import br.com.pampatickets.domain.problemaNaFoto
@@ -26,7 +28,7 @@ class FotosTest {
     @Test fun limiteDeTamanhoEhDezMegabytes() {
         assertNull(problemaNaFoto("image/jpeg", 10 * umMegabyte))
         assertEquals(
-            "Cada foto pode ter no máximo 10 MB.",
+            texto(R.string.erro_foto_tamanho, 10),
             problemaNaFoto("image/jpeg", 10 * umMegabyte + 1),
         )
     }

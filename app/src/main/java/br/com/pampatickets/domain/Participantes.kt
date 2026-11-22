@@ -1,5 +1,6 @@
 package br.com.pampatickets.domain
 
+import br.com.pampatickets.R
 import br.com.pampatickets.data.IngressoOrganizadorResponse
 import br.com.pampatickets.data.StatusIngresso
 
@@ -29,9 +30,9 @@ fun filtrarParticipantes(ingressos: List<IngressoOrganizadorResponse>, busca: St
 }
 
 /** Confere o e-mail de quem vai ganhar a cortesia. Só o formato: se a conta existe, quem diz é o backend. */
-fun problemaNaCortesia(email: String, loteId: String?): String? = when {
-    loteId == null -> "Escolha de qual lote sai a cortesia."
-    !emailValido(email) -> "Digite um e-mail válido, como nome@exemplo.com."
+fun problemaNaCortesia(email: String, loteId: String?): Texto? = when {
+    loteId == null -> texto(R.string.erro_cortesia_lote)
+    !emailValido(email) -> texto(R.string.erro_cortesia_email)
     else -> null
 }
 

@@ -1,5 +1,6 @@
 package br.com.pampatickets
 
+import org.junit.Assert.assertNull
 import br.com.pampatickets.data.CadastroRequest
 import br.com.pampatickets.data.PampaJson
 import br.com.pampatickets.data.PerfilUsuario
@@ -10,7 +11,7 @@ import br.com.pampatickets.domain.capaDoEvento
 import br.com.pampatickets.domain.estadoLote
 import br.com.pampatickets.domain.formatarDataCurta
 import br.com.pampatickets.domain.formatarDataLonga
-import br.com.pampatickets.domain.formatarReais
+import br.com.pampatickets.domain.formatarReaisSempre
 import br.com.pampatickets.domain.mascararCelular
 import br.com.pampatickets.domain.mascararCpfCnpj
 import br.com.pampatickets.domain.posicaoCrua
@@ -45,8 +46,7 @@ class RegrasTest {
 
     @Test
     fun dinheiroEData() {
-        assertEquals("Grátis", formatarReais(0.0))
-        assertTrue(formatarReais(120.0).contains("120"))
+        assertTrue(formatarReaisSempre(120.0).contains("120"))
         val zona = ZoneId.of("America/Sao_Paulo")
         assertEquals("15 dez", formatarDataCurta("2026-12-15T15:00:00Z", zona))
         assertEquals("15 de dezembro de 2026", formatarDataLonga("2026-12-15T15:00:00Z", zona))
@@ -69,6 +69,8 @@ class RegrasTest {
     fun detalheDeErro() {
         assertEquals("Ingresso já utilizado.", apiDetail("""{"detail":"Ingresso já utilizado."}"""))
         assertEquals("campo inválido", apiDetail("""{"detail":[{"msg":"campo inválido"}]}"""))
+        // Sem mensagem do backend: o app usa a frase dele (erro_generico).
+        assertNull(apiDetail(""))
     }
 
     @Test

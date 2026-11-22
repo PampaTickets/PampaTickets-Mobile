@@ -1,5 +1,7 @@
 package br.com.pampatickets.ui.theme
 
+import androidx.compose.ui.res.colorResource
+import br.com.pampatickets.R
 import android.app.Activity
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -15,6 +17,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
+
+// As cores ficam em res/values/colors.xml (tarefa I12). As funções abaixo
+// leem de lá com colorResource e montam as cores do Material 3.
 
 /**
  * Cores da marca que o Material 3 não tem um lugar próprio.
@@ -43,89 +48,93 @@ val LocalPampaCustomColors = staticCompositionLocalOf {
 /** Diz se o tema em uso é o escuro. A tela de login usa para mostrar a arte da marca só no escuro. */
 val LocalTemaEscuro = staticCompositionLocalOf { true }
 
-private val EsquemaEscuro = darkColorScheme(
-    primary = EscuroVerde,
-    onPrimary = EscuroTextoSobreVerde,
-    primaryContainer = EscuroVerdeSuave,
-    onPrimaryContainer = EscuroTextoSobreVerdeSuave,
+@Composable
+private fun esquemaEscuro() = darkColorScheme(
+    primary = colorResource(R.color.escuro_verde),
+    onPrimary = colorResource(R.color.escuro_texto_sobre_verde),
+    primaryContainer = colorResource(R.color.escuro_verde_suave),
+    onPrimaryContainer = colorResource(R.color.escuro_texto_sobre_verde_suave),
     // Sem secondary/tertiary, o Material usa o roxo padrão (ex.: indicador da aba selecionada).
-    secondary = EscuroVerde,
-    onSecondary = EscuroTextoSobreVerde,
-    secondaryContainer = EscuroVerdeSuave,
-    onSecondaryContainer = EscuroTextoSobreVerdeSuave,
-    tertiary = EscuroVerde,
-    onTertiary = EscuroTextoSobreVerde,
-    tertiaryContainer = EscuroVerdeSuave,
-    onTertiaryContainer = EscuroTextoSobreVerdeSuave,
-    background = EscuroFundo,
-    onBackground = EscuroTexto,
-    surface = EscuroFundo,
-    onSurface = EscuroTexto,
-    onSurfaceVariant = EscuroTextoSecundario,
-    surfaceTint = EscuroVerde,
-    surfaceVariant = EscuroCartaoDestaque,
-    surfaceContainerLowest = EscuroNoite,
-    surfaceContainerLow = EscuroSuperficie,
-    surfaceContainer = EscuroCartao,
-    surfaceContainerHigh = EscuroCartaoDestaque,
-    surfaceContainerHighest = EscuroCartaoDestaque,
-    outline = EscuroBorda,
-    outlineVariant = EscuroBorda,
-    error = EscuroErro,
-    onError = EscuroFundo,
-    errorContainer = EscuroFundoErro,
-    onErrorContainer = EscuroTextoErro,
+    secondary = colorResource(R.color.escuro_verde),
+    onSecondary = colorResource(R.color.escuro_texto_sobre_verde),
+    secondaryContainer = colorResource(R.color.escuro_verde_suave),
+    onSecondaryContainer = colorResource(R.color.escuro_texto_sobre_verde_suave),
+    tertiary = colorResource(R.color.escuro_verde),
+    onTertiary = colorResource(R.color.escuro_texto_sobre_verde),
+    tertiaryContainer = colorResource(R.color.escuro_verde_suave),
+    onTertiaryContainer = colorResource(R.color.escuro_texto_sobre_verde_suave),
+    background = colorResource(R.color.escuro_fundo),
+    onBackground = colorResource(R.color.escuro_texto),
+    surface = colorResource(R.color.escuro_fundo),
+    onSurface = colorResource(R.color.escuro_texto),
+    onSurfaceVariant = colorResource(R.color.escuro_texto_secundario),
+    surfaceTint = colorResource(R.color.escuro_verde),
+    surfaceVariant = colorResource(R.color.escuro_cartao_destaque),
+    surfaceContainerLowest = colorResource(R.color.escuro_noite),
+    surfaceContainerLow = colorResource(R.color.escuro_superficie),
+    surfaceContainer = colorResource(R.color.escuro_cartao),
+    surfaceContainerHigh = colorResource(R.color.escuro_cartao_destaque),
+    surfaceContainerHighest = colorResource(R.color.escuro_cartao_destaque),
+    outline = colorResource(R.color.escuro_borda),
+    outlineVariant = colorResource(R.color.escuro_borda),
+    error = colorResource(R.color.escuro_erro),
+    onError = colorResource(R.color.escuro_fundo),
+    errorContainer = colorResource(R.color.escuro_fundo_erro),
+    onErrorContainer = colorResource(R.color.escuro_texto_erro),
 )
 
-private val EsquemaClaro = lightColorScheme(
-    primary = ClaroVerde,
-    onPrimary = ClaroTextoSobreVerde,
-    primaryContainer = ClaroVerdeSuave,
-    onPrimaryContainer = ClaroTextoSobreVerdeSuave,
-    secondary = ClaroVerde,
-    onSecondary = ClaroTextoSobreVerde,
-    secondaryContainer = ClaroVerdeSuave,
-    onSecondaryContainer = ClaroTextoSobreVerdeSuave,
-    tertiary = ClaroVerde,
-    onTertiary = ClaroTextoSobreVerde,
-    tertiaryContainer = ClaroVerdeSuave,
-    onTertiaryContainer = ClaroTextoSobreVerdeSuave,
-    background = ClaroFundo,
-    onBackground = ClaroTexto,
-    surface = ClaroFundo,
-    onSurface = ClaroTexto,
-    onSurfaceVariant = ClaroTextoSecundario,
-    surfaceTint = ClaroVerde,
-    surfaceVariant = ClaroCartaoDestaque,
-    surfaceContainerLowest = ClaroCartao,
-    surfaceContainerLow = ClaroSuperficie,
-    surfaceContainer = ClaroCartao,
-    surfaceContainerHigh = ClaroCartaoDestaque,
-    surfaceContainerHighest = ClaroCartaoDestaque,
-    outline = ClaroBorda,
-    outlineVariant = ClaroBorda,
-    error = ClaroErro,
+@Composable
+private fun esquemaClaro() = lightColorScheme(
+    primary = colorResource(R.color.claro_verde),
+    onPrimary = colorResource(R.color.claro_texto_sobre_verde),
+    primaryContainer = colorResource(R.color.claro_verde_suave),
+    onPrimaryContainer = colorResource(R.color.claro_texto_sobre_verde_suave),
+    secondary = colorResource(R.color.claro_verde),
+    onSecondary = colorResource(R.color.claro_texto_sobre_verde),
+    secondaryContainer = colorResource(R.color.claro_verde_suave),
+    onSecondaryContainer = colorResource(R.color.claro_texto_sobre_verde_suave),
+    tertiary = colorResource(R.color.claro_verde),
+    onTertiary = colorResource(R.color.claro_texto_sobre_verde),
+    tertiaryContainer = colorResource(R.color.claro_verde_suave),
+    onTertiaryContainer = colorResource(R.color.claro_texto_sobre_verde_suave),
+    background = colorResource(R.color.claro_fundo),
+    onBackground = colorResource(R.color.claro_texto),
+    surface = colorResource(R.color.claro_fundo),
+    onSurface = colorResource(R.color.claro_texto),
+    onSurfaceVariant = colorResource(R.color.claro_texto_secundario),
+    surfaceTint = colorResource(R.color.claro_verde),
+    surfaceVariant = colorResource(R.color.claro_cartao_destaque),
+    surfaceContainerLowest = colorResource(R.color.claro_cartao),
+    surfaceContainerLow = colorResource(R.color.claro_superficie),
+    surfaceContainer = colorResource(R.color.claro_cartao),
+    surfaceContainerHigh = colorResource(R.color.claro_cartao_destaque),
+    surfaceContainerHighest = colorResource(R.color.claro_cartao_destaque),
+    outline = colorResource(R.color.claro_borda),
+    outlineVariant = colorResource(R.color.claro_borda),
+    error = colorResource(R.color.claro_erro),
     onError = Color.White,
-    errorContainer = ClaroFundoErro,
-    onErrorContainer = ClaroTextoErro,
+    errorContainer = colorResource(R.color.claro_fundo_erro),
+    onErrorContainer = colorResource(R.color.claro_texto_erro),
 )
 
-private val CoresDaMarcaEscuro = PampaCustomColors(
-    highlight = EscuroDourado,
-    textoVerde = EscuroTextoVerde,
-    sageTint = EscuroFundoVerdeTransparente,
-    sucesso = EscuroSucesso,
-    qrBackground = QrFundo,
-    qrCodeColor = QrCodigo,
+@Composable
+private fun coresDaMarcaEscuro() = PampaCustomColors(
+    highlight = colorResource(R.color.escuro_dourado),
+    textoVerde = colorResource(R.color.escuro_texto_verde),
+    sageTint = colorResource(R.color.escuro_fundo_verde_transparente),
+    sucesso = colorResource(R.color.escuro_sucesso),
+    qrBackground = colorResource(R.color.qr_fundo),
+    qrCodeColor = colorResource(R.color.qr_codigo),
 )
 
-private val CoresDaMarcaClaro = PampaCustomColors(
-    highlight = ClaroDourado,
-    textoVerde = ClaroTextoVerde,
-    sageTint = ClaroVerdeSuave,
-    sucesso = ClaroSucesso,
-    qrBackground = QrFundo,
-    qrCodeColor = QrCodigo,
+@Composable
+private fun coresDaMarcaClaro() = PampaCustomColors(
+    highlight = colorResource(R.color.claro_dourado),
+    textoVerde = colorResource(R.color.claro_texto_verde),
+    sageTint = colorResource(R.color.claro_verde_suave),
+    sucesso = colorResource(R.color.claro_sucesso),
+    qrBackground = colorResource(R.color.qr_fundo),
+    qrCodeColor = colorResource(R.color.qr_codigo),
 )
 
 // Cantos arredondados do site: campos com 12 (--pt-r-xl) e cartões com 24 (--pt-r-3xl).
@@ -147,8 +156,8 @@ fun PampaTicketsTheme(
     escuro: Boolean,
     content: @Composable () -> Unit,
 ) {
-    val esquemaDeCores = if (escuro) EsquemaEscuro else EsquemaClaro
-    val coresDaMarca = if (escuro) CoresDaMarcaEscuro else CoresDaMarcaClaro
+    val esquemaDeCores = if (escuro) esquemaEscuro() else esquemaClaro()
+    val coresDaMarca = if (escuro) coresDaMarcaEscuro() else coresDaMarcaClaro()
 
     val view = LocalView.current
     if (!view.isInEditMode) {

@@ -1,5 +1,8 @@
 package br.com.pampatickets.ui.promocoes
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
+import br.com.pampatickets.ui.textoNaTela
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,7 +59,7 @@ fun CupomFormularioRoute(container: AppContainer, eventoId: String, cupomId: Str
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(if (vm.editando) "Editar cupom" else "Novo cupom") }, navigationIcon = { BotaoVoltar(onVoltar) })
+            TopAppBar(title = { Text(stringResource(if (vm.editando) R.string.cupom_editar else R.string.cupons_novo)) }, navigationIcon = { BotaoVoltar(onVoltar) })
         },
     ) { padding ->
         Column(
@@ -67,8 +70,8 @@ fun CupomFormularioRoute(container: AppContainer, eventoId: String, cupomId: Str
                 CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
             } else {
                 CamposDoCupomForm(state.campos, vm.editando, vm::alterarCampos)
-                state.erro?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                PampaButton(if (vm.editando) "Salvar alterações" else "Criar cupom", vm::salvar, loading = state.salvando)
+                state.erro?.let { Text(textoNaTela(it), color = MaterialTheme.colorScheme.error) }
+                PampaButton(stringResource(if (vm.editando) R.string.comum_salvar_alteracoes else R.string.cupom_criar), vm::salvar, loading = state.salvando)
             }
         }
     }
@@ -80,39 +83,39 @@ private fun CamposDoCupomForm(campos: CamposDoCupom, editando: Boolean, onMudou:
         value = campos.codigo,
         // Maiúsculas e sem espaço enquanto digita: o participante vê o código igualzinho.
         onValueChange = { onMudou(campos.copy(codigo = normalizarCodigoDoCupom(it))) },
-        label = { Text("Código") },
-        placeholder = { Text("Ex.: PAMPA10") },
-        supportingText = { Text(if (editando) "O código não muda depois de criado." else "É o que o participante digita para ganhar o desconto.") },
+        label = { Text(stringResource(R.string.cupom_codigo)) },
+        placeholder = { Text(stringResource(R.string.cupom_codigo_dica)) },
+        supportingText = { Text(stringResource(if (editando) R.string.cupom_codigo_nao_muda else R.string.cupom_codigo_ajuda)) },
         enabled = !editando,
         singleLine = true,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
         modifier = Modifier.fillMaxWidth(),
     )
-    Text("Tipo de desconto", style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.cupom_tipo), style = MaterialTheme.typography.titleMedium)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         TipoDesconto.entries.forEach { tipo ->
             FilterChip(
                 selected = tipo == campos.tipo,
                 onClick = { onMudou(campos.copy(tipo = tipo)) },
-                label = { Text(nomeDoTipoDeDesconto(tipo)) },
+                label = { Text(stringResource(nomeDoTipoDeDesconto(tipo))) },
             )
         }
     }
-    val rotuloDoValor = if (campos.tipo == TipoDesconto.PERCENTUAL) "Desconto (%)" else "Desconto (R$)"
+    val rotuloDoValor = stringResource(if (campos.tipo == TipoDesconto.PERCENTUAL) R.string.cupom_desconto_porcentagem else R.string.cupom_desconto_reais)
     CampoDeTexto(rotuloDoValor, campos.valor, { onMudou(campos.copy(valor = it)) }, KeyboardType.Decimal)
     CampoDeTexto(
-        "Limite de usos (opcional)",
+        stringResource(R.string.cupom_limite),
         campos.limiteDeUsos,
         { onMudou(campos.copy(limiteDeUsos = it.filter { letra -> letra.isDigit() })) },
         KeyboardType.Number,
-        dica = "Vazio = sem limite",
+        dica = stringResource(R.string.cupom_limite_dica),
     )
-    CampoDataHora("Vale até", campos.validoAte) { onMudou(campos.copy(validoAte = it)) }
+    CampoDataHora(stringResource(R.string.cupom_vale_ate), campos.validoAte) { onMudou(campos.copy(validoAte = it)) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Cupom ligado", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.cupom_ligado), style = MaterialTheme.typography.titleMedium)
             Text(
-                "Desligado, o código para de funcionar até ser ligado de novo.",
+                stringResource(R.string.cupom_ligado_ajuda),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

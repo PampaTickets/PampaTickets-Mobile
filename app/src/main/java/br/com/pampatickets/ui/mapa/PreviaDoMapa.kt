@@ -1,5 +1,7 @@
 package br.com.pampatickets.ui.mapa
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -53,7 +55,7 @@ fun MapaDoEvento(nomeDoLocal: String, latitude: Double, longitude: Double) {
     val abrirMapa = { abrirNoAppDeMapas(context, latitude, longitude, nomeDoLocal) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PreviaDoMapa(latitude, longitude, Modifier.clickable(onClick = abrirMapa))
-        PampaOutlinedButton("Ver no mapa", onClick = abrirMapa)
+        PampaOutlinedButton(stringResource(R.string.mapa_ver_no_mapa), onClick = abrirMapa)
     }
 }
 
@@ -88,7 +90,7 @@ private fun PreviaDoMapa(latitude: Double, longitude: Double, modifier: Modifier
         // A ponta do alfinete fica no local exato: por isso sobe a altura inteira dele.
         Icon(
             Icons.Filled.Place,
-            contentDescription = "Local do evento",
+            contentDescription = stringResource(R.string.mapa_local_do_evento),
             tint = MaterialTheme.colorScheme.error,
             modifier = Modifier
                 .offset(centroX - TAMANHO_DO_ALFINETE / 2, centroY - TAMANHO_DO_ALFINETE)
@@ -120,7 +122,7 @@ private fun BlocoDoMapa(blocoX: Int, blocoY: Int, esquerda: Dp, topo: Dp) {
 @Composable
 private fun CreditoDoMapa(modifier: Modifier = Modifier) {
     Text(
-        "© OpenStreetMap",
+        stringResource(R.string.mapa_credito),
         style = MaterialTheme.typography.labelSmall,
         color = Color.Black,
         modifier = modifier.background(Color.White.copy(alpha = 0.8f)).padding(horizontal = 6.dp, vertical = 2.dp),

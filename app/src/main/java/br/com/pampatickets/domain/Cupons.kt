@@ -1,5 +1,7 @@
 package br.com.pampatickets.domain
 
+import androidx.annotation.StringRes
+import br.com.pampatickets.R
 import br.com.pampatickets.data.CupomCreate
 import br.com.pampatickets.data.CupomResponse
 import br.com.pampatickets.data.CupomUpdate
@@ -29,15 +31,15 @@ data class CamposDoCupom(
 fun normalizarCodigoDoCupom(texto: String): String = texto.uppercase().filter { !it.isWhitespace() }
 
 /** Diz o que impede o cupom de ser salvo, ou `null` se está tudo certo. */
-fun problemaNoCupom(campos: CamposDoCupom, zona: ZoneId = ZoneId.systemDefault()): String? {
+fun problemaNoCupom(campos: CamposDoCupom, zona: ZoneId = ZoneId.systemDefault()): Texto? {
     val valor = lerPreco(campos.valor)
     val limite = campos.limiteDeUsos.trim()
     return when {
-        normalizarCodigoDoCupom(campos.codigo).length !in 3..50 -> "O código precisa ter de 3 a 50 caracteres."
-        valor == null || valor <= 0 -> "O desconto precisa ser maior que zero."
-        campos.tipo == TipoDesconto.PERCENTUAL && valor > 100 -> "O desconto em porcentagem vai até 100%."
-        limite.isNotEmpty() && (limite.toIntOrNull() ?: 0) < 1 -> "O limite de usos precisa ser de pelo menos 1, ou fique vazio."
-        lerDataHora(campos.validoAte, zona) == null -> "Escolha até quando o cupom vale."
+        normalizarCodigoDoCupom(campos.codigo).length !in 3..50 -> texto(R.string.erro_cupom_codigo)
+        valor == null || valor <= 0 -> texto(R.string.erro_cupom_valor)
+        campos.tipo == TipoDesconto.PERCENTUAL && valor > 100 -> texto(R.string.erro_cupom_porcentagem)
+        limite.isNotEmpty() && (limite.toIntOrNull() ?: 0) < 1 -> texto(R.string.erro_cupom_limite)
+        lerDataHora(campos.validoAte, zona) == null -> texto(R.string.erro_cupom_validade)
         else -> null
     }
 }
@@ -78,18 +80,15 @@ fun textoDoDesconto(tipo: TipoDesconto, valor: Double): String = when (tipo) {
     TipoDesconto.VALOR_FIXO -> formatarReaisSempre(valor)
 }
 
-/** "3 de 100 usos" ou "3 usos" quando não há limite. */
-fun textoDosUsos(usados: Int, limite: Int?): String =
-    if (limite == null) "$usados ${if (usados == 1) "uso" else "usos"}" else "$usados de $limite usos"
-
 /** Número inteiro sem casas ("10"); com fração, duas casas e vírgula ("7,50"). */
 private fun textoDoNumero(valor: Double): String =
     if (valor % 1.0 == 0.0) valor.toLong().toString() else String.format(Locale.forLanguageTag("pt-BR"), "%.2f", valor)
 
 /** Nome do tipo de desconto para os botões de escolha. */
-fun nomeDoTipoDeDesconto(tipo: TipoDesconto): String = when (tipo) {
-    TipoDesconto.PERCENTUAL -> "Porcentagem"
-    TipoDesconto.VALOR_FIXO -> "Valor em R$"
+@StringRes
+fun nomeDoTipoDeDesconto(tipo: TipoDesconto): Int = when (tipo) {
+    TipoDesconto.PERCENTUAL -> R.string.tipo_desconto_porcentagem
+    TipoDesconto.VALOR_FIXO -> R.string.tipo_desconto_valor
 }
 
 /**
@@ -99,9 +98,9 @@ fun nomeDoTipoDeDesconto(tipo: TipoDesconto): String = when (tipo) {
 fun seloDoCupom(cupom: CupomResponse, agora: Instant = Instant.now()): InfoDoSelo {
     val limite = cupom.quantidadeMaxima
     return when {
-        !cupom.ativo -> InfoDoSelo("Desligado", TomDoSelo.Neutro)
-        parseDataApi(cupom.validoAte).isBefore(agora) -> InfoDoSelo("Vencido", TomDoSelo.Negativo)
-        limite != null && cupom.quantidadeUsada >= limite -> InfoDoSelo("Esgotado", TomDoSelo.Atencao)
-        else -> InfoDoSelo("Ativo", TomDoSelo.Positivo)
+        !cupom.ativo -> InfoDoSelo(R.string.status_desligado, TomDoSelo.Neutro)
+        parseDataApi(cupom.validoAte).isBefore(agora) -> InfoDoSelo(R.string.status_vencido, TomDoSelo.Negativo)
+        limite != null && cupom.quantidadeUsada >= limite -> InfoDoSelo(R.string.status_esgotado, TomDoSelo.Atencao)
+        else -> InfoDoSelo(R.string.status_ativo, TomDoSelo.Positivo)
     }
 }

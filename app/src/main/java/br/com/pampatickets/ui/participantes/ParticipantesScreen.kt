@@ -1,5 +1,7 @@
 package br.com.pampatickets.ui.participantes
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,9 +61,9 @@ fun ParticipantesRoute(container: AppContainer, eventoId: String, onVoltar: () -
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Participantes") },
+                title = { Text(stringResource(R.string.participantes_titulo)) },
                 navigationIcon = { BotaoVoltar(onVoltar) },
-                actions = { IconButton(vm::carregar) { Icon(Icons.Filled.Refresh, contentDescription = "Atualizar") } },
+                actions = { IconButton(vm::carregar) { Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.comum_atualizar)) } },
             )
         },
     ) { padding ->
@@ -70,8 +72,8 @@ fun ParticipantesRoute(container: AppContainer, eventoId: String, onVoltar: () -
                 if (state.ingressos.isEmpty()) {
                     EstadoVazio(
                         icone = Icons.Filled.Groups,
-                        titulo = "Ninguém por aqui ainda",
-                        texto = "Quando alguém comprar ou ganhar um ingresso, aparece nesta lista.",
+                        titulo = stringResource(R.string.participantes_ninguem),
+                        texto = stringResource(R.string.participantes_ninguem_dica),
                     )
                 } else {
                     ListaDeParticipantes(state.ingressos, busca) { busca = it }
@@ -88,16 +90,16 @@ private fun ListaDeParticipantes(ingressos: List<IngressoOrganizadorResponse>, b
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CartaoDeNumero("${resumo.ingressos}", "Ingressos", Modifier.weight(1f))
-                CartaoDeNumero("${resumo.entraram}", "Entraram", Modifier.weight(1f), destaque = true)
-                CartaoDeNumero("${resumo.faltamEntrar}", "Faltam", Modifier.weight(1f))
+                CartaoDeNumero("${resumo.ingressos}", stringResource(R.string.participantes_ingressos), Modifier.weight(1f))
+                CartaoDeNumero("${resumo.entraram}", stringResource(R.string.participantes_entraram), Modifier.weight(1f), destaque = true)
+                CartaoDeNumero("${resumo.faltamEntrar}", stringResource(R.string.participantes_faltam), Modifier.weight(1f))
             }
         }
-        item { CampoDeBusca(busca, onBuscaMudou, "Buscar por nome ou e-mail") }
+        item { CampoDeBusca(busca, onBuscaMudou, stringResource(R.string.participantes_buscar)) }
         if (encontrados.isEmpty()) {
             item {
                 Text(
-                    "Ninguém encontrado para \"${busca.trim()}\".",
+                    stringResource(R.string.participantes_nao_encontrado, busca.trim()),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 16.dp),
                 )

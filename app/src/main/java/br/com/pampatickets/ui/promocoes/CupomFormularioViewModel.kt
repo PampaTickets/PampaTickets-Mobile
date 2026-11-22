@@ -1,5 +1,8 @@
 package br.com.pampatickets.ui.promocoes
 
+import br.com.pampatickets.R
+import br.com.pampatickets.domain.texto
+import br.com.pampatickets.domain.Texto
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.pampatickets.data.ApiException
@@ -17,7 +20,7 @@ data class CupomFormularioUi(
     val campos: CamposDoCupom = CamposDoCupom(),
     val carregando: Boolean = false,
     val salvando: Boolean = false,
-    val erro: String? = null,
+    val erro: Texto? = null,
     val salvo: Boolean = false,
 )
 
@@ -43,12 +46,12 @@ class CupomFormularioViewModel(
             try {
                 val cupom = cupons.listar(eventoId).firstOrNull { it.id == id }
                 _state.value = if (cupom == null) {
-                    _state.value.copy(carregando = false, erro = "Cupom não encontrado.")
+                    _state.value.copy(carregando = false, erro = texto(R.string.erro_cupom_nao_encontrado))
                 } else {
                     _state.value.copy(carregando = false, campos = camposDoCupom(cupom))
                 }
             } catch (erro: ApiException) {
-                _state.value = _state.value.copy(carregando = false, erro = erro.message)
+                _state.value = _state.value.copy(carregando = false, erro = erro.texto)
             }
         }
     }
@@ -75,7 +78,7 @@ class CupomFormularioViewModel(
                 _state.value = _state.value.copy(salvando = false, salvo = true)
             } catch (erro: ApiException) {
                 // Ex.: "Já existe um cupom com esse código neste evento."
-                _state.value = _state.value.copy(salvando = false, erro = erro.message)
+                _state.value = _state.value.copy(salvando = false, erro = erro.texto)
             }
         }
     }

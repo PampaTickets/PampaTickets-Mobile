@@ -1,10 +1,11 @@
 <resources>
+    <!-- Tema da janela do Android (antes de o Compose desenhar a tela). As cores vêm de colors.xml (tarefa I12); o resto do visual fica em ui/theme/Theme.kt. -->
     <!-- Android 12+: a tela de abertura do sistema usa a cor de fundo do app em vez do branco padrão. -->
     <style name="Theme.PampaTickets" parent="android:Theme.Material.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowBackground">#070D0A</item>
-        <item name="android:windowSplashScreenBackground">#070D0A</item>
+        <item name="android:windowBackground">@color/escuro_fundo</item>
+        <item name="android:windowSplashScreenBackground">@color/escuro_fundo</item>
         <item name="android:windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
     </style>
 </resources>

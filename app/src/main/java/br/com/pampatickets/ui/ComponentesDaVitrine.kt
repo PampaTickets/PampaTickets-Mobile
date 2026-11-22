@@ -1,5 +1,6 @@
 package br.com.pampatickets.ui
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -63,7 +64,7 @@ fun CapaDoEvento(evento: EventoResponse, modifier: Modifier = Modifier, escurece
         if (!evento.imagemUrl.isNullOrBlank()) {
             AsyncImage(
                 model = evento.imagemUrl,
-                contentDescription = "Capa do evento",
+                contentDescription = stringResource(R.string.comum_capa_do_evento),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )

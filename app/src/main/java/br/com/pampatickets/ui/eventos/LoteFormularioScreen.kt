@@ -1,5 +1,8 @@
 package br.com.pampatickets.ui.eventos
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
+import br.com.pampatickets.ui.textoNaTela
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -54,7 +57,7 @@ fun LoteFormularioRoute(
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(if (vm.editando) "Editar lote" else "Novo lote") }, navigationIcon = { BotaoVoltar(onVoltar) })
+            TopAppBar(title = { Text(stringResource(if (vm.editando) R.string.form_editar_lote else R.string.form_novo_lote)) }, navigationIcon = { BotaoVoltar(onVoltar) })
         },
     ) { padding ->
         Column(
@@ -65,8 +68,8 @@ fun LoteFormularioRoute(
                 CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
             } else {
                 CamposDoLoteForm(state.campos, vm::alterarCampos)
-                state.erro?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                PampaButton(if (vm.editando) "Salvar alterações" else "Criar lote", vm::salvar, loading = state.salvando)
+                state.erro?.let { Text(textoNaTela(it), color = MaterialTheme.colorScheme.error) }
+                PampaButton(stringResource(if (vm.editando) R.string.comum_salvar_alteracoes else R.string.form_criar_lote), vm::salvar, loading = state.salvando)
             }
         }
     }
@@ -74,12 +77,12 @@ fun LoteFormularioRoute(
 
 @Composable
 private fun CamposDoLoteForm(campos: CamposDoLote, onMudou: (CamposDoLote) -> Unit) {
-    CampoDeTexto("Nome do lote", campos.nome, { onMudou(campos.copy(nome = it)) }, dica = "Ex.: 1º lote")
+    CampoDeTexto(stringResource(R.string.form_nome_lote), campos.nome, { onMudou(campos.copy(nome = it)) }, dica = stringResource(R.string.form_nome_lote_dica))
     EscolhaDoTipo(campos.tipo) { onMudou(campos.copy(tipo = it)) }
-    CampoDeTexto("Preço (R$)", campos.preco, { onMudou(campos.copy(preco = it)) }, KeyboardType.Decimal, dica = "Ex.: 50,00 ou 0 para grátis")
-    CampoDeTexto("Quantidade de ingressos", campos.quantidade, { onMudou(campos.copy(quantidade = it)) }, KeyboardType.Number)
-    CampoDataHora("Início das vendas", campos.inicioVenda) { onMudou(campos.copy(inicioVenda = it)) }
-    CampoDataHora("Fim das vendas", campos.fimVenda) { onMudou(campos.copy(fimVenda = it)) }
+    CampoDeTexto(stringResource(R.string.form_preco), campos.preco, { onMudou(campos.copy(preco = it)) }, KeyboardType.Decimal, dica = stringResource(R.string.form_preco_dica))
+    CampoDeTexto(stringResource(R.string.form_quantidade), campos.quantidade, { onMudou(campos.copy(quantidade = it)) }, KeyboardType.Number)
+    CampoDataHora(stringResource(R.string.form_inicio_vendas), campos.inicioVenda) { onMudou(campos.copy(inicioVenda = it)) }
+    CampoDataHora(stringResource(R.string.form_fim_vendas), campos.fimVenda) { onMudou(campos.copy(fimVenda = it)) }
 }
 
 /** Inteira, meia ou promocional, como botões de seleção lado a lado. */
@@ -90,7 +93,7 @@ private fun EscolhaDoTipo(tipoEscolhido: TipoLote, onEscolher: (TipoLote) -> Uni
             FilterChip(
                 selected = tipo == tipoEscolhido,
                 onClick = { onEscolher(tipo) },
-                label = { Text(nomeDoTipoDeLote(tipo)) },
+                label = { Text(stringResource(nomeDoTipoDeLote(tipo))) },
             )
         }
     }

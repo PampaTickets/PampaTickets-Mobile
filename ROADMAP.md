@@ -65,6 +65,7 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
 | I9 | Funcionalidades do site que faltavam no app | Igor | I5 | Em andamento |
 | I10 | Revisão visual e de usabilidade | Igor | I9 | Em andamento |
 | I11 | Eventos dos ingressos na agenda do celular | Igor | I10 | Em andamento |
+| I12 | Textos no strings.xml, cores no colors.xml e mapa do projeto | Igor | I11 | Em andamento |
 
 - **M3:** seção "Fotos" no detalhe do evento.
   - Sem login, mostra um convite que abre a tela "Entre na sua conta" (a API só mostra fotos para quem está logado).
@@ -112,6 +113,10 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
   - no ingresso, "Adicionar à agenda" abre o app de agenda preenchido, sem pedir permissão.
 
   O ingresso só traz o início do evento, então o compromisso dura 3 horas. A **Carteira do Google** ficou de fora: o passe precisa ser assinado no servidor com uma conta de emissor aprovada pelo Google, ou seja, precisa de rota nova no backend.
+- **I12:** (incluída depois, a pedido do Igor, como o professor mostrou em aula) organização para a apresentação:
+  - todos os textos das telas em `res/values/strings.xml` (seções comentadas por tela), usados com `stringResource`. Para traduzir, basta criar `values-en/strings.xml`. Regras e ViewModels guardam a frase no tipo `Texto` (`domain/Texto.kt`);
+  - todas as cores em `res/values/colors.xml`; o `Theme.kt` e o `themes.xml` leem de lá;
+  - `docs/MAPA-DO-PROJETO.md`: onde fica cada tela, botão e regra, com as perguntas prováveis do professor.
 
 ### Etapa 3 — Fechamento
 

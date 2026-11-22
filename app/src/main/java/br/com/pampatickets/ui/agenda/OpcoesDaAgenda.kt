@@ -1,5 +1,7 @@
 package br.com.pampatickets.ui.agenda
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -42,13 +44,13 @@ fun PerguntaDaAgenda(vm: AgendaViewModel) {
     AlertDialog(
         onDismissRequest = { vm.recusar(atual) },
         icon = { Icon(Icons.Filled.EventAvailable, contentDescription = null, tint = LocalPampaCustomColors.current.textoVerde) },
-        title = { Text("Colocar na agenda?") },
+        title = { Text(stringResource(R.string.agenda_pergunta_titulo)) },
         text = {
             Column {
                 Text(atual.titulo, style = MaterialTheme.typography.titleMedium)
-                Text("${formatarDataLonga(atual.inicio.toString())} · ${formatarHora(atual.inicio.toString())}")
+                Text(stringResource(R.string.ingresso_data_e_hora, formatarDataLonga(atual.inicio.toString()), formatarHora(atual.inicio.toString())))
                 Text(
-                    "Com lembrete 1 dia e 2 horas antes.",
+                    stringResource(R.string.agenda_com_lembrete),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -57,9 +59,9 @@ fun PerguntaDaAgenda(vm: AgendaViewModel) {
         confirmButton = {
             TextButton({
                 if (vm.temPermissao()) vm.confirmar(atual) else pedido.launch(AgendaDoCelular.PERMISSOES_DA_AGENDA)
-            }) { Text("Confirmar") }
+            }) { Text(stringResource(R.string.comum_confirmar)) }
         },
-        dismissButton = { TextButton({ vm.recusar(atual) }) { Text("Agora não") } },
+        dismissButton = { TextButton({ vm.recusar(atual) }) { Text(stringResource(R.string.comum_agora_nao)) } },
     )
 }
 
@@ -72,9 +74,9 @@ fun ChaveDaAgenda(vm: AgendaViewModel) {
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Agenda sem perguntar", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.agenda_sem_perguntar), style = MaterialTheme.typography.titleMedium)
             Text(
-                "Ligado, cada ingresso novo entra na agenda do celular sozinho. Desligado, o app pergunta.",
+                stringResource(R.string.agenda_sem_perguntar_dica),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

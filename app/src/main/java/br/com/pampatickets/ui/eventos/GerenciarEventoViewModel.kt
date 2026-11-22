@@ -1,5 +1,6 @@
 package br.com.pampatickets.ui.eventos
 
+import br.com.pampatickets.domain.Texto
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.pampatickets.data.ApiException
@@ -21,8 +22,8 @@ data class GerenciarEventoUi(
     val lotes: List<LoteResponse> = emptyList(),
     val carregando: Boolean = true,
     val processando: Boolean = false,
-    val erroAoCarregar: String? = null,
-    val erroDaAcao: String? = null,
+    val erroAoCarregar: Texto? = null,
+    val erroDaAcao: Texto? = null,
 )
 
 /**
@@ -46,7 +47,7 @@ class GerenciarEventoViewModel(
                 val lotes = gestaoEventos.lotes(eventoId)
                 _state.value = _state.value.copy(evento = evento, lotes = lotes, carregando = false)
             } catch (erro: ApiException) {
-                _state.value = _state.value.copy(carregando = false, erroAoCarregar = erro.message)
+                _state.value = _state.value.copy(carregando = false, erroAoCarregar = erro.texto)
             }
         }
     }
@@ -89,7 +90,7 @@ class GerenciarEventoViewModel(
                 acao()
                 _state.value = _state.value.copy(processando = false)
             } catch (erro: ApiException) {
-                _state.value = _state.value.copy(processando = false, erroDaAcao = erro.message)
+                _state.value = _state.value.copy(processando = false, erroDaAcao = erro.texto)
             }
         }
     }

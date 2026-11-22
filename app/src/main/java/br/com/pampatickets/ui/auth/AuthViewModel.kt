@@ -1,5 +1,6 @@
 package br.com.pampatickets.ui.auth
 
+import br.com.pampatickets.domain.Texto
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.pampatickets.data.ApiException
@@ -10,7 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-data class AuthUi(val loading: Boolean = false, val error: String? = null, val info: String? = null)
+data class AuthUi(val loading: Boolean = false, val error: Texto? = null, val info: Texto? = null)
 
 class AuthViewModel(private val auth: AuthRepository) : ViewModel() {
     var pendingEmail: String = ""
@@ -45,9 +46,9 @@ class AuthViewModel(private val auth: AuthRepository) : ViewModel() {
             _state.value = AuthUi(loading = true)
             try {
                 val mensagem = auth.reenviar(email)
-                _state.value = AuthUi(info = mensagem)
+                _state.value = AuthUi(info = Texto.DoServidor(mensagem))
             } catch (error: ApiException) {
-                _state.value = AuthUi(error = error.message)
+                _state.value = AuthUi(error = error.texto)
             }
         }
     }
@@ -71,7 +72,7 @@ class AuthViewModel(private val auth: AuthRepository) : ViewModel() {
                 block()
                 _state.value = AuthUi()
             } catch (error: ApiException) {
-                _state.value = AuthUi(error = error.message)
+                _state.value = AuthUi(error = error.texto)
             }
         }
     }
@@ -84,7 +85,7 @@ class AuthViewModel(private val auth: AuthRepository) : ViewModel() {
                 _state.value = AuthUi()
                 onOk()
             } catch (error: ApiException) {
-                _state.value = AuthUi(error = error.message)
+                _state.value = AuthUi(error = error.texto)
             }
         }
     }

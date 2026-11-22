@@ -1,5 +1,7 @@
 package br.com.pampatickets.ui
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.domain.Texto
 import br.com.pampatickets.domain.TomDoSelo
 import br.com.pampatickets.domain.InfoDoSelo
 import androidx.compose.material3.IconButton
@@ -44,7 +46,6 @@ import androidx.compose.ui.unit.sp
 import br.com.pampatickets.R
 import br.com.pampatickets.domain.formatarDataCurta
 import br.com.pampatickets.domain.formatarDiaSemana
-import br.com.pampatickets.domain.formatarReais
 import br.com.pampatickets.ui.theme.JetBrainsMonoFontFamily
 import br.com.pampatickets.ui.theme.LocalPampaCustomColors
 
@@ -119,7 +120,7 @@ fun StatusSelo(selo: InfoDoSelo, modifier: Modifier = Modifier) {
         TomDoSelo.Neutro -> cores.surfaceContainerHigh to cores.onSurfaceVariant
     }
     Text(
-        text = selo.texto,
+        text = stringResource(selo.texto),
         modifier = modifier
             .background(corDoFundo, CircleShape)
             .padding(horizontal = 10.dp, vertical = 3.dp),
@@ -132,14 +133,14 @@ fun StatusSelo(selo: InfoDoSelo, modifier: Modifier = Modifier) {
 @Composable
 fun BotaoVoltar(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
-        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar")
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.comum_voltar))
     }
 }
 
 @Composable
 fun PriceText(valor: Double, modifier: Modifier = Modifier) {
     Text(
-        text = formatarReais(valor),
+        text = textoDoPreco(valor),
         modifier = modifier,
         color = LocalPampaCustomColors.current.highlight,
         fontFamily = JetBrainsMonoFontFamily,
@@ -185,7 +186,7 @@ fun PampaLogo(modifier: Modifier = Modifier, altura: Dp = 28.dp) {
     val fundoEscuro = MaterialTheme.colorScheme.background.luminance() < 0.5f
     Image(
         painter = painterResource(if (fundoEscuro) R.drawable.logo_texto_claro else R.drawable.logo_texto_escuro),
-        contentDescription = "PampaTickets",
+        contentDescription = stringResource(R.string.comum_marca),
         modifier = modifier.height(altura),
         contentScale = ContentScale.FillHeight,
     )
@@ -206,7 +207,7 @@ fun FundoMarca(modifier: Modifier = Modifier, opacidade: Float = 1f) {
 @Composable
 fun StatusMessage(
     loading: Boolean,
-    error: String?,
+    error: Texto?,
     empty: Boolean,
     emptyText: String,
     onRetry: () -> Unit,
@@ -221,9 +222,9 @@ fun StatusMessage(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(error, style = MaterialTheme.typography.bodyLarge)
+            Text(textoNaTela(error), style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(16.dp))
-            PampaButton("Tentar de novo", onRetry)
+            PampaButton(stringResource(R.string.comum_tentar_de_novo), onRetry)
         }
         empty -> Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
             Text(emptyText, style = MaterialTheme.typography.bodyLarge)

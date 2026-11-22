@@ -1,5 +1,6 @@
 package br.com.pampatickets.data
 
+import br.com.pampatickets.ui.resolver
 import android.Manifest
 import android.content.ContentUris
 import android.content.ContentValues
@@ -98,7 +99,7 @@ class AgendaDoCelular(
             put(Events.CALENDAR_ID, calendarioId)
             put(Events.TITLE, compromisso.titulo)
             put(Events.EVENT_LOCATION, compromisso.local)
-            put(Events.DESCRIPTION, compromisso.descricao)
+            put(Events.DESCRIPTION, compromisso.descricao.resolver(context))
             put(Events.DTSTART, compromisso.inicio.toEpochMilli())
             put(Events.DTEND, compromisso.fim.toEpochMilli())
             put(Events.EVENT_TIMEZONE, ZoneId.systemDefault().id)
@@ -121,11 +122,11 @@ class AgendaDoCelular(
         val PERMISSOES_DA_AGENDA = arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)
 
         /** Abre o app de agenda com o compromisso preenchido; a pessoa só confirma. */
-        fun intentDeAdicionar(compromisso: CompromissoNaAgenda): Intent =
+        fun intentDeAdicionar(context: Context, compromisso: CompromissoNaAgenda): Intent =
             Intent(Intent.ACTION_INSERT, Events.CONTENT_URI)
                 .putExtra(Events.TITLE, compromisso.titulo)
                 .putExtra(Events.EVENT_LOCATION, compromisso.local)
-                .putExtra(Events.DESCRIPTION, compromisso.descricao)
+                .putExtra(Events.DESCRIPTION, compromisso.descricao.resolver(context))
                 .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, compromisso.inicio.toEpochMilli())
                 .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, compromisso.fim.toEpochMilli())
     }

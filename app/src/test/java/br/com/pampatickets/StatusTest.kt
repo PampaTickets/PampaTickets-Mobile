@@ -1,5 +1,6 @@
 package br.com.pampatickets
 
+import br.com.pampatickets.R
 import br.com.pampatickets.data.StatusEvento
 import br.com.pampatickets.data.StatusIngresso
 import br.com.pampatickets.data.StatusPedido
@@ -13,21 +14,21 @@ import org.junit.Test
 
 class StatusTest {
     @Test fun ingressoAtivoEhVerdeECanceladoEhVermelho() {
-        assertEquals(InfoDoSelo("Ativo", TomDoSelo.Positivo), seloDoIngresso(StatusIngresso.ATIVO))
-        assertEquals(InfoDoSelo("Utilizado", TomDoSelo.Neutro), seloDoIngresso(StatusIngresso.UTILIZADO))
-        assertEquals(InfoDoSelo("Cancelado", TomDoSelo.Negativo), seloDoIngresso(StatusIngresso.CANCELADO))
+        assertEquals(InfoDoSelo(R.string.status_ativo, TomDoSelo.Positivo), seloDoIngresso(StatusIngresso.ATIVO))
+        assertEquals(InfoDoSelo(R.string.status_utilizado, TomDoSelo.Neutro), seloDoIngresso(StatusIngresso.UTILIZADO))
+        assertEquals(InfoDoSelo(R.string.status_cancelado, TomDoSelo.Negativo), seloDoIngresso(StatusIngresso.CANCELADO))
     }
 
     @Test fun pedidoPendentePedeAtencao() {
-        assertEquals(InfoDoSelo("Pendente", TomDoSelo.Atencao), seloDoPedido(StatusPedido.PENDENTE))
-        assertEquals(InfoDoSelo("Pago", TomDoSelo.Positivo), seloDoPedido(StatusPedido.PAGO))
-        assertEquals("Reembolsado", seloDoPedido(StatusPedido.REEMBOLSADO).texto)
+        assertEquals(InfoDoSelo(R.string.status_pendente, TomDoSelo.Atencao), seloDoPedido(StatusPedido.PENDENTE))
+        assertEquals(InfoDoSelo(R.string.status_pago, TomDoSelo.Positivo), seloDoPedido(StatusPedido.PAGO))
+        assertEquals(R.string.status_reembolsado, seloDoPedido(StatusPedido.REEMBOLSADO).texto)
     }
 
-    @Test fun todoStatusTemTextoLegivel() {
-        StatusEvento.entries.forEach { status ->
-            val texto = seloDoEvento(status).texto
-            assertEquals(status.name.lowercase(), texto.lowercase())
-        }
+    @Test fun cadaStatusDeEventoTemSeuTexto() {
+        assertEquals(R.string.status_rascunho, seloDoEvento(StatusEvento.RASCUNHO).texto)
+        assertEquals(R.string.status_publicado, seloDoEvento(StatusEvento.PUBLICADO).texto)
+        assertEquals(R.string.status_encerrado, seloDoEvento(StatusEvento.ENCERRADO).texto)
+        assertEquals(R.string.status_cancelado, seloDoEvento(StatusEvento.CANCELADO).texto)
     }
 }

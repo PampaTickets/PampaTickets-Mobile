@@ -1,5 +1,10 @@
 package br.com.pampatickets.ui.organizador
 
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
+import br.com.pampatickets.ui.textoNaTela
+import androidx.annotation.StringRes
 import br.com.pampatickets.domain.textoDaPresenca
 import androidx.compose.foundation.layout.WindowInsets
 import android.Manifest
@@ -70,9 +75,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import br.com.pampatickets.ui.participante.PerfilRoute
-import br.com.pampatickets.ui.theme.EscuroNoite
-import br.com.pampatickets.ui.theme.ScannerFundoAceito
-import br.com.pampatickets.ui.theme.ScannerFundoRecusado
 import br.com.pampatickets.ui.PampaCard
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
@@ -80,7 +82,13 @@ import java.util.concurrent.Executors
 import kotlinx.coroutines.delay
 
 private val tabs = listOf("eventos", "scanner", "painel", "perfil")
-private val labels = mapOf("eventos" to "Eventos", "scanner" to "Scanner", "painel" to "Painel", "perfil" to "Perfil")
+// Nome de cada aba, no strings.xml. A rota ("eventos"...) é só para a navegação.
+private val labels = mapOf(
+    "eventos" to R.string.org_aba_eventos,
+    "scanner" to R.string.org_aba_scanner,
+    "painel" to R.string.org_aba_painel,
+    "perfil" to R.string.org_aba_perfil,
+)
 private val tabIcons = mapOf(
     "eventos" to Icons.Filled.Event,
     "scanner" to Icons.Filled.QrCodeScanner,
@@ -115,8 +123,8 @@ private fun OrganizadorScaffold(
                     NavigationBarItem(
                         selected = route == id,
                         onClick = { irParaAba(nav, id) },
-                        label = { Text(labels.getValue(id)) },
-                        icon = { Icon(tabIcons.getValue(id), labels.getValue(id)) },
+                        label = { Text(stringResource(labels.getValue(id))) },
+                        icon = { Icon(tabIcons.getValue(id), stringResource(labels.getValue(id))) },
                     )
                 }
             }
@@ -172,28 +180,28 @@ private fun PainelRoute(container: AppContainer, onAbrirFotos: (eventoId: String
     val context = LocalContext.current
     val resumo = state.resumo
     val evento = state.eventos.find { it.id == state.selecionadoId }
-    Scaffold(topBar = { TopAppBar(title = { Text("Painel") }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.painel_titulo)) }) }) { padding ->
         Column(
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             val eventoId = state.selecionadoId
             if (eventoId == null) {
-                Text("Escolha um evento na aba Eventos.")
+                Text(stringResource(R.string.painel_escolha_evento))
                 return@Column
             }
-            Text(evento?.nome ?: resumo?.eventoNome ?: "Evento", style = MaterialTheme.typography.headlineMedium)
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            Text(evento?.nome ?: resumo?.eventoNome ?: stringResource(R.string.painel_evento), style = MaterialTheme.typography.headlineMedium)
+            state.error?.let { Text(textoNaTela(it), color = MaterialTheme.colorScheme.error) }
             if (resumo != null) {
                 ResumoDoPainel(resumo)
-                PampaOutlinedButton("Baixar relatório em PDF", onClick = { vm.baixarPdf(context) })
+                PampaOutlinedButton(stringResource(R.string.painel_baixar_pdf), onClick = { vm.baixarPdf(context) })
             }
-            PampaButton("Fotos do evento", { onAbrirFotos(eventoId) })
-            state.pdfError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            PampaButton(stringResource(R.string.painel_fotos), { onAbrirFotos(eventoId) })
+            state.pdfError?.let { Text(textoNaTela(it), color = MaterialTheme.colorScheme.error) }
             PampaCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("Repasse", style = MaterialTheme.typography.titleMedium)
-                    Text("Em breve. O modelo de taxa e repasse ainda não foi definido.")
+                    Text(stringResource(R.string.painel_repasse), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.painel_repasse_em_breve))
                 }
             }
         }
@@ -207,28 +215,28 @@ private fun PainelRoute(container: AppContainer, onAbrirFotos: (eventoId: String
 @Composable
 private fun ResumoDoPainel(resumo: RelatorioResumoResponse) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        CartaoDeNumero("${resumo.totalIngressos}", "Ingressos", Modifier.weight(1f))
-        CartaoDeNumero("${resumo.totalCheckins}", "Check-ins", Modifier.weight(1f))
-        CartaoDeNumero(textoDaPresenca(resumo.totalIngressos, resumo.totalCheckins), "Presença", Modifier.weight(1f), destaque = true)
+        CartaoDeNumero("${resumo.totalIngressos}", stringResource(R.string.painel_ingressos), Modifier.weight(1f))
+        CartaoDeNumero("${resumo.totalCheckins}", stringResource(R.string.painel_checkins), Modifier.weight(1f))
+        CartaoDeNumero(textoDaPresenca(resumo.totalIngressos, resumo.totalCheckins), stringResource(R.string.painel_presenca), Modifier.weight(1f), destaque = true)
     }
-    CartaoDeNumero(formatarReaisSempre(resumo.receitaLiquida), "Receita líquida", Modifier.fillMaxWidth(), destaque = true)
+    CartaoDeNumero(formatarReaisSempre(resumo.receitaLiquida), stringResource(R.string.painel_receita_liquida), Modifier.fillMaxWidth(), destaque = true)
     PampaCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            InfoRow("Receita bruta", formatarReaisSempre(resumo.receitaBruta))
-            InfoRow("Descontos de cupons", formatarReaisSempre(resumo.descontoCupons))
-            InfoRow("Reembolsado", formatarReaisSempre(resumo.valorReembolsado))
+            InfoRow(stringResource(R.string.painel_receita_bruta), formatarReaisSempre(resumo.receitaBruta))
+            InfoRow(stringResource(R.string.painel_descontos_cupons), formatarReaisSempre(resumo.descontoCupons))
+            InfoRow(stringResource(R.string.painel_reembolsado), formatarReaisSempre(resumo.valorReembolsado))
         }
     }
     if (resumo.lotes.isNotEmpty()) {
-        TituloDaSecao("Por lote")
+        TituloDaSecao(stringResource(R.string.painel_por_lote))
         resumo.lotes.forEach { lote ->
             PampaCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Text(lote.nome, style = MaterialTheme.typography.titleMedium)
-                    InfoRow("Vendidos / check-ins", "${lote.vendidos} / ${lote.checkins}")
+                    InfoRow(stringResource(R.string.painel_vendidos_checkins), stringResource(R.string.painel_vendidos_checkins_valor, lote.vendidos, lote.checkins))
                     // Cortesias não entram na receita, mas ocupam lugar no evento (tarefa I9).
-                    if (lote.cortesias > 0) InfoRow("Cortesias", "${lote.cortesias}")
-                    InfoRow("Receita", formatarReaisSempre(lote.receita))
+                    if (lote.cortesias > 0) InfoRow(stringResource(R.string.painel_cortesias), "${lote.cortesias}")
+                    InfoRow(stringResource(R.string.painel_receita), formatarReaisSempre(lote.receita))
                 }
             }
         }
@@ -258,22 +266,22 @@ private fun ScannerRoute(container: AppContainer) {
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         }
     }
-    Scaffold(topBar = { TopAppBar(title = { Text(state.eventoNome ?: "Scanner") }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(state.eventoNome ?: stringResource(R.string.scanner_titulo)) }) }) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             if (!state.eventoCarregado) {
                 Box(Modifier.fillMaxSize())
             } else if (state.eventoId == null) {
                 Column(Modifier.align(Alignment.Center).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Escolha um evento na aba Eventos antes de ler ingressos.")
+                    Text(stringResource(R.string.scanner_escolha_evento))
                 }
             } else if (!permitido) {
                 Column(Modifier.align(Alignment.Center).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("A câmera é necessária para o check-in.")
-                    PampaButton("Permitir câmera", { pedido.launch(Manifest.permission.CAMERA) })
+                    Text(stringResource(R.string.scanner_camera_necessaria))
+                    PampaButton(stringResource(R.string.scanner_permitir_camera), { pedido.launch(Manifest.permission.CAMERA) })
                 }
             } else if (state.resultado == null) {
                 // Fundo escuro só atrás da câmera, enquanto a imagem não aparece.
-                Box(Modifier.fillMaxSize().background(EscuroNoite)) {
+                Box(Modifier.fillMaxSize().background(colorResource(R.color.escuro_noite))) {
                     CameraPreview(lanterna, onCode = vm::ler)
                 }
                 if (!digitando) MolduraDeLeitura()
@@ -299,25 +307,26 @@ private fun ScannerRoute(container: AppContainer) {
 private fun ResultadoTela(state: ScannerUi, onContinue: () -> Unit) {
     val ok = state.resultado == ResultadoCheckin.Valido
     Column(
-        Modifier.fillMaxSize().background(if (ok) ScannerFundoAceito else ScannerFundoRecusado).padding(24.dp),
+        Modifier.fillMaxSize().background(colorResource(if (ok) R.color.scanner_fundo_aceito else R.color.scanner_fundo_recusado)).padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(tituloResultado(state.resultado), style = MaterialTheme.typography.headlineLarge, color = Color.White)
-        Text(state.detalhe.orEmpty(), color = Color.White)
+        Text(stringResource(tituloResultado(state.resultado)), style = MaterialTheme.typography.headlineLarge, color = Color.White)
+        Text(state.detalhe?.let { textoNaTela(it) }.orEmpty(), color = Color.White)
         if (!ok) {
-            PampaButton("Ler outro", onContinue, modifier = Modifier.padding(top = 24.dp))
+            PampaButton(stringResource(R.string.scanner_ler_outro), onContinue, modifier = Modifier.padding(top = 24.dp))
         }
     }
 }
 
-private fun tituloResultado(resultado: ResultadoCheckin?) = when (resultado) {
-    ResultadoCheckin.Valido -> "Entrou"
-    ResultadoCheckin.JaUtilizado -> "Já utilizado"
-    ResultadoCheckin.IngressoCancelado -> "Ingresso cancelado"
-    ResultadoCheckin.EventoCancelado -> "Evento cancelado"
-    ResultadoCheckin.NaoEncontrado -> "Não encontrado"
-    ResultadoCheckin.Outro, null -> "Não foi possível validar"
+@StringRes
+private fun tituloResultado(resultado: ResultadoCheckin?): Int = when (resultado) {
+    ResultadoCheckin.Valido -> R.string.scanner_entrou
+    ResultadoCheckin.JaUtilizado -> R.string.scanner_ja_utilizado
+    ResultadoCheckin.IngressoCancelado -> R.string.scanner_ingresso_cancelado
+    ResultadoCheckin.EventoCancelado -> R.string.scanner_evento_cancelado
+    ResultadoCheckin.NaoEncontrado -> R.string.scanner_nao_encontrado
+    ResultadoCheckin.Outro, null -> R.string.scanner_nao_validou
 }
 
 @Composable

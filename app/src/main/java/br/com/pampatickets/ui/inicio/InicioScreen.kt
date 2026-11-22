@@ -1,5 +1,9 @@
 package br.com.pampatickets.ui.inicio
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
+import androidx.compose.ui.res.pluralStringResource
+import br.com.pampatickets.ui.textoNaTela
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -52,7 +56,6 @@ import br.com.pampatickets.data.EventoResponse
 import br.com.pampatickets.domain.PeriodoDoFiltro
 import br.com.pampatickets.domain.eventosDoPeriodo
 import br.com.pampatickets.domain.eventosEmDestaque
-import br.com.pampatickets.domain.textoDaQuantidadeDeEventos
 import br.com.pampatickets.domain.formatarDiaEHora
 import br.com.pampatickets.domain.saudacao
 import br.com.pampatickets.domain.textoDoPrecoMinimo
@@ -97,7 +100,7 @@ fun InicioRoute(
         item { Cabecalho(nomeDoUsuario, onAbrirConta) }
         item {
             Text(
-                saudacao(nomeDoUsuario),
+                textoNaTela(saudacao(nomeDoUsuario)),
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
@@ -106,21 +109,21 @@ fun InicioRoute(
             item { CarrosselDeDestaques(destaques, onAbrirEvento) }
         }
         item { FiltrosDePeriodo(periodo) { periodo = it } }
-        item { TituloDaSecao("Próximos eventos", Modifier.padding(horizontal = 16.dp)) }
+        item { TituloDaSecao(stringResource(R.string.inicio_proximos_eventos), Modifier.padding(horizontal = 16.dp)) }
 
         when {
             state.loading -> item { Carregando() }
             state.error != null && state.items.isEmpty() -> item {
                 EstadoVazio(
                     Icons.Filled.EventBusy,
-                    "Não foi possível carregar",
-                    state.error.orEmpty(),
-                    botao = "Tentar de novo",
+                    stringResource(R.string.inicio_erro_ao_carregar),
+                    state.error?.let { textoNaTela(it) }.orEmpty(),
+                    botao = stringResource(R.string.comum_tentar_de_novo),
                     onBotao = vm::refresh,
                 )
             }
             eventosFiltrados.isEmpty() -> item {
-                EstadoVazio(Icons.Filled.EventBusy, "Nenhum evento por aqui", "Tente outro período ou volte mais tarde.")
+                EstadoVazio(Icons.Filled.EventBusy, stringResource(R.string.inicio_nenhum_evento), stringResource(R.string.inicio_nenhum_evento_dica))
             }
             else -> {
                 items(eventosFiltrados, key = { it.id }) { evento ->
@@ -128,7 +131,7 @@ fun InicioRoute(
                 }
                 if (!vm.fim) {
                     item {
-                        TextButton(vm::loadMore, Modifier.fillMaxWidth()) { Text("Carregar mais eventos") }
+                        TextButton(vm::loadMore, Modifier.fillMaxWidth()) { Text(stringResource(R.string.inicio_carregar_mais)) }
                     }
                 }
             }
@@ -150,7 +153,7 @@ private fun Cabecalho(nomeDoUsuario: String?, onAbrirConta: () -> Unit) {
                 AvatarComIniciais(nomeDoUsuario, tamanho = 40.dp)
             }
         } else {
-            TextButton(onAbrirConta) { Text("Entrar", color = LocalPampaCustomColors.current.textoVerde) }
+            TextButton(onAbrirConta) { Text(stringResource(R.string.inicio_entrar), color = LocalPampaCustomColors.current.textoVerde) }
         }
     }
 }
@@ -230,9 +233,9 @@ private fun CartaoEmProfundidade(deslocamento: Float, conteudo: @Composable () -
 @Composable
 private fun TituloDoCarrossel(quantidade: Int) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("Em destaque", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.inicio_em_destaque), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
         Text(
-            textoDaQuantidadeDeEventos(quantidade),
+            pluralStringResource(R.plurals.quantidade_de_eventos, quantidade, quantidade),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -282,7 +285,7 @@ private fun FiltrosDePeriodo(periodoEscolhido: PeriodoDoFiltro, onEscolher: (Per
             FilterChip(
                 selected = periodo == periodoEscolhido,
                 onClick = { onEscolher(periodo) },
-                label = { Text(periodo.rotulo) },
+                label = { Text(stringResource(periodo.rotulo)) },
             )
         }
     }
@@ -306,7 +309,7 @@ fun CartaoDeEvento(evento: EventoResponse, modifier: Modifier = Modifier, onClic
             LinhaComIcone(Icons.Filled.Place, evento.local)
             val preco = textoDoPrecoMinimo(evento.precoMinimo)
             if (preco != null) {
-                Text(preco, style = MaterialTheme.typography.labelLarge, color = LocalPampaCustomColors.current.highlight)
+                Text(textoNaTela(preco), style = MaterialTheme.typography.labelLarge, color = LocalPampaCustomColors.current.highlight)
             }
         }
     }

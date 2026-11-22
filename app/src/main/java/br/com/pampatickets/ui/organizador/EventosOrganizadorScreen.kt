@@ -1,5 +1,8 @@
 package br.com.pampatickets.ui.organizador
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
+import br.com.pampatickets.ui.textoNaTela
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -82,7 +85,7 @@ fun EventosOrganizadorRoute(
             ExtendedFloatingActionButton(
                 onClick = onNovoEvento,
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text("Novo evento") },
+                text = { Text(stringResource(R.string.org_novo_evento)) },
             )
         },
     ) { padding ->
@@ -98,14 +101,14 @@ fun EventosOrganizadorRoute(
                     Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 }
                 state.error != null && state.eventos.isEmpty() -> item {
-                    EstadoVazio(Icons.Filled.Event, "Não foi possível carregar", state.error.orEmpty(), botao = "Tentar de novo", onBotao = vm::refresh)
+                    EstadoVazio(Icons.Filled.Event, stringResource(R.string.org_erro_ao_carregar), state.error?.let { textoNaTela(it) }.orEmpty(), botao = stringResource(R.string.comum_tentar_de_novo), onBotao = vm::refresh)
                 }
                 state.eventos.isEmpty() -> item {
                     EstadoVazio(
                         Icons.Filled.Event,
-                        "Crie seu primeiro evento",
-                        "Cadastre o evento, crie os lotes de ingressos e publique. Tudo por aqui.",
-                        botao = "Novo evento",
+                        stringResource(R.string.org_primeiro_evento),
+                        stringResource(R.string.org_primeiro_evento_dica),
+                        botao = stringResource(R.string.org_novo_evento),
                         onBotao = onNovoEvento,
                     )
                 }
@@ -119,7 +122,7 @@ fun EventosOrganizadorRoute(
                             onFotos = { eventoDaPortaria?.let { onAbrirFotos(it.id) } },
                         )
                     }
-                    item { TituloDaSecao("Todos os eventos") }
+                    item { TituloDaSecao(stringResource(R.string.org_todos_os_eventos)) }
                     items(state.eventos, key = { it.id }) { evento ->
                         CartaoDeEventoDoOrganizador(
                             evento,
@@ -138,7 +141,7 @@ fun EventosOrganizadorRoute(
 private fun Cabecalho() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PampaLogo(altura = 28.dp)
-        Text("Seus eventos", style = MaterialTheme.typography.headlineLarge)
+        Text(stringResource(R.string.org_seus_eventos), style = MaterialTheme.typography.headlineLarge)
     }
 }
 
@@ -147,9 +150,9 @@ private fun Cabecalho() {
 private fun ResumoDosNumeros(eventos: List<EventoResponse>) {
     val resumo = resumirEventos(eventos)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        CartaoDeNumero("${resumo.publicados}", "Publicados", Modifier.weight(1f), destaque = true)
-        CartaoDeNumero("${resumo.rascunhos}", "Rascunhos", Modifier.weight(1f))
-        CartaoDeNumero("${resumo.encerrados}", "Encerrados", Modifier.weight(1f))
+        CartaoDeNumero("${resumo.publicados}", stringResource(R.string.org_publicados), Modifier.weight(1f), destaque = true)
+        CartaoDeNumero("${resumo.rascunhos}", stringResource(R.string.org_rascunhos), Modifier.weight(1f))
+        CartaoDeNumero("${resumo.encerrados}", stringResource(R.string.org_encerrados), Modifier.weight(1f))
     }
 }
 
@@ -165,11 +168,11 @@ private fun EventoDaPortaria(
     onFotos: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        TituloDaSecao("Evento da portaria")
+        TituloDaSecao(stringResource(R.string.org_evento_da_portaria))
         if (evento == null) {
             PampaCard(Modifier.fillMaxWidth()) {
                 Text(
-                    "Toque em \"Usar na portaria\" num evento da lista para ler ingressos e ver o painel.",
+                    stringResource(R.string.org_portaria_dica),
                     Modifier.padding(16.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -185,9 +188,9 @@ private fun EventoDaPortaria(
                 }
             }
             Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Atalho(Icons.Filled.QrCodeScanner, "Scanner", onScanner, Modifier.weight(1f))
-                Atalho(Icons.Filled.BarChart, "Painel", onPainel, Modifier.weight(1f))
-                Atalho(Icons.Filled.PhotoLibrary, "Fotos", onFotos, Modifier.weight(1f))
+                Atalho(Icons.Filled.QrCodeScanner, stringResource(R.string.org_atalho_scanner), onScanner, Modifier.weight(1f))
+                Atalho(Icons.Filled.BarChart, stringResource(R.string.org_atalho_painel), onPainel, Modifier.weight(1f))
+                Atalho(Icons.Filled.PhotoLibrary, stringResource(R.string.org_atalho_fotos), onFotos, Modifier.weight(1f))
             }
         }
     }
@@ -225,15 +228,15 @@ private fun CartaoDeEventoDoOrganizador(
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (naPortaria) {
                 Text(
-                    "✓ Na portaria",
+                    stringResource(R.string.org_na_portaria),
                     Modifier.padding(start = 12.dp).weight(1f),
                     style = MaterialTheme.typography.labelLarge,
                     color = LocalPampaCustomColors.current.textoVerde,
                 )
             } else {
-                TextButton(onUsarNaPortaria, Modifier.weight(1f)) { Text("Usar na portaria") }
+                TextButton(onUsarNaPortaria, Modifier.weight(1f)) { Text(stringResource(R.string.org_usar_na_portaria)) }
             }
-            TextButton(onGerenciar) { Text("Gerenciar") }
+            TextButton(onGerenciar) { Text(stringResource(R.string.org_gerenciar)) }
         }
     }
 }

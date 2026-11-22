@@ -1,5 +1,6 @@
 package br.com.pampatickets.domain
 
+import br.com.pampatickets.R
 import br.com.pampatickets.data.IngressoResponse
 import br.com.pampatickets.data.StatusIngresso
 import java.time.Duration
@@ -25,7 +26,7 @@ data class CompromissoNaAgenda(
     val inicio: Instant,
     val fim: Instant,
     val local: String,
-    val descricao: String,
+    val descricao: Texto,
 )
 
 /**
@@ -43,7 +44,7 @@ fun compromissoDoIngresso(ingresso: IngressoResponse): CompromissoNaAgenda {
         inicio = inicio,
         fim = inicio.plus(DURACAO_PADRAO_NA_AGENDA),
         local = ingresso.eventoLocal,
-        descricao = "Ingresso: ${ingresso.loteNome}. Mostre o QR Code no app PampaTickets na entrada.",
+        descricao = texto(R.string.agenda_descricao_do_compromisso, ingresso.loteNome),
     )
 }
 

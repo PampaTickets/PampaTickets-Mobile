@@ -1,5 +1,8 @@
 package br.com.pampatickets.ui.participante
 
+import br.com.pampatickets.R
+import br.com.pampatickets.domain.texto
+import br.com.pampatickets.domain.Texto
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import br.com.pampatickets.domain.PreferenciaDeTema
@@ -39,7 +42,7 @@ import kotlinx.coroutines.launch
 data class ListaUi<T>(
     val items: List<T> = emptyList(),
     val loading: Boolean = true,
-    val error: String? = null,
+    val error: Texto? = null,
     val offline: Boolean = false,
 )
 
@@ -68,7 +71,7 @@ class CatalogoViewModel(private val catalog: CatalogRepository) : ViewModel() {
                 // para sempre em vez de mostrar "Nenhum evento por aqui".
                 _state.value = _state.value.copy(loading = false)
             } catch (error: ApiException) {
-                _state.value = _state.value.copy(loading = false, error = error.message, offline = error.httpStatus == 0)
+                _state.value = _state.value.copy(loading = false, error = error.texto, offline = error.httpStatus == 0)
             }
         }
     }
@@ -79,7 +82,7 @@ class CatalogoViewModel(private val catalog: CatalogRepository) : ViewModel() {
             try {
                 catalog.loadMore()
             } catch (error: ApiException) {
-                _state.value = _state.value.copy(error = error.message)
+                _state.value = _state.value.copy(error = error.texto)
             }
         }
     }
@@ -90,7 +93,7 @@ data class EventoUi(
     val lotes: List<LoteResponse> = emptyList(),
     val quantidades: Map<String, Int> = emptyMap(),
     val loading: Boolean = true,
-    val error: String? = null,
+    val error: Texto? = null,
 )
 
 class EventoViewModel(private val catalog: CatalogRepository, private val eventoId: String) : ViewModel() {
@@ -107,7 +110,7 @@ class EventoViewModel(private val catalog: CatalogRepository, private val evento
                 val lotes = catalog.lotes(eventoId)
                 _state.value = EventoUi(evento = evento, lotes = lotes, loading = false)
             } catch (error: ApiException) {
-                _state.value = EventoUi(loading = false, error = error.message)
+                _state.value = EventoUi(loading = false, error = error.texto)
             }
         }
     }
@@ -138,7 +141,7 @@ data class CheckoutUi(
     val metodo: MetodoPagamento = MetodoPagamento.PIX,
     val loading: Boolean = true,
     val submitting: Boolean = false,
-    val error: String? = null,
+    val error: Texto? = null,
     val compradorNome: String = "",
     val compradorDocumento: String = "",
 )
@@ -170,7 +173,7 @@ class CheckoutViewModel(
                     loading = false,
                 )
             } catch (error: ApiException) {
-                _state.value = _state.value.copy(loading = false, error = error.message)
+                _state.value = _state.value.copy(loading = false, error = error.texto)
             }
         }
     }
@@ -200,7 +203,7 @@ class CheckoutViewModel(
                 val cupom = catalog.validarCupom(eventoId, codigo, base)
                 _state.value = _state.value.copy(cupom = cupom, submitting = false)
             } catch (error: ApiException) {
-                _state.value = _state.value.copy(submitting = false, error = error.message, cupom = null)
+                _state.value = _state.value.copy(submitting = false, error = error.texto, cupom = null)
             }
         }
     }
@@ -223,7 +226,7 @@ class CheckoutViewModel(
                 _state.value = _state.value.copy(submitting = false)
                 onCriado(criado.pedido.id)
             } catch (error: ApiException) {
-                _state.value = _state.value.copy(submitting = false, error = error.message)
+                _state.value = _state.value.copy(submitting = false, error = error.texto)
             }
         }
     }
@@ -232,7 +235,7 @@ class CheckoutViewModel(
 data class PagamentoUi(
     val criado: PedidoCriadoResponse? = null,
     val status: PagamentoStatusResponse? = null,
-    val error: String? = null,
+    val error: Texto? = null,
 )
 
 class PagamentoViewModel(
@@ -256,7 +259,7 @@ class PagamentoViewModel(
                     }
                     if (status.statusPagamento != StatusPagamento.AGUARDANDO) break
                 } catch (error: ApiException) {
-                    _state.value = _state.value.copy(error = error.message)
+                    _state.value = _state.value.copy(error = error.texto)
                     if (error.httpStatus != 0) break
                 }
                 delay(3_000)
@@ -274,12 +277,12 @@ class IngressosViewModel(
     val items: StateFlow<List<IngressoResponse>> = _items
     private val _loading = MutableStateFlow(true)
     val loading: StateFlow<Boolean> = _loading
-    private val _error = MutableStateFlow<String?>(null)
-    val error: StateFlow<String?> = _error
+    private val _error = MutableStateFlow<Texto?>(null)
+    val error: StateFlow<Texto?> = _error
     private val _pedido = MutableStateFlow<PedidoResponse?>(null)
     val pedido: StateFlow<PedidoResponse?> = _pedido
-    private val _refundMessage = MutableStateFlow<String?>(null)
-    val refundMessage: StateFlow<String?> = _refundMessage
+    private val _refundMessage = MutableStateFlow<Texto?>(null)
+    val refundMessage: StateFlow<Texto?> = _refundMessage
 
     init {
         viewModelScope.launch {
@@ -300,7 +303,7 @@ class IngressosViewModel(
                 tickets.refresh()
                 _error.value = null
             } catch (error: ApiException) {
-                _error.value = if (_items.value.isEmpty()) error.message else null
+                _error.value = if (_items.value.isEmpty()) error.texto else null
             } finally {
                 _loading.value = false
             }
@@ -321,11 +324,11 @@ class IngressosViewModel(
         viewModelScope.launch {
             try {
                 orders.reembolsar(pedidoId, motivo)
-                _refundMessage.value = "Reembolso solicitado."
+                _refundMessage.value = texto(R.string.ingresso_reembolso_solicitado_aviso)
                 tickets.refresh()
                 carregarPedido(pedidoId)
             } catch (error: ApiException) {
-                _refundMessage.value = error.message
+                _refundMessage.value = error.texto
             }
         }
     }
@@ -345,7 +348,7 @@ class PerfilViewModel(
 ) : ViewModel() {
     private val _usuario = MutableStateFlow(session.usuario.value)
     val usuario = _usuario
-    private val _error = MutableStateFlow<String?>(null)
+    private val _error = MutableStateFlow<Texto?>(null)
     val error = _error
 
     init {
@@ -353,7 +356,7 @@ class PerfilViewModel(
             try {
                 _usuario.value = auth.me()
             } catch (error: ApiException) {
-                if (_usuario.value == null) _error.value = error.message
+                if (_usuario.value == null) _error.value = error.texto
             }
         }
     }

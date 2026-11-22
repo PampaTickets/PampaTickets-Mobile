@@ -12,11 +12,6 @@ import java.util.Locale
 
 private val ptBr = Locale("pt", "BR")
 
-fun formatarReais(valor: Double): String {
-    if (valor == 0.0) return "Grátis"
-    return NumberFormat.getCurrencyInstance(ptBr).format(valor)
-}
-
 fun formatarReaisSempre(valor: Double): String =
     NumberFormat.getCurrencyInstance(ptBr).format(valor)
 

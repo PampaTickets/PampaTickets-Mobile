@@ -1,5 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!--
+    Cores do app (tarefa I12), copiadas dos tokens do site (PampaTickets-Frontend/src/index.css).
+    Regra do visual: "a plataforma é noite, a foto é luz". A interface usa verdes profundos
+    e cinzas puxados para o verde; a cor forte fica para o verde da marca e para o dourado.
+    O comentário ao lado de cada cor é o nome do token no site.
+    O tema do app (ui/theme/Theme.kt) monta as cores do Material a partir destas.
+    -->
+
     <!-- Cor do miolo do ícone da marca (brand-src/icon-app.png da landing) -->
     <color name="ic_launcher_background">#090909</color>
+
+    <!-- Tema escuro (padrão) -->
+    <color name="escuro_fundo">#070D0A</color>  <!-- token pt-bg -->
+    <color name="escuro_noite">#050A08</color>  <!-- token pt-night -->
+    <color name="escuro_superficie">#0B130F</color>  <!-- token pt-surface -->
+    <color name="escuro_cartao">#0F1813</color>  <!-- token pt-bg-card -->
+    <color name="escuro_cartao_destaque">#172219</color>  <!-- token pt-bg-card-2 -->
+    <color name="escuro_borda">#223027</color>  <!-- token pt-border -->
+    <color name="escuro_texto">#EEF4EF</color>  <!-- token pt-text -->
+    <color name="escuro_texto_secundario">#A5B5AA</color>  <!-- token pt-text-dim -->
+    <color name="escuro_verde">#61B600</color>  <!-- token pt-accent (verde vivo da logo) -->
+    <color name="escuro_texto_sobre_verde">#0B0F0E</color>  <!-- token pt-accent-on -->
+    <color name="escuro_verde_suave">#234500</color>  <!-- token pt-brand-900 -->
+    <color name="escuro_texto_sobre_verde_suave">#E3F6C4</color>  <!-- token pt-brand-100 -->
+    <color name="escuro_texto_verde">#A6E04A</color>  <!-- token pt-accent-text (verde para texto) -->
+    <color name="escuro_fundo_verde_transparente">#2672C206</color>  <!-- token pt-accent-soft -->
+    <color name="escuro_dourado">#F6C443</color>  <!-- token pt-sun -->
+    <color name="escuro_erro">#FB7185</color>  <!-- token pt-danger -->
+    <color name="escuro_fundo_erro">#3B1219</color>
+    <color name="escuro_texto_erro">#FECDD3</color>  <!-- token pt-danger-text-strong -->
+    <color name="escuro_sucesso">#86EFAC</color>  <!-- token pt-success -->
+
+    <!-- Tema claro -->
+    <color name="claro_fundo">#F4F6F0</color>  <!-- token pt-bg (papel esverdeado, sem branco puro) -->
+    <color name="claro_superficie">#EBEEE5</color>  <!-- token pt-surface -->
+    <color name="claro_cartao">#FCFDF9</color>  <!-- token pt-bg-card -->
+    <color name="claro_cartao_destaque">#E2E6DA</color>  <!-- token pt-bg-card-2 -->
+    <color name="claro_borda">#D5DBCC</color>  <!-- token pt-border -->
+    <color name="claro_texto">#0E1410</color>  <!-- token pt-text -->
+    <color name="claro_texto_secundario">#46524A</color>  <!-- token pt-text-dim -->
+    <color name="claro_verde">#0D5C4C</color>  <!-- token pt-accent (verde-petróleo) -->
+    <color name="claro_texto_sobre_verde">#FFFFFF</color>  <!-- token pt-accent-on -->
+    <color name="claro_verde_suave">#ECF6F3</color>  <!-- token pt-brand-50 -->
+    <color name="claro_texto_sobre_verde_suave">#062C25</color>  <!-- token pt-brand-900 -->
+    <color name="claro_texto_verde">#0A4A3D</color>  <!-- token pt-accent-text -->
+    <color name="claro_dourado">#8A5A00</color>  <!-- token pt-sun (versão escura, legível como texto) -->
+    <color name="claro_erro">#BE123C</color>  <!-- token pt-danger -->
+    <color name="claro_fundo_erro">#FFF1F2</color>  <!-- token pt-danger-bg -->
+    <color name="claro_texto_erro">#9F1239</color>  <!-- token pt-danger-text-strong -->
+    <color name="claro_sucesso">#15803D</color>  <!-- token pt-success -->
+
+    <!-- Scanner (resultado do check-in, igual nos dois temas) -->
+    <color name="scanner_fundo_aceito">#234500</color>
+    <color name="scanner_fundo_recusado">#4C0519</color>
+    <color name="qr_fundo">#FFFFFF</color>
+    <color name="qr_codigo">#0C140A</color>
 </resources>

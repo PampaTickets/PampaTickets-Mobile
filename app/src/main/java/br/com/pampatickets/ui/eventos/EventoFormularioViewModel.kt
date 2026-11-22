@@ -1,5 +1,6 @@
 package br.com.pampatickets.ui.eventos
 
+import br.com.pampatickets.domain.Texto
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.pampatickets.data.ApiException
@@ -28,7 +29,7 @@ data class EventoFormularioUi(
     val campos: CamposDoEvento = CamposDoEvento(),
     val carregando: Boolean = false,
     val salvando: Boolean = false,
-    val erro: String? = null,
+    val erro: Texto? = null,
     val eventoSalvoId: String? = null,
     val sugestoesDeEndereco: List<SugestaoDeEndereco> = emptyList(),
     val buscandoEndereco: Boolean = false,
@@ -64,7 +65,7 @@ class EventoFormularioViewModel(
                 val evento = gestaoEventos.evento(id)
                 _state.value = _state.value.copy(campos = camposDoEvento(evento), carregando = false)
             } catch (erro: ApiException) {
-                _state.value = _state.value.copy(carregando = false, erro = erro.message)
+                _state.value = _state.value.copy(carregando = false, erro = erro.texto)
             }
         }
     }
@@ -131,7 +132,7 @@ class EventoFormularioViewModel(
                 }
                 _state.value = _state.value.copy(salvando = false, eventoSalvoId = eventoSalvo.id)
             } catch (erro: ApiException) {
-                _state.value = _state.value.copy(salvando = false, erro = erro.message)
+                _state.value = _state.value.copy(salvando = false, erro = erro.texto)
             }
         }
     }

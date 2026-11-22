@@ -67,11 +67,15 @@ fun capaDoEvento(id: String): List<Long> {
     return capas[indice]
 }
 
-fun apiDetail(raw: String?): String {
-    if (raw.isNullOrBlank()) return "Não foi possível concluir."
+/**
+ * Tira a mensagem de erro da resposta do backend (campo "detail").
+ * Devolve `null` quando não há mensagem; aí o app usa a dele (`erro_generico`).
+ */
+fun apiDetail(raw: String?): String? {
+    if (raw.isNullOrBlank()) return null
     val detailKey = "\"detail\""
     val keyAt = raw.indexOf(detailKey)
-    if (keyAt < 0) return "Não foi possível concluir."
+    if (keyAt < 0) return null
     val after = raw.substring(keyAt + detailKey.length).dropWhile { it.isWhitespace() || it == ':' }
     if (after.startsWith("\"")) {
         val body = after.drop(1)
@@ -80,5 +84,5 @@ fun apiDetail(raw: String?): String {
     }
     val messages = Regex("\"msg\"\\s*:\\s*\"([^\"]*)\"").findAll(raw).map { it.groupValues[1] }.toList()
     if (messages.isNotEmpty()) return messages.joinToString("\n")
-    return "Não foi possível concluir."
+    return null
 }

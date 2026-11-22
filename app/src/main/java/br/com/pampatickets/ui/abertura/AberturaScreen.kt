@@ -1,5 +1,7 @@
 package br.com.pampatickets.ui.abertura
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -48,7 +50,7 @@ fun AberturaScreen() {
         ) {
             PampaLogo(altura = 56.dp)
             Text(
-                "Ingressos e fotos do seu evento, no mesmo lugar.",
+                stringResource(R.string.abertura_slogan),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -1,5 +1,7 @@
 package br.com.pampatickets.ui.eventos
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -106,7 +108,7 @@ private fun CampoQueAbreSeletor(rotulo: String, texto: String, onClick: () -> Un
             onValueChange = {},
             readOnly = true,
             label = { Text(rotulo) },
-            placeholder = { Text("Toque para escolher") },
+            placeholder = { Text(stringResource(R.string.comum_toque_para_escolher)) },
             trailingIcon = { Icon(Icons.Filled.CalendarMonth, contentDescription = null) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -128,9 +130,9 @@ private fun SeletorDeDia(diaInicial: LocalDate?, onCancelar: () -> Unit, onEscol
             TextButton(
                 onClick = { if (diaTocado != null) onEscolher(diaDoCalendario(diaTocado)) },
                 enabled = diaTocado != null,
-            ) { Text("Próximo") }
+            ) { Text(stringResource(R.string.comum_proximo)) }
         },
-        dismissButton = { TextButton(onCancelar) { Text("Cancelar") } },
+        dismissButton = { TextButton(onCancelar) { Text(stringResource(R.string.comum_cancelar)) } },
     ) {
         DatePicker(estado)
     }
@@ -147,9 +149,9 @@ private fun SeletorDeHora(horaInicial: LocalTime?, onCancelar: () -> Unit, onEsc
     )
     AlertDialog(
         onDismissRequest = onCancelar,
-        title = { Text("Horário") },
+        title = { Text(stringResource(R.string.form_horario)) },
         text = { TimePicker(estado) },
-        confirmButton = { TextButton({ onEscolher(estado.hour, estado.minute) }) { Text("OK") } },
-        dismissButton = { TextButton(onCancelar) { Text("Cancelar") } },
+        confirmButton = { TextButton({ onEscolher(estado.hour, estado.minute) }) { Text(stringResource(R.string.comum_ok)) } },
+        dismissButton = { TextButton(onCancelar) { Text(stringResource(R.string.comum_cancelar)) } },
     )
 }

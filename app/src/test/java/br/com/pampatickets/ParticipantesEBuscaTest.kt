@@ -13,7 +13,6 @@ import br.com.pampatickets.domain.filtrarParticipantes
 import br.com.pampatickets.domain.fracaoVendida
 import br.com.pampatickets.domain.problemaNaCortesia
 import br.com.pampatickets.domain.resumirParticipantes
-import br.com.pampatickets.domain.textoDaQuantidadeDeEventos
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -93,10 +92,5 @@ class ParticipantesEBuscaTest {
         assertEquals(listOf("2", "3", "1"), buscarEventos(eventos, "", null, OrdemDaBusca.Nome).map { it.id })
         assertEquals(listOf("2"), buscarEventos(eventos, "", "Porto Alegre", OrdemDaBusca.Data).map { it.id })
         assertEquals(listOf("1"), buscarEventos(eventos, "rodeio", null, OrdemDaBusca.Data).map { it.id })
-    }
-
-    @Test fun textoDaQuantidadeDoCarrossel() {
-        assertEquals("1 evento", textoDaQuantidadeDeEventos(1))
-        assertEquals("10 eventos", textoDaQuantidadeDeEventos(10))
     }
 }

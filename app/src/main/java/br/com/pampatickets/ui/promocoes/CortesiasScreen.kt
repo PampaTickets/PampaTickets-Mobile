@@ -1,5 +1,10 @@
 package br.com.pampatickets.ui.promocoes
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
+import androidx.compose.ui.res.pluralStringResource
+import br.com.pampatickets.ui.textoNaTela
+import br.com.pampatickets.domain.Texto
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,13 +81,13 @@ fun CortesiasRoute(container: AppContainer, eventoId: String, onVoltar: () -> Un
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Cortesias") }, navigationIcon = { BotaoVoltar(onVoltar) }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.cortesias_titulo)) }, navigationIcon = { BotaoVoltar(onVoltar) }) },
         floatingActionButton = {
             if (!state.carregando && state.erroAoCarregar == null) {
                 ExtendedFloatingActionButton(
                     onClick = { formularioAberto = true },
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                    text = { Text("Emitir cortesia") },
+                    text = { Text(stringResource(R.string.cortesias_emitir)) },
                 )
             }
         },
@@ -92,8 +97,8 @@ fun CortesiasRoute(container: AppContainer, eventoId: String, onVoltar: () -> Un
                 if (state.cortesias.isEmpty()) {
                     EstadoVazio(
                         icone = Icons.Filled.CardGiftcard,
-                        titulo = "Nenhuma cortesia emitida",
-                        texto = "Dê ingressos para convidados, imprensa ou patrocinadores. A pessoa precisa ter conta no PampaTickets.",
+                        titulo = stringResource(R.string.cortesias_nenhuma),
+                        texto = stringResource(R.string.cortesias_nenhuma_dica),
                     )
                 } else {
                     ListaDeCortesias(state, onCancelar = { cortesiaParaCancelar = it })
@@ -118,9 +123,9 @@ fun CortesiasRoute(container: AppContainer, eventoId: String, onVoltar: () -> Un
     val cortesia = cortesiaParaCancelar
     if (cortesia != null) {
         DialogoDeConfirmacao(
-            titulo = "Cancelar a cortesia de ${cortesia.beneficiadoNome}?",
-            texto = "O ingresso dessa pessoa deixa de valer na portaria.",
-            textoDoBotao = "Cancelar cortesia",
+            titulo = stringResource(R.string.cortesias_cancelar_pergunta, cortesia.beneficiadoNome),
+            texto = stringResource(R.string.cortesias_cancelar_texto),
+            textoDoBotao = stringResource(R.string.cortesias_cancelar),
             onConfirmar = {
                 vm.cancelar(cortesia)
                 cortesiaParaCancelar = null
@@ -138,13 +143,13 @@ private fun ListaDeCortesias(state: CortesiasUi, onCancelar: (CortesiaResponse) 
     ) {
         item {
             Text(
-                if (state.cortesias.size == 1) "1 cortesia emitida" else "${state.cortesias.size} cortesias emitidas",
+                pluralStringResource(R.plurals.quantidade_de_cortesias, state.cortesias.size, state.cortesias.size),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         state.erroDaAcao?.let { erro ->
-            item { Text(erro, color = MaterialTheme.colorScheme.error) }
+            item { Text(textoNaTela(erro), color = MaterialTheme.colorScheme.error) }
         }
         items(state.cortesias, key = { it.id }) { cortesia ->
             CartaoDaCortesia(cortesia) { onCancelar(cortesia) }
@@ -161,12 +166,12 @@ private fun CartaoDaCortesia(cortesia: CortesiaResponse, onCancelar: () -> Unit)
                 Text(cortesia.beneficiadoNome, style = MaterialTheme.typography.titleMedium)
                 Text(cortesia.beneficiadoEmail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
-                    "${cortesia.loteNome} · ${formatarDataHora(cortesia.emitidaEm)}",
+                    stringResource(R.string.cortesias_lote_e_data, cortesia.loteNome, formatarDataHora(cortesia.emitidaEm)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            IconButton(onCancelar) { Icon(Icons.Filled.Close, contentDescription = "Cancelar cortesia") }
+            IconButton(onCancelar) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.cortesias_cancelar)) }
         }
     }
 }
@@ -180,7 +185,7 @@ private fun CartaoDaCortesia(cortesia: CortesiaResponse, onCancelar: () -> Unit)
 private fun FormularioDeCortesia(
     lotes: List<LoteResponse>,
     emitindo: Boolean,
-    erro: String?,
+    erro: Texto?,
     onEmitir: (loteId: String?, email: String, motivo: String) -> Unit,
     onFechar: () -> Unit,
 ) {
@@ -194,12 +199,12 @@ private fun FormularioDeCortesia(
             Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Emitir cortesia", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.cortesias_emitir), style = MaterialTheme.typography.titleLarge)
             if (lotes.isEmpty()) {
-                Text("O evento não tem lote ativo. Crie ou ative um lote na tela do evento.", color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.cortesias_sem_lote_ativo), color = MaterialTheme.colorScheme.error)
                 return@Column
             }
-            Text("De qual lote", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.cortesias_de_qual_lote), style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 lotes.forEach { lote ->
                     FilterChip(selected = lote.id == loteEscolhido, onClick = { loteEscolhido = lote.id }, label = { Text(lote.nome) })
@@ -208,8 +213,8 @@ private fun FormularioDeCortesia(
             OutlinedTextField(
                 email,
                 { email = it },
-                label = { Text("E-mail de quem ganha") },
-                supportingText = { Text("Precisa ser o e-mail da conta da pessoa no PampaTickets.") },
+                label = { Text(stringResource(R.string.cortesias_email)) },
+                supportingText = { Text(stringResource(R.string.cortesias_email_ajuda)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 modifier = Modifier.fillMaxWidth(),
@@ -217,13 +222,13 @@ private fun FormularioDeCortesia(
             OutlinedTextField(
                 motivo,
                 { motivo = it.take(500) },
-                label = { Text("Motivo (opcional)") },
-                placeholder = { Text("Ex.: patrocinador") },
+                label = { Text(stringResource(R.string.cortesias_motivo)) },
+                placeholder = { Text(stringResource(R.string.cortesias_motivo_dica)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
-            erro?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            PampaButton("Emitir cortesia", { onEmitir(loteEscolhido, email, motivo) }, loading = emitindo)
+            erro?.let { Text(textoNaTela(it), color = MaterialTheme.colorScheme.error) }
+            PampaButton(stringResource(R.string.cortesias_emitir), { onEmitir(loteEscolhido, email, motivo) }, loading = emitindo)
         }
     }
 }

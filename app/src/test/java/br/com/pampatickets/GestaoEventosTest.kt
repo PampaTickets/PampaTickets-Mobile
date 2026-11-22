@@ -1,5 +1,7 @@
 package br.com.pampatickets
 
+import br.com.pampatickets.R
+import br.com.pampatickets.domain.texto
 import br.com.pampatickets.data.StatusEvento
 import br.com.pampatickets.data.TipoLote
 import br.com.pampatickets.domain.CamposDoEvento
@@ -99,15 +101,15 @@ class GestaoEventosTest {
 
     @Test fun eventoComProblemas() {
         assertEquals(
-            "O nome precisa ter de 3 a 255 caracteres.",
+            texto(R.string.erro_evento_nome),
             problemaNoEvento(eventoValido.copy(nome = "ab"), brasilia),
         )
         assertEquals(
-            "Data de início inválida. Use dia/mês/ano hora:minuto.",
+            texto(R.string.erro_evento_inicio),
             problemaNoEvento(eventoValido.copy(inicio = "31/12"), brasilia),
         )
         assertEquals(
-            "O fim do evento precisa ser depois do início.",
+            texto(R.string.erro_evento_fim_antes),
             problemaNoEvento(eventoValido.copy(fim = "31/12/2026 19:00"), brasilia),
         )
     }
@@ -128,15 +130,15 @@ class GestaoEventosTest {
 
     @Test fun loteComProblemas() {
         assertEquals(
-            "Preço inválido. Use 0 para ingresso grátis.",
+            texto(R.string.erro_lote_preco),
             problemaNoLote(loteValido.copy(preco = "-1"), brasilia),
         )
         assertEquals(
-            "A quantidade precisa ser de pelo menos 1 ingresso.",
+            texto(R.string.erro_lote_quantidade),
             problemaNoLote(loteValido.copy(quantidade = "0"), brasilia),
         )
         assertEquals(
-            "O fim das vendas precisa ser depois do início.",
+            texto(R.string.erro_lote_fim_antes),
             problemaNoLote(loteValido.copy(fimVenda = "01/12/2026 00:00"), brasilia),
         )
     }

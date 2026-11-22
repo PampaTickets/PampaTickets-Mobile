@@ -1,12 +1,14 @@
 package br.com.pampatickets.domain
 
+import androidx.annotation.StringRes
+import br.com.pampatickets.R
 import br.com.pampatickets.data.EventoResponse
 
 // Regras da aba Buscar do participante (tarefa I9): texto, cidade e ordem,
 // como os filtros da busca do site.
 
 /** Ordens da lista de resultados. */
-enum class OrdemDaBusca(val rotulo: String) { Data("Data"), Nome("Nome") }
+enum class OrdemDaBusca(@StringRes val rotulo: Int) { Data(R.string.ordem_data), Nome(R.string.ordem_nome) }
 
 /**
  * Cidade do evento: o último trecho do local depois da vírgula, igual ao site

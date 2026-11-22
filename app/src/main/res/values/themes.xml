@@ -1,7 +1,8 @@
 <resources>
+    <!-- Tema da janela do Android (antes de o Compose desenhar a tela). As cores vêm de colors.xml (tarefa I12); o resto do visual fica em ui/theme/Theme.kt. -->
     <style name="Theme.PampaTickets" parent="android:Theme.Material.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowBackground">#070D0A</item>
+        <item name="android:windowBackground">@color/escuro_fundo</item>
     </style>
 </resources>

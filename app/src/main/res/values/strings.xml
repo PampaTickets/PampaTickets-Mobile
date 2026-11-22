@@ -1,3 +1,485 @@
 <resources>
+    <!--
+    Todos os textos do app (tarefa I12). As telas usam stringResource(R.string.nome)
+    em vez de escrever a frase no código. Para traduzir o app, crie a pasta
+    res/values-en (inglês), values-es (espanhol)... com um strings.xml que tenha
+    os MESMOS nomes e as frases traduzidas. O Android escolhe sozinho pelo idioma
+    do aparelho; sem tradução, usa este arquivo (português).
+
+    Organização: cada seção começa com um comentário dizendo a tela. Os nomes
+    começam pelo lugar onde o texto aparece: comum_, erro_, status_, inicio_,
+    evento_, checkout_, ingresso_, auth_, org_, painel_, scanner_, gerenciar_,
+    cupons_, cortesias_, participantes_, fotos_, agenda_...
+
+    %1$s e %2$d marcam onde entra um valor (texto e número), na ordem.
+    Os <plurals> mudam a frase pela quantidade ("1 evento" / "2 eventos").
+    -->
     <string name="app_name">PampaTickets</string>
+
+    <!-- Comum: palavras usadas em várias telas -->
+    <string name="comum_gratis">Grátis</string>
+    <string name="comum_voltar">Voltar</string>
+    <string name="comum_cancelar">Cancelar</string>
+    <string name="comum_tentar_de_novo">Tentar de novo</string>
+    <string name="comum_continuar">Continuar</string>
+    <string name="comum_salvar_alteracoes">Salvar alterações</string>
+    <string name="comum_excluir">Excluir</string>
+    <string name="comum_editar">Editar</string>
+    <string name="comum_ok">OK</string>
+    <string name="comum_proximo">Próximo</string>
+    <string name="comum_agora_nao">Agora não</string>
+    <string name="comum_confirmar">Confirmar</string>
+    <string name="comum_atualizar">Atualizar</string>
+    <string name="comum_limpar_busca">Limpar busca</string>
+    <string name="comum_email">E-mail</string>
+    <string name="comum_documento">Documento</string>
+    <string name="comum_celular">Celular</string>
+    <string name="comum_toque_para_escolher">Toque para escolher</string>
+
+    <!-- Erros do app (os erros do servidor chegam prontos do backend) -->
+    <string name="erro_sem_conexao">Sem conexão.</string>
+    <string name="erro_resposta_inesperada">Resposta inesperada do servidor.</string>
+    <string name="erro_generico">Não foi possível concluir.</string>
+    <string name="erro_ler_foto">Não foi possível ler a foto escolhida.</string>
+    <string name="erro_abrir_pdf">Não foi possível abrir o PDF.</string>
+    <string name="erro_lote_nao_encontrado">Lote não encontrado.</string>
+    <string name="erro_cupom_nao_encontrado">Cupom não encontrado.</string>
+
+    <!-- Selos de status (ingresso, evento, pedido, cupom, lote) -->
+    <string name="status_ativo">Ativo</string>
+    <string name="status_utilizado">Utilizado</string>
+    <string name="status_cancelado">Cancelado</string>
+    <string name="status_rascunho">Rascunho</string>
+    <string name="status_publicado">Publicado</string>
+    <string name="status_encerrado">Encerrado</string>
+    <string name="status_pendente">Pendente</string>
+    <string name="status_pago">Pago</string>
+    <string name="status_reembolsado">Reembolsado</string>
+    <string name="status_desligado">Desligado</string>
+    <string name="status_vencido">Vencido</string>
+    <string name="status_esgotado">Esgotado</string>
+    <string name="status_organizador">Organizador</string>
+    <string name="status_participante">Participante</string>
+
+    <!-- Validação dos formulários de evento e de lote -->
+    <string name="erro_evento_nome">O nome precisa ter de 3 a 255 caracteres.</string>
+    <string name="erro_evento_local">O local precisa ter de 3 a 500 caracteres.</string>
+    <string name="erro_evento_endereco">O endereço pode ter no máximo 500 caracteres.</string>
+    <string name="erro_evento_inicio">Data de início inválida. Use dia/mês/ano hora:minuto.</string>
+    <string name="erro_evento_fim">Data de fim inválida. Use dia/mês/ano hora:minuto.</string>
+    <string name="erro_evento_fim_antes">O fim do evento precisa ser depois do início.</string>
+    <string name="erro_lote_nome">O nome do lote precisa ter de 2 a 255 caracteres.</string>
+    <string name="erro_lote_preco">Preço inválido. Use 0 para ingresso grátis.</string>
+    <string name="erro_lote_quantidade">A quantidade precisa ser de pelo menos 1 ingresso.</string>
+    <string name="erro_lote_inicio_vendas">Início das vendas inválido. Use dia/mês/ano hora:minuto.</string>
+    <string name="erro_lote_fim_vendas">Fim das vendas inválido. Use dia/mês/ano hora:minuto.</string>
+    <string name="erro_lote_fim_antes">O fim das vendas precisa ser depois do início.</string>
+    <string name="tipo_lote_inteira">Inteira</string>
+    <string name="tipo_lote_meia">Meia</string>
+    <string name="tipo_lote_promocional">Promocional</string>
+
+    <!-- Validação dos cupons e das cortesias -->
+    <string name="erro_cupom_codigo">O código precisa ter de 3 a 50 caracteres.</string>
+    <string name="erro_cupom_valor">O desconto precisa ser maior que zero.</string>
+    <string name="erro_cupom_porcentagem">O desconto em porcentagem vai até 100%.</string>
+    <string name="erro_cupom_limite">O limite de usos precisa ser de pelo menos 1, ou fique vazio.</string>
+    <string name="erro_cupom_validade">Escolha até quando o cupom vale.</string>
+    <string name="tipo_desconto_porcentagem">Porcentagem</string>
+    <string name="tipo_desconto_valor">Valor em R$</string>
+    <string name="erro_cortesia_lote">Escolha de qual lote sai a cortesia.</string>
+    <string name="erro_cortesia_email">Digite um e-mail válido, como nome@exemplo.com.</string>
+
+    <!-- Validação das fotos -->
+    <string name="erro_foto_formato">Formato não aceito. Envie fotos em JPEG, PNG ou WebP.</string>
+    <string name="erro_foto_tamanho">Cada foto pode ter no máximo %1$d MB.</string>
+
+    <!-- Vitrine: filtros, saudação e preço nos cartões -->
+    <string name="periodo_todos">Todos</string>
+    <string name="periodo_hoje">Hoje</string>
+    <string name="periodo_proximos_7_dias">Próximos 7 dias</string>
+    <string name="periodo_este_mes">Este mês</string>
+    <string name="ordem_data">Data</string>
+    <string name="ordem_nome">Nome</string>
+    <string name="saudacao_sem_nome">Seu próximo evento está aqui!</string>
+    <string name="saudacao_com_nome">Ei, %1$s, seu próximo evento está aqui!</string>
+    <string name="preco_a_partir_de">A partir de %1$s</string>
+    <plurals name="quantidade_de_eventos">
+        <item quantity="one">%1$d evento</item>
+        <item quantity="other">%1$d eventos</item>
+    </plurals>
+    <plurals name="quantidade_de_usos">
+        <item quantity="one">%1$d uso</item>
+        <item quantity="other">%1$d usos</item>
+    </plurals>
+
+    <!-- Agenda do celular -->
+    <string name="agenda_descricao_do_compromisso">Ingresso: %1$s. Mostre o QR Code no app PampaTickets na entrada.</string>
+
+    <!-- Mensagens dos ViewModels -->
+    <string name="ingresso_reembolso_solicitado_aviso">Reembolso solicitado.</string>
+
+    <!-- Componentes compartilhados -->
+    <string name="comum_marca">PampaTickets</string>
+    <string name="comum_capa_do_evento">Capa do evento</string>
+    <string name="comum_total">Total</string>
+
+    <!-- Tela Início (participante) -->
+    <string name="inicio_proximos_eventos">Próximos eventos</string>
+    <string name="inicio_erro_ao_carregar">Não foi possível carregar</string>
+    <string name="inicio_nenhum_evento">Nenhum evento por aqui</string>
+    <string name="inicio_nenhum_evento_dica">Tente outro período ou volte mais tarde.</string>
+    <string name="inicio_carregar_mais">Carregar mais eventos</string>
+    <string name="inicio_entrar">Entrar</string>
+    <string name="inicio_em_destaque">Em destaque</string>
+
+    <!-- Aba Ingressos (lista) -->
+    <string name="ingressos_titulo">Ingressos</string>
+    <string name="ingressos_aba_ativos">Ativos</string>
+    <string name="ingressos_aba_encerrados">Encerrados</string>
+    <string name="ingressos_erro_ao_carregar">Não foi possível carregar</string>
+    <string name="ingressos_nenhum_ativo">Nenhum ingresso ativo</string>
+    <string name="ingressos_nenhum_ativo_dica">Que tal procurar seu próximo evento?</string>
+    <string name="ingressos_encontrar_eventos">Encontrar eventos</string>
+    <string name="ingressos_nada_encerrado">Nada por aqui ainda</string>
+    <string name="ingressos_nada_encerrado_dica">Os ingressos usados e de eventos que já passaram aparecem nesta aba.</string>
+    <string name="ingressos_ola">Olá, %1$s</string>
+    <string name="ingressos_ver_perfil">Ver perfil</string>
+    <string name="ingressos_ver_qr">Ver QR Code</string>
+
+    <!-- Detalhe do ingresso -->
+    <string name="ingresso_titulo">Ingresso</string>
+    <string name="ingresso_nao_encontrado">Ingresso não encontrado</string>
+    <string name="ingresso_nao_encontrado_dica">Ele ainda não chegou neste aparelho. Volte e puxe a lista para atualizar.</string>
+    <string name="ingresso_pedido">Pedido: %1$s</string>
+    <string name="ingresso_reembolso_solicitado">Reembolso solicitado. O valor volta pelo mesmo meio de pagamento.</string>
+    <string name="ingresso_solicitar_reembolso">Solicitar reembolso</string>
+    <string name="ingresso_data_e_hora">%1$s · %2$s</string>
+    <string name="ingresso_mostre_na_entrada">Mostre este código na entrada. Ele fica salvo no aparelho e abre mesmo sem internet.</string>
+    <string name="ingresso_qr">QR Code do ingresso</string>
+    <string name="ingresso_ja_usado">Este ingresso já foi usado na entrada.</string>
+    <string name="ingresso_cancelado">Este ingresso foi cancelado e não vale mais na entrada.</string>
+    <string name="ingresso_pdf">Ingresso em PDF</string>
+    <string name="ingresso_pdf_gerando">Sendo gerado. Volte em instantes.</string>
+    <string name="ingresso_toque_para_baixar">Toque para baixar</string>
+    <string name="ingresso_adicionar_agenda">Adicionar à agenda</string>
+    <string name="ingresso_adicionar_agenda_dica">Abre a agenda do celular com o evento preenchido</string>
+    <string name="ingresso_certificado">Certificado de participação</string>
+    <string name="ingresso_certificado_depois">Liberado depois do check-in</string>
+    <string name="ingresso_reembolso_aviso">O reembolso vale para o pedido inteiro: todos os ingressos dessa compra deixam de valer.</string>
+    <string name="ingresso_motivo_opcional">Motivo (opcional)</string>
+    <string name="ingresso_confirmar_reembolso">Confirmar reembolso</string>
+
+    <!-- Checkout (finalizar compra) -->
+    <string name="checkout_titulo">Finalizar compra</string>
+    <string name="checkout_pagar">Pagar</string>
+    <string name="checkout_como_pagar">Como você quer pagar?</string>
+    <string name="checkout_seu_pedido">Seu pedido</string>
+    <string name="checkout_item">%1$d× %2$s</string>
+    <string name="checkout_subtotal">Subtotal</string>
+    <string name="checkout_cupom">Cupom %1$s</string>
+    <string name="checkout_desconto">- %1$s</string>
+    <string name="checkout_comprador">Comprador</string>
+    <string name="checkout_cupom_de_desconto">Cupom de desconto</string>
+    <string name="checkout_aplicar">Aplicar</string>
+    <string name="checkout_cupom_aplicado">Cupom %1$s aplicado: você economiza %2$s.</string>
+    <string name="checkout_escolhido">Escolhido</string>
+    <string name="pagamento_metodo_pix">PIX</string>
+    <string name="pagamento_metodo_cartao">Cartão de crédito</string>
+    <string name="pagamento_metodo_boleto">Boleto</string>
+    <string name="pagamento_ajuda_pix">Aprovação assim que o banco confirmar.</string>
+    <string name="pagamento_ajuda_cartao">Abre a página segura do Asaas. O app não guarda o número do cartão.</string>
+    <string name="pagamento_ajuda_boleto">Compensação em 1 a 3 dias úteis.</string>
+
+    <!-- Mapa do evento -->
+    <string name="mapa_ver_no_mapa">Ver no mapa</string>
+    <string name="mapa_local_do_evento">Local do evento</string>
+    <string name="mapa_credito">© OpenStreetMap</string>
+
+    <!-- Agenda do celular: pergunta e chave -->
+    <string name="agenda_pergunta_titulo">Colocar na agenda?</string>
+    <string name="agenda_com_lembrete">Com lembrete 1 dia e 2 horas antes.</string>
+    <string name="agenda_sem_perguntar">Agenda sem perguntar</string>
+    <string name="agenda_sem_perguntar_dica">Ligado, cada ingresso novo entra na agenda do celular sozinho. Desligado, o app pergunta.</string>
+
+    <!-- Abertura do app -->
+    <string name="abertura_slogan">Ingressos e fotos do seu evento, no mesmo lugar.</string>
+
+    <!-- Aba Buscar -->
+    <string name="buscar_titulo">Buscar</string>
+    <string name="buscar_dica">Evento, artista ou local</string>
+    <string name="buscar_em_cidade">%1$s em %2$s</string>
+    <string name="buscar_nenhum_encontrado">Nenhum evento encontrado. Tente outra cidade ou outro nome.</string>
+    <string name="buscar_todas_as_cidades">Todas</string>
+    <string name="buscar_ordenar_por">Ordenar por</string>
+
+    <!-- Detalhe do evento (participante) -->
+    <string name="evento_titulo">Evento</string>
+    <string name="evento_indisponivel">Evento indisponível.</string>
+    <string name="evento_sobre">Sobre o evento</string>
+    <string name="evento_local">Local</string>
+    <string name="evento_esta_em_status">Este evento está %1$s.</string>
+    <string name="evento_ingressos">Ingressos</string>
+    <string name="evento_sem_ingressos">Nenhum ingresso à venda no momento.</string>
+    <string name="evento_menos_um">Menos um</string>
+    <string name="evento_mais_um">Mais um</string>
+    <string name="lote_a_venda">À venda</string>
+    <string name="lote_ultimas_unidades">Últimas unidades</string>
+    <string name="lote_esgotado">Esgotado</string>
+    <string name="lote_ainda_nao_abriu">Ainda não abriu</string>
+    <string name="lote_encerrado">Encerrado</string>
+
+    <!-- Pagamento -->
+    <string name="pagamento_titulo">Pagamento</string>
+    <string name="pagamento_copiado">Copiado. Cole no app do seu banco.</string>
+    <string name="pagamento_qr_pix">QR Code PIX</string>
+    <string name="pagamento_copiar_pix">Copiar código PIX</string>
+    <string name="pagamento_copiar_linha">Copiar linha digitável</string>
+    <string name="pagamento_abrir_boleto">Abrir boleto</string>
+    <string name="pagamento_abrir_pagamento">Abrir pagamento</string>
+    <string name="pagamento_ver_ingressos">Ver ingressos</string>
+    <string name="pagamento_aprovado_titulo">Compra realizada com sucesso!</string>
+    <string name="pagamento_recusado_titulo">Pagamento não confirmado</string>
+    <string name="pagamento_aguardando_titulo">Aguardando pagamento</string>
+    <string name="pagamento_aprovado_texto">Seus ingressos foram emitidos e já estão disponíveis em Ingressos.</string>
+    <string name="pagamento_recusado_texto">Não conseguimos confirmar o pagamento deste pedido. Nenhum valor foi cobrado e os ingressos não foram emitidos.</string>
+    <string name="pagamento_aguardando_texto">Assim que o pagamento for confirmado, esta tela é atualizada automaticamente.</string>
+
+    <!-- Conta (perfil) -->
+    <string name="conta_titulo">Conta</string>
+    <string name="conta_edicao_indisponivel">A edição dos dados pelo app ainda não existe.</string>
+    <string name="conta_sair">Sair da conta</string>
+    <string name="conta_tema_escuro">Escuro</string>
+    <string name="conta_tema_claro">Claro</string>
+    <string name="conta_tema_sistema">Sistema</string>
+    <string name="conta_aparencia">Aparência</string>
+
+    <!-- Login, cadastro e recuperação de senha -->
+    <string name="auth_conta">Conta</string>
+    <string name="auth_origem_compra">Para comprar ingressos, entre na sua conta.</string>
+    <string name="auth_origem_ingressos">Seus ingressos ficam na sua conta.</string>
+    <string name="auth_origem_conta">Entre para ver seus dados e ingressos.</string>
+    <string name="auth_entre_na_sua_conta">Entre na sua conta</string>
+    <string name="auth_entrar_com_google">Entrar com Google</string>
+    <string name="auth_em_breve">em breve</string>
+    <string name="auth_entrar_com_email">Entrar com e-mail e senha</string>
+    <string name="auth_entrar">Entrar</string>
+    <string name="auth_bem_vindo">Bem-vindo de volta</string>
+    <string name="auth_senha">Senha</string>
+    <string name="auth_criar_conta">Criar conta</string>
+    <string name="auth_esqueci_senha">Esqueci a senha</string>
+    <string name="auth_seus_dados">Seus dados</string>
+    <string name="auth_acesso">Acesso</string>
+    <string name="auth_perfil_nao_muda">O perfil escolhido não muda depois.</string>
+    <string name="auth_nome">Nome</string>
+    <string name="auth_cpf_cnpj">CPF ou CNPJ</string>
+    <string name="auth_senha_ok">Senha dentro do tamanho exigido (8 a 72).</string>
+    <string name="auth_senha_tamanho">Use de 8 a 72 caracteres.</string>
+    <string name="auth_termos">Li e aceito os Termos de Uso e a Política de Privacidade.</string>
+    <string name="auth_confirmar_email">Confirmar e-mail</string>
+    <string name="auth_codigo_enviado">Enviamos um código de 6 dígitos para %1$s.</string>
+    <string name="auth_codigo">Código</string>
+    <string name="auth_reenviar_codigo">Reenviar código</string>
+    <string name="auth_conta_criada">Conta criada</string>
+    <string name="auth_email_confirmado">E-mail confirmado. Entre com a senha que você escolheu.</string>
+    <string name="auth_ir_para_login">Ir para o login</string>
+    <string name="auth_recuperar_senha">Recuperar senha</string>
+    <string name="auth_codigo_por_email">O código chega por e-mail.</string>
+    <string name="auth_enviar_codigo">Enviar código</string>
+    <string name="auth_codigo_6_digitos">Código de 6 dígitos</string>
+    <string name="auth_validar">Validar</string>
+    <string name="auth_nova_senha">Nova senha</string>
+    <string name="auth_salvar_senha">Salvar senha</string>
+    <string name="auth_ocultar_senha">Ocultar senha</string>
+    <string name="auth_mostrar_senha">Mostrar senha</string>
+
+    <!-- Organizador: abas, Painel e Scanner -->
+    <string name="org_aba_eventos">Eventos</string>
+    <string name="org_aba_scanner">Scanner</string>
+    <string name="org_aba_painel">Painel</string>
+    <string name="org_aba_perfil">Perfil</string>
+    <string name="painel_titulo">Painel</string>
+    <string name="painel_escolha_evento">Escolha um evento na aba Eventos.</string>
+    <string name="painel_evento">Evento</string>
+    <string name="painel_baixar_pdf">Baixar relatório em PDF</string>
+    <string name="painel_fotos">Fotos do evento</string>
+    <string name="painel_repasse">Repasse</string>
+    <string name="painel_repasse_em_breve">Em breve. O modelo de taxa e repasse ainda não foi definido.</string>
+    <string name="painel_ingressos">Ingressos</string>
+    <string name="painel_checkins">Check-ins</string>
+    <string name="painel_presenca">Presença</string>
+    <string name="painel_receita_liquida">Receita líquida</string>
+    <string name="painel_receita_bruta">Receita bruta</string>
+    <string name="painel_descontos_cupons">Descontos de cupons</string>
+    <string name="painel_reembolsado">Reembolsado</string>
+    <string name="painel_por_lote">Por lote</string>
+    <string name="painel_vendidos_checkins">Vendidos / check-ins</string>
+    <string name="painel_vendidos_checkins_valor">%1$d / %2$d</string>
+    <string name="painel_cortesias">Cortesias</string>
+    <string name="painel_receita">Receita</string>
+    <string name="scanner_titulo">Scanner</string>
+    <string name="scanner_escolha_evento">Escolha um evento na aba Eventos antes de ler ingressos.</string>
+    <string name="scanner_camera_necessaria">A câmera é necessária para o check-in.</string>
+    <string name="scanner_permitir_camera">Permitir câmera</string>
+    <string name="scanner_ler_outro">Ler outro</string>
+    <string name="scanner_entrou">Entrou</string>
+    <string name="scanner_ja_utilizado">Já utilizado</string>
+    <string name="scanner_ingresso_cancelado">Ingresso cancelado</string>
+    <string name="scanner_evento_cancelado">Evento cancelado</string>
+    <string name="scanner_nao_encontrado">Não encontrado</string>
+    <string name="scanner_nao_validou">Não foi possível validar</string>
+    <string name="scanner_aponte">Aponte para o QR Code do ingresso</string>
+    <string name="scanner_apagar_luz">Apagar luz</string>
+    <string name="scanner_lanterna">Lanterna</string>
+    <string name="scanner_digitar_codigo">Digitar código</string>
+    <string name="scanner_codigo_do_ingresso">Código do ingresso</string>
+    <string name="scanner_codigo_dica">Está embaixo do QR Code, no ingresso. Digite igualzinho: maiúscula e minúscula fazem diferença.</string>
+    <string name="scanner_validar_codigo">Validar código</string>
+    <string name="scanner_voltar_camera">Voltar para a câmera</string>
+
+    <!-- Organizador: tela de eventos -->
+    <string name="org_novo_evento">Novo evento</string>
+    <string name="org_erro_ao_carregar">Não foi possível carregar</string>
+    <string name="org_primeiro_evento">Crie seu primeiro evento</string>
+    <string name="org_primeiro_evento_dica">Cadastre o evento, crie os lotes de ingressos e publique. Tudo por aqui.</string>
+    <string name="org_todos_os_eventos">Todos os eventos</string>
+    <string name="org_seus_eventos">Seus eventos</string>
+    <string name="org_publicados">Publicados</string>
+    <string name="org_rascunhos">Rascunhos</string>
+    <string name="org_encerrados">Encerrados</string>
+    <string name="org_evento_da_portaria">Evento da portaria</string>
+    <string name="org_portaria_dica">Toque em \"Usar na portaria\" num evento da lista para ler ingressos e ver o painel.</string>
+    <string name="org_atalho_scanner">Scanner</string>
+    <string name="org_atalho_painel">Painel</string>
+    <string name="org_atalho_fotos">Fotos</string>
+    <string name="org_na_portaria">✓ Na portaria</string>
+    <string name="org_usar_na_portaria">Usar na portaria</string>
+    <string name="org_gerenciar">Gerenciar</string>
+
+    <!-- Formulário de evento e de lote -->
+    <string name="form_editar_evento">Editar evento</string>
+    <string name="form_novo_evento">Novo evento</string>
+    <string name="form_criar_evento">Criar evento</string>
+    <string name="form_nome_evento">Nome do evento</string>
+    <string name="form_descricao">Descrição</string>
+    <string name="form_inicio">Início</string>
+    <string name="form_fim">Fim</string>
+    <string name="form_endereco_completo">Endereço completo (opcional)</string>
+    <string name="form_editar_lote">Editar lote</string>
+    <string name="form_novo_lote">Novo lote</string>
+    <string name="form_criar_lote">Criar lote</string>
+    <string name="form_nome_lote">Nome do lote</string>
+    <string name="form_nome_lote_dica">Ex.: 1º lote</string>
+    <string name="form_preco">Preço (R$)</string>
+    <string name="form_preco_dica">Ex.: 50,00 ou 0 para grátis</string>
+    <string name="form_quantidade">Quantidade de ingressos</string>
+    <string name="form_inicio_vendas">Início das vendas</string>
+    <string name="form_fim_vendas">Fim das vendas</string>
+    <string name="form_horario">Horário</string>
+    <string name="form_local">Local</string>
+    <string name="form_local_dica">Ex.: Parque Farroupilha, Porto Alegre</string>
+    <string name="form_local_ajuda">Digite e escolha uma sugestão para marcar no mapa.</string>
+    <string name="form_local_marcado">Local marcado no mapa</string>
+
+    <!-- Gerenciar evento (organizador) -->
+    <string name="gerenciar_titulo">Gerenciar evento</string>
+    <string name="gerenciar_nao_encontrado">Evento não encontrado.</string>
+    <string name="gerenciar_lotes">Lotes de ingressos</string>
+    <string name="gerenciar_novo_lote">+ Novo lote</string>
+    <string name="gerenciar_sem_lotes">Nenhum lote ainda. Crie um lote para poder vender ingressos.</string>
+    <string name="gerenciar_cancelar_evento">Cancelar evento</string>
+    <string name="gerenciar_periodo">%1$s até %2$s</string>
+    <string name="gerenciar_rascunho_aviso">Em rascunho: ainda não aparece para os participantes. Crie pelo menos um lote e publique.</string>
+    <string name="gerenciar_publicar">Publicar evento</string>
+    <string name="gerenciar_encerrar">Encerrar evento</string>
+    <string name="gerenciar_participantes">Participantes</string>
+    <string name="gerenciar_cupons">Cupons</string>
+    <string name="gerenciar_cortesias">Cortesias</string>
+    <string name="gerenciar_fotos">Fotos</string>
+    <string name="gerenciar_editar_dados">Editar dados</string>
+    <string name="gerenciar_vendidos">%1$d de %2$d vendidos</string>
+    <string name="gerenciar_vendas_periodo">Vendas: %1$s até %2$s</string>
+    <string name="gerenciar_opcoes_lote">Opções do lote</string>
+    <string name="gerenciar_desligar_vendas">Desligar vendas</string>
+    <string name="gerenciar_ligar_vendas">Ligar vendas</string>
+    <string name="gerenciar_encerrar_pergunta">Encerrar este evento?</string>
+    <string name="gerenciar_encerrar_texto">As vendas param e o evento passa a aparecer como encerrado. Use depois que o evento acontecer.</string>
+    <string name="gerenciar_encerrar_botao">Encerrar</string>
+    <string name="gerenciar_cancelar_pergunta">Cancelar este evento?</string>
+    <string name="gerenciar_cancelar_texto">O evento sai do ar para os participantes. Não dá para desfazer.</string>
+    <string name="gerenciar_excluir_lote_pergunta">Excluir o lote %1$s?</string>
+    <string name="gerenciar_excluir_lote_texto">O lote some do evento. Lote com vendas não pode ser excluído: nesse caso, desligue as vendas.</string>
+
+    <!-- Fotos do evento (organizador) -->
+    <string name="fotos_titulo">Fotos do evento</string>
+    <string name="fotos_vazio">Nenhuma foto publicada ainda. Toque em \"Enviar fotos\" para começar.</string>
+    <string name="fotos_enviar">Enviar fotos</string>
+    <string name="fotos_enviando">Enviando…</string>
+    <string name="fotos_regras">JPEG, PNG ou WebP, até %1$d MB cada.</string>
+    <string name="fotos_fechar">Fechar</string>
+    <string name="fotos_foto_do_evento">Foto do evento</string>
+    <string name="fotos_excluir_foto">Excluir foto</string>
+    <string name="fotos_excluir_pergunta">Excluir esta foto?</string>
+    <string name="fotos_excluir_texto">Ela some do evento para todos os participantes. Não dá para desfazer.</string>
+
+    <!-- Cortesias (organizador) -->
+    <string name="cortesias_titulo">Cortesias</string>
+    <string name="cortesias_emitir">Emitir cortesia</string>
+    <string name="cortesias_nenhuma">Nenhuma cortesia emitida</string>
+    <string name="cortesias_nenhuma_dica">Dê ingressos para convidados, imprensa ou patrocinadores. A pessoa precisa ter conta no PampaTickets.</string>
+    <string name="cortesias_cancelar_pergunta">Cancelar a cortesia de %1$s?</string>
+    <string name="cortesias_cancelar_texto">O ingresso dessa pessoa deixa de valer na portaria.</string>
+    <string name="cortesias_cancelar">Cancelar cortesia</string>
+    <string name="cortesias_lote_e_data">%1$s · %2$s</string>
+    <string name="cortesias_sem_lote_ativo">O evento não tem lote ativo. Crie ou ative um lote na tela do evento.</string>
+    <string name="cortesias_de_qual_lote">De qual lote</string>
+    <string name="cortesias_email">E-mail de quem ganha</string>
+    <string name="cortesias_email_ajuda">Precisa ser o e-mail da conta da pessoa no PampaTickets.</string>
+    <string name="cortesias_motivo">Motivo (opcional)</string>
+    <string name="cortesias_motivo_dica">Ex.: patrocinador</string>
+    <plurals name="quantidade_de_cortesias">
+        <item quantity="one">%1$d cortesia emitida</item>
+        <item quantity="other">%1$d cortesias emitidas</item>
+    </plurals>
+
+    <!-- Cupons (organizador) -->
+    <string name="cupons_titulo">Cupons</string>
+    <string name="cupons_novo">Novo cupom</string>
+    <string name="cupons_nenhum">Nenhum cupom ainda</string>
+    <string name="cupons_nenhum_dica">Crie um código de desconto para divulgar o evento. O participante digita o código na hora de pagar.</string>
+    <string name="cupons_excluir_pergunta">Excluir o cupom %1$s?</string>
+    <string name="cupons_excluir_texto">O código para de funcionar no checkout. Se ele já foi usado, prefira desligar.</string>
+    <string name="cupons_de_desconto">%1$s de desconto</string>
+    <string name="cupons_usos_de_limite">%1$d de %2$d usos</string>
+    <string name="cupons_vale_ate">Vale até %1$s</string>
+    <string name="cupons_excluir">Excluir cupom</string>
+    <string name="cupom_editar">Editar cupom</string>
+    <string name="cupom_criar">Criar cupom</string>
+    <string name="cupom_codigo">Código</string>
+    <string name="cupom_codigo_dica">Ex.: PAMPA10</string>
+    <string name="cupom_codigo_nao_muda">O código não muda depois de criado.</string>
+    <string name="cupom_codigo_ajuda">É o que o participante digita para ganhar o desconto.</string>
+    <string name="cupom_tipo">Tipo de desconto</string>
+    <string name="cupom_desconto_porcentagem">Desconto (%)</string>
+    <string name="cupom_desconto_reais">Desconto (R$)</string>
+    <string name="cupom_limite">Limite de usos (opcional)</string>
+    <string name="cupom_limite_dica">Vazio = sem limite</string>
+    <string name="cupom_vale_ate">Vale até</string>
+    <string name="cupom_ligado">Cupom ligado</string>
+    <string name="cupom_ligado_ajuda">Desligado, o código para de funcionar até ser ligado de novo.</string>
+
+    <!-- Participantes do evento (organizador) -->
+    <string name="participantes_titulo">Participantes</string>
+    <string name="participantes_ninguem">Ninguém por aqui ainda</string>
+    <string name="participantes_ninguem_dica">Quando alguém comprar ou ganhar um ingresso, aparece nesta lista.</string>
+    <string name="participantes_ingressos">Ingressos</string>
+    <string name="participantes_entraram">Entraram</string>
+    <string name="participantes_faltam">Faltam</string>
+    <string name="participantes_buscar">Buscar por nome ou e-mail</string>
+    <string name="participantes_nao_encontrado">Ninguém encontrado para \"%1$s\".</string>
+
+    <!-- Abas do participante -->
+    <string name="aba_inicio">Início</string>
+    <string name="aba_buscar">Buscar</string>
+    <string name="aba_ingressos">Ingressos</string>
+    <string name="aba_conta">Conta</string>
 </resources>

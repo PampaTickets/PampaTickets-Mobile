@@ -1,5 +1,7 @@
 package br.com.pampatickets.ui
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,7 +31,7 @@ fun BarraDoTotal(total: Double, textoDoBotao: String, habilitado: Boolean, carre
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Column {
-                Text("Total", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.comum_total), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 PriceText(total)
             }
             PampaButton(textoDoBotao, onClick, Modifier.weight(1f), enabled = habilitado, loading = carregando)

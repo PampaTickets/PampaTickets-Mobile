@@ -1,5 +1,9 @@
 package br.com.pampatickets.ui.promocoes
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
+import androidx.compose.ui.res.pluralStringResource
+import br.com.pampatickets.ui.textoNaTela
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,7 +43,6 @@ import br.com.pampatickets.data.CupomResponse
 import br.com.pampatickets.domain.formatarDataHora
 import br.com.pampatickets.domain.seloDoCupom
 import br.com.pampatickets.domain.textoDoDesconto
-import br.com.pampatickets.domain.textoDosUsos
 import br.com.pampatickets.ui.BotaoVoltar
 import br.com.pampatickets.ui.DialogoDeConfirmacao
 import br.com.pampatickets.ui.EstadoVazio
@@ -70,12 +73,12 @@ fun CuponsRoute(
     LaunchedEffect(Unit) { vm.carregar() }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Cupons") }, navigationIcon = { BotaoVoltar(onVoltar) }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.cupons_titulo)) }, navigationIcon = { BotaoVoltar(onVoltar) }) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onNovoCupom,
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text("Novo cupom") },
+                text = { Text(stringResource(R.string.cupons_novo)) },
             )
         },
     ) { padding ->
@@ -84,8 +87,8 @@ fun CuponsRoute(
                 if (state.cupons.isEmpty()) {
                     EstadoVazio(
                         icone = Icons.Filled.LocalOffer,
-                        titulo = "Nenhum cupom ainda",
-                        texto = "Crie um código de desconto para divulgar o evento. O participante digita o código na hora de pagar.",
+                        titulo = stringResource(R.string.cupons_nenhum),
+                        texto = stringResource(R.string.cupons_nenhum_dica),
                     )
                 } else {
                     ListaDeCupons(state, vm::trocarAtivo, onEditarCupom, onExcluir = { cupomParaExcluir = it })
@@ -97,9 +100,9 @@ fun CuponsRoute(
     val cupom = cupomParaExcluir
     if (cupom != null) {
         DialogoDeConfirmacao(
-            titulo = "Excluir o cupom ${cupom.codigo}?",
-            texto = "O código para de funcionar no checkout. Se ele já foi usado, prefira desligar.",
-            textoDoBotao = "Excluir",
+            titulo = stringResource(R.string.cupons_excluir_pergunta, cupom.codigo),
+            texto = stringResource(R.string.cupons_excluir_texto),
+            textoDoBotao = stringResource(R.string.comum_excluir),
             onConfirmar = {
                 vm.excluir(cupom)
                 cupomParaExcluir = null
@@ -122,7 +125,7 @@ private fun ListaDeCupons(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         state.erroDaAcao?.let { erro ->
-            item { Text(erro, color = MaterialTheme.colorScheme.error) }
+            item { Text(textoNaTela(erro), color = MaterialTheme.colorScheme.error) }
         }
         items(state.cupons, key = { it.id }) { cupom ->
             CartaoDoCupom(cupom, { onTrocarAtivo(cupom) }, { onEditar(cupom.id) }, { onExcluir(cupom) })
@@ -131,6 +134,12 @@ private fun ListaDeCupons(
 }
 
 /** Código em fonte mono (como no site), desconto em destaque e os detalhes embaixo. */
+/** "3 de 100 usos", ou "3 usos" quando o cupom não tem limite. */
+@Composable
+private fun textoDosUsos(usados: Int, limite: Int?): String =
+    if (limite == null) pluralStringResource(R.plurals.quantidade_de_usos, usados, usados)
+    else stringResource(R.string.cupons_usos_de_limite, usados, limite)
+
 @Composable
 private fun CartaoDoCupom(cupom: CupomResponse, onTrocarAtivo: () -> Unit, onEditar: () -> Unit, onExcluir: () -> Unit) {
     PampaCard(Modifier.fillMaxWidth(), onClick = onEditar) {
@@ -147,7 +156,7 @@ private fun CartaoDoCupom(cupom: CupomResponse, onTrocarAtivo: () -> Unit, onEdi
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "${textoDoDesconto(cupom.tipoDesconto, cupom.valorDesconto)} de desconto",
+                    stringResource(R.string.cupons_de_desconto, textoDoDesconto(cupom.tipoDesconto, cupom.valorDesconto)),
                     style = MaterialTheme.typography.titleMedium,
                     color = LocalPampaCustomColors.current.textoVerde,
                 )
@@ -157,12 +166,12 @@ private fun CartaoDoCupom(cupom: CupomResponse, onTrocarAtivo: () -> Unit, onEdi
                 Column(Modifier.weight(1f)) {
                     Text(textoDosUsos(cupom.quantidadeUsada, cupom.quantidadeMaxima), style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        "Vale até ${formatarDataHora(cupom.validoAte)}",
+                        stringResource(R.string.cupons_vale_ate, formatarDataHora(cupom.validoAte)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                IconButton(onExcluir) { Icon(Icons.Filled.Delete, contentDescription = "Excluir cupom") }
+                IconButton(onExcluir) { Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.cupons_excluir)) }
             }
         }
     }

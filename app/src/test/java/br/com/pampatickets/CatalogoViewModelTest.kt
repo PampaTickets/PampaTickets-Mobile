@@ -1,5 +1,7 @@
 package br.com.pampatickets
 
+import br.com.pampatickets.R
+import br.com.pampatickets.domain.texto
 import br.com.pampatickets.data.ApiException
 import br.com.pampatickets.data.CatalogRepository
 import br.com.pampatickets.data.EventoResponse
@@ -50,14 +52,14 @@ class CatalogoViewModelTest {
     @Test fun erroDeRedeTerminaOCarregamentoComMensagem() {
         val apiSemInternet = object : PampaApiFalsa() {
             override suspend fun listarEventos(limit: Int, offset: Int): List<EventoResponse> =
-                throw ApiException(0, "Sem conexão.")
+                throw ApiException(0, texto(R.string.erro_sem_conexao))
         }
 
         val estado = CatalogoViewModel(CatalogRepository(apiSemInternet)).state.value
 
         // Com erro e lista vazia, a tela mostra a mensagem e o botão "Tentar de novo".
         assertFalse(estado.loading)
-        assertEquals("Sem conexão.", estado.error)
+        assertEquals(texto(R.string.erro_sem_conexao), estado.error)
         assertTrue(estado.offline)
     }
 

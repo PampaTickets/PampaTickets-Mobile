@@ -1,5 +1,6 @@
 package br.com.pampatickets.ui.promocoes
 
+import br.com.pampatickets.domain.Texto
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.pampatickets.data.ApiException
@@ -18,8 +19,8 @@ import kotlinx.coroutines.launch
 data class CuponsUi(
     val cupons: List<CupomResponse> = emptyList(),
     val carregando: Boolean = true,
-    val erroAoCarregar: String? = null,
-    val erroDaAcao: String? = null,
+    val erroAoCarregar: Texto? = null,
+    val erroDaAcao: Texto? = null,
 )
 
 /** Lista de cupons de desconto de um evento (tarefa I9): ligar, desligar e excluir. */
@@ -37,7 +38,7 @@ class CuponsViewModel(
             try {
                 _state.value = _state.value.copy(cupons = cupons.listar(eventoId), carregando = false)
             } catch (erro: ApiException) {
-                _state.value = _state.value.copy(carregando = false, erroAoCarregar = erro.message)
+                _state.value = _state.value.copy(carregando = false, erroAoCarregar = erro.texto)
             }
         }
     }
@@ -51,7 +52,7 @@ class CuponsViewModel(
                 val lista = _state.value.cupons.map { if (it.id == atualizado.id) atualizado else it }
                 _state.value = _state.value.copy(cupons = lista)
             } catch (erro: ApiException) {
-                _state.value = _state.value.copy(erroDaAcao = erro.message)
+                _state.value = _state.value.copy(erroDaAcao = erro.texto)
             }
         }
     }
@@ -63,7 +64,7 @@ class CuponsViewModel(
                 cupons.excluir(cupom.id)
                 _state.value = _state.value.copy(cupons = _state.value.cupons - cupom)
             } catch (erro: ApiException) {
-                _state.value = _state.value.copy(erroDaAcao = erro.message)
+                _state.value = _state.value.copy(erroDaAcao = erro.texto)
             }
         }
     }

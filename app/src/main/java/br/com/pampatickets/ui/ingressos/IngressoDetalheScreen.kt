@@ -1,5 +1,9 @@
 package br.com.pampatickets.ui.ingressos
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
+import br.com.pampatickets.ui.textoNaTela
+import androidx.annotation.StringRes
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -98,10 +102,10 @@ fun IngressoDetalheRoute(container: AppContainer, id: String, onBack: () -> Unit
     LaunchedEffect(ingresso?.pedidoId) { vm.carregarPedido(ingresso?.pedidoId) }
     BrilhoNoMaximo(ligado = ingresso?.status == StatusIngresso.ATIVO)
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Ingresso") }, navigationIcon = { BotaoVoltar(onBack) }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.ingresso_titulo)) }, navigationIcon = { BotaoVoltar(onBack) }) }) { padding ->
         if (ingresso == null) {
             Box(Modifier.padding(padding)) {
-                EstadoVazio(Icons.Filled.ConfirmationNumber, "Ingresso não encontrado", "Ele ainda não chegou neste aparelho. Volte e puxe a lista para atualizar.")
+                EstadoVazio(Icons.Filled.ConfirmationNumber, stringResource(R.string.ingresso_nao_encontrado), stringResource(R.string.ingresso_nao_encontrado_dica))
             }
             return@Scaffold
         }
@@ -111,14 +115,14 @@ fun IngressoDetalheRoute(container: AppContainer, id: String, onBack: () -> Unit
         ) {
             IngressoDePapel(ingresso)
             Documentos(ingresso)
-            pedido?.let { Text("Pedido: ${seloDoPedido(it.status).texto}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            mensagem?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            pedido?.let { Text(stringResource(R.string.ingresso_pedido, stringResource(seloDoPedido(it.status).texto)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            mensagem?.let { Text(textoNaTela(it), style = MaterialTheme.typography.bodyMedium) }
             if (ingresso.reembolsoSolicitado) {
-                Text("Reembolso solicitado. O valor volta pelo mesmo meio de pagamento.", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.ingresso_reembolso_solicitado), style = MaterialTheme.typography.bodyMedium)
             }
             if (vm.podeReembolsar(ingresso)) {
                 TextButton({ pedindoReembolso = true }, Modifier.fillMaxWidth()) {
-                    Text("Solicitar reembolso", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.ingresso_solicitar_reembolso), color = MaterialTheme.colorScheme.error)
                 }
             }
         }
@@ -157,7 +161,7 @@ private fun IngressoDePapel(ingresso: IngressoResponse) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             StatusSelo(seloDoIngresso(ingresso.status))
             Text(ingresso.eventoNome, style = MaterialTheme.typography.headlineMedium)
-            LinhaComIcone(Icons.Filled.CalendarMonth, "${formatarDataLonga(ingresso.eventoDataInicio)} · ${formatarHora(ingresso.eventoDataInicio)}")
+            LinhaComIcone(Icons.Filled.CalendarMonth, stringResource(R.string.ingresso_data_e_hora, formatarDataLonga(ingresso.eventoDataInicio), formatarHora(ingresso.eventoDataInicio)))
             LinhaComIcone(Icons.Filled.Place, ingresso.eventoLocal)
             LinhaComIcone(Icons.Filled.ConfirmationNumber, ingresso.loteNome)
         }
@@ -166,7 +170,7 @@ private fun IngressoDePapel(ingresso: IngressoResponse) {
             if (ativo) {
                 QrDoIngresso(ingresso.qrCodeHash)
                 Text(
-                    "Mostre este código na entrada. Ele fica salvo no aparelho e abre mesmo sem internet.",
+                    stringResource(R.string.ingresso_mostre_na_entrada),
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -174,7 +178,7 @@ private fun IngressoDePapel(ingresso: IngressoResponse) {
                 )
             } else {
                 Text(
-                    textoDoIngressoInativo(ingresso.status),
+                    stringResource(textoDoIngressoInativo(ingresso.status)),
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                 )
@@ -209,7 +213,7 @@ private fun QrDoIngresso(codigo: String) {
     val cores = LocalPampaCustomColors.current
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.background(cores.qrBackground, MaterialTheme.shapes.medium).padding(16.dp)) {
-            Image(imagem.asImageBitmap(), "QR Code do ingresso", Modifier.size(240.dp), contentScale = ContentScale.Fit)
+            Image(imagem.asImageBitmap(), stringResource(R.string.ingresso_qr), Modifier.size(240.dp), contentScale = ContentScale.Fit)
         }
         // O código inteiro e exatamente como é: o backend diferencia maiúsculas de minúsculas.
         Text(
@@ -223,10 +227,11 @@ private fun QrDoIngresso(codigo: String) {
     }
 }
 
-private fun textoDoIngressoInativo(status: StatusIngresso) = when (status) {
-    StatusIngresso.UTILIZADO -> "Este ingresso já foi usado na entrada."
-    StatusIngresso.CANCELADO -> "Este ingresso foi cancelado e não vale mais na entrada."
-    StatusIngresso.ATIVO -> ""
+/** Frase do ingresso que não vale mais. O ativo nunca chega aqui: ele mostra o QR Code. */
+@StringRes
+private fun textoDoIngressoInativo(status: StatusIngresso): Int = when (status) {
+    StatusIngresso.UTILIZADO -> R.string.ingresso_ja_usado
+    StatusIngresso.CANCELADO, StatusIngresso.ATIVO -> R.string.ingresso_cancelado
 }
 
 /** PDF do ingresso e certificado de participação, como linhas tocáveis. */
@@ -237,8 +242,8 @@ private fun Documentos(ingresso: IngressoResponse) {
     PampaCard(Modifier.fillMaxWidth()) {
         LinhaDeDocumento(
             icone = Icons.Filled.Description,
-            titulo = "Ingresso em PDF",
-            detalhe = if (ingresso.pdfUrl.isNullOrBlank()) "Sendo gerado. Volte em instantes." else "Toque para baixar",
+            titulo = stringResource(R.string.ingresso_pdf),
+            detalhe = stringResource(if (ingresso.pdfUrl.isNullOrBlank()) R.string.ingresso_pdf_gerando else R.string.ingresso_toque_para_baixar),
             url = ingresso.pdfUrl,
             onAbrir = ::abrir,
         )
@@ -247,12 +252,12 @@ private fun Documentos(ingresso: IngressoResponse) {
             HorizontalDivider()
             LinhaDeDocumento(
                 icone = Icons.Filled.EventAvailable,
-                titulo = "Adicionar à agenda",
-                detalhe = "Abre a agenda do celular com o evento preenchido",
+                titulo = stringResource(R.string.ingresso_adicionar_agenda),
+                detalhe = stringResource(R.string.ingresso_adicionar_agenda_dica),
                 url = "agenda",
                 onAbrir = {
                     try {
-                        context.startActivity(AgendaDoCelular.intentDeAdicionar(compromissoDoIngresso(ingresso)))
+                        context.startActivity(AgendaDoCelular.intentDeAdicionar(context, compromissoDoIngresso(ingresso)))
                     } catch (_: ActivityNotFoundException) {
                         // Aparelho sem app de agenda: não há o que abrir.
                     }
@@ -262,8 +267,8 @@ private fun Documentos(ingresso: IngressoResponse) {
         HorizontalDivider()
         LinhaDeDocumento(
             icone = Icons.Filled.WorkspacePremium,
-            titulo = "Certificado de participação",
-            detalhe = if (ingresso.certificadoUrl.isNullOrBlank()) "Liberado depois do check-in" else "Toque para baixar",
+            titulo = stringResource(R.string.ingresso_certificado),
+            detalhe = stringResource(if (ingresso.certificadoUrl.isNullOrBlank()) R.string.ingresso_certificado_depois else R.string.ingresso_toque_para_baixar),
             url = ingresso.certificadoUrl,
             onAbrir = ::abrir,
         )
@@ -294,13 +299,13 @@ private fun PedidoDeReembolso(onConfirmar: (motivo: String) -> Unit, onFechar: (
     var motivo by rememberSaveable { mutableStateOf("") }
     ModalBottomSheet(onDismissRequest = onFechar, sheetState = rememberModalBottomSheetState()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Solicitar reembolso", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.ingresso_solicitar_reembolso), style = MaterialTheme.typography.titleLarge)
             Text(
-                "O reembolso vale para o pedido inteiro: todos os ingressos dessa compra deixam de valer.",
+                stringResource(R.string.ingresso_reembolso_aviso),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            OutlinedTextField(motivo, { motivo = it.take(500) }, label = { Text("Motivo (opcional)") }, modifier = Modifier.fillMaxWidth())
-            PampaButton("Confirmar reembolso", { onConfirmar(motivo) })
+            OutlinedTextField(motivo, { motivo = it.take(500) }, label = { Text(stringResource(R.string.ingresso_motivo_opcional)) }, modifier = Modifier.fillMaxWidth())
+            PampaButton(stringResource(R.string.ingresso_confirmar_reembolso), { onConfirmar(motivo) })
         }
     }
 }

@@ -1,5 +1,9 @@
 package br.com.pampatickets.ui.fotos
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
+import br.com.pampatickets.ui.textoNaTela
+import br.com.pampatickets.domain.Texto
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -71,7 +75,7 @@ fun FotosOrganizadorRoute(container: AppContainer, eventoId: String, onVoltar: (
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Fotos do evento") },
+                title = { Text(stringResource(R.string.fotos_titulo)) },
                 navigationIcon = { BotaoVoltar(onVoltar) },
             )
         },
@@ -91,7 +95,7 @@ fun FotosOrganizadorRoute(container: AppContainer, eventoId: String, onVoltar: (
                 loading = state.carregando,
                 error = state.erroAoCarregar,
                 empty = state.fotos.isEmpty(),
-                emptyText = "Nenhuma foto publicada ainda. Toque em \"Enviar fotos\" para começar.",
+                emptyText = stringResource(R.string.fotos_vazio),
                 onRetry = vm::carregarFotos,
             ) {
                 GradeDeFotos(state.fotos, onExcluir = vm::excluirFoto)
@@ -104,21 +108,21 @@ fun FotosOrganizadorRoute(container: AppContainer, eventoId: String, onVoltar: (
 @Composable
 private fun AreaDeEnvio(
     enviando: Boolean,
-    erro: String?,
+    erro: Texto?,
     onEscolherFotos: () -> Unit,
     onFecharErro: () -> Unit,
 ) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        PampaButton("Enviar fotos", onEscolherFotos, loading = enviando)
+        PampaButton(stringResource(R.string.fotos_enviar), onEscolherFotos, loading = enviando)
         Text(
-            if (enviando) "Enviando…" else "JPEG, PNG ou WebP, até $TAMANHO_MAXIMO_DA_FOTO_EM_MB MB cada.",
+            if (enviando) stringResource(R.string.fotos_enviando) else stringResource(R.string.fotos_regras, TAMANHO_MAXIMO_DA_FOTO_EM_MB),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (erro != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(erro, Modifier.weight(1f), color = MaterialTheme.colorScheme.error)
-                TextButton(onFecharErro) { Text("Fechar") }
+                Text(textoNaTela(erro), Modifier.weight(1f), color = MaterialTheme.colorScheme.error)
+                TextButton(onFecharErro) { Text(stringResource(R.string.fotos_fechar)) }
             }
         }
     }
@@ -159,7 +163,7 @@ private fun MiniaturaDaFoto(foto: FotoResponse, onPedirExclusao: () -> Unit) {
     Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(MaterialTheme.shapes.small)) {
         AsyncImage(
             model = foto.urlMiniatura,
-            contentDescription = "Foto do evento",
+            contentDescription = stringResource(R.string.fotos_foto_do_evento),
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxWidth().aspectRatio(1f)
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -170,7 +174,7 @@ private fun MiniaturaDaFoto(foto: FotoResponse, onPedirExclusao: () -> Unit) {
             modifier = Modifier.align(Alignment.TopEnd).padding(4.dp)
                 .background(Color.Black.copy(alpha = 0.5f), CircleShape),
         ) {
-            Icon(Icons.Filled.Delete, contentDescription = "Excluir foto", tint = Color.White)
+            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.fotos_excluir_foto), tint = Color.White)
         }
     }
 }
@@ -180,11 +184,11 @@ private fun MiniaturaDaFoto(foto: FotoResponse, onPedirExclusao: () -> Unit) {
 private fun ConfirmarExclusao(onConfirmar: () -> Unit, onCancelar: () -> Unit) {
     AlertDialog(
         onDismissRequest = onCancelar,
-        title = { Text("Excluir esta foto?") },
-        text = { Text("Ela some do evento para todos os participantes. Não dá para desfazer.") },
+        title = { Text(stringResource(R.string.fotos_excluir_pergunta)) },
+        text = { Text(stringResource(R.string.fotos_excluir_texto)) },
         confirmButton = {
-            TextButton(onConfirmar) { Text("Excluir", color = MaterialTheme.colorScheme.error) }
+            TextButton(onConfirmar) { Text(stringResource(R.string.comum_excluir), color = MaterialTheme.colorScheme.error) }
         },
-        dismissButton = { TextButton(onCancelar) { Text("Cancelar") } },
+        dismissButton = { TextButton(onCancelar) { Text(stringResource(R.string.comum_cancelar)) } },
     )
 }

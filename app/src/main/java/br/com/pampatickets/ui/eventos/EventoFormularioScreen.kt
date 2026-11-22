@@ -1,5 +1,8 @@
 package br.com.pampatickets.ui.eventos
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
+import br.com.pampatickets.ui.textoNaTela
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,7 +57,7 @@ fun EventoFormularioRoute(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (vm.editando) "Editar evento" else "Novo evento") },
+                title = { Text(stringResource(if (vm.editando) R.string.form_editar_evento else R.string.form_novo_evento)) },
                 navigationIcon = { BotaoVoltar(onVoltar) },
             )
         },
@@ -69,9 +72,9 @@ fun EventoFormularioRoute(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 CamposDoEventoForm(state, vm)
-                state.erro?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                state.erro?.let { Text(textoNaTela(it), color = MaterialTheme.colorScheme.error) }
                 PampaButton(
-                    if (vm.editando) "Salvar alterações" else "Criar evento",
+                    stringResource(if (vm.editando) R.string.comum_salvar_alteracoes else R.string.form_criar_evento),
                     vm::salvar,
                     loading = state.salvando,
                 )
@@ -88,10 +91,10 @@ fun EventoFormularioRoute(
 private fun CamposDoEventoForm(state: EventoFormularioUi, vm: EventoFormularioViewModel) {
     val campos = state.campos
     val onMudou: (CamposDoEvento) -> Unit = vm::alterarCampos
-    CampoDeTexto("Nome do evento", campos.nome, { onMudou(campos.copy(nome = it)) })
-    CampoDeTexto("Descrição", campos.descricao, { onMudou(campos.copy(descricao = it)) }, umaLinha = false)
-    CampoDataHora("Início", campos.inicio) { onMudou(campos.copy(inicio = it)) }
-    CampoDataHora("Fim", campos.fim) { onMudou(campos.copy(fim = it)) }
+    CampoDeTexto(stringResource(R.string.form_nome_evento), campos.nome, { onMudou(campos.copy(nome = it)) })
+    CampoDeTexto(stringResource(R.string.form_descricao), campos.descricao, { onMudou(campos.copy(descricao = it)) }, umaLinha = false)
+    CampoDataHora(stringResource(R.string.form_inicio), campos.inicio) { onMudou(campos.copy(inicio = it)) }
+    CampoDataHora(stringResource(R.string.form_fim), campos.fim) { onMudou(campos.copy(fim = it)) }
     CampoDeEndereco(
         local = campos.local,
         latitude = campos.latitude,
@@ -101,5 +104,5 @@ private fun CamposDoEventoForm(state: EventoFormularioUi, vm: EventoFormularioVi
         onLocalMudou = vm::alterarLocal,
         onEscolher = vm::escolherEndereco,
     )
-    CampoDeTexto("Endereço completo (opcional)", campos.enderecoCompleto, { onMudou(campos.copy(enderecoCompleto = it)) })
+    CampoDeTexto(stringResource(R.string.form_endereco_completo), campos.enderecoCompleto, { onMudou(campos.copy(enderecoCompleto = it)) })
 }

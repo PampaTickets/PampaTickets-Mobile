@@ -1,5 +1,8 @@
 package br.com.pampatickets.ui.organizador
 
+import br.com.pampatickets.R
+import br.com.pampatickets.domain.texto
+import br.com.pampatickets.domain.Texto
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
@@ -21,8 +24,8 @@ data class OrganizadorUi(
     val selecionadoId: String? = null,
     val resumo: RelatorioResumoResponse? = null,
     val loading: Boolean = true,
-    val error: String? = null,
-    val pdfError: String? = null,
+    val error: Texto? = null,
+    val pdfError: Texto? = null,
 )
 
 class OrganizadorViewModel(private val organizer: OrganizerRepository) : ViewModel() {
@@ -46,7 +49,7 @@ class OrganizadorViewModel(private val organizer: OrganizerRepository) : ViewMod
                 val eventos = organizer.eventos()
                 _state.value = _state.value.copy(eventos = eventos, loading = false)
             } catch (error: ApiException) {
-                _state.value = _state.value.copy(loading = false, error = error.message)
+                _state.value = _state.value.copy(loading = false, error = error.texto)
             }
         }
     }
@@ -65,7 +68,7 @@ class OrganizadorViewModel(private val organizer: OrganizerRepository) : ViewMod
                 val resumo = organizer.resumo(id)
                 _state.value = _state.value.copy(resumo = resumo, error = null)
             } catch (error: ApiException) {
-                _state.value = _state.value.copy(resumo = null, error = error.message)
+                _state.value = _state.value.copy(resumo = null, error = error.texto)
             }
         }
     }
@@ -81,9 +84,9 @@ class OrganizadorViewModel(private val organizer: OrganizerRepository) : ViewMod
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 context.startActivity(intent)
             } catch (error: ApiException) {
-                _state.value = _state.value.copy(pdfError = error.message)
+                _state.value = _state.value.copy(pdfError = error.texto)
             } catch (_: Exception) {
-                _state.value = _state.value.copy(pdfError = "Não foi possível abrir o PDF.")
+                _state.value = _state.value.copy(pdfError = texto(R.string.erro_abrir_pdf))
             }
         }
     }
@@ -95,7 +98,7 @@ data class ScannerUi(
     val eventoNome: String? = null,
     val processando: Boolean = false,
     val resultado: ResultadoCheckin? = null,
-    val detalhe: String? = null,
+    val detalhe: Texto? = null,
     val sucesso: CheckinResponse? = null,
     val pausado: Boolean = false,
 )
@@ -130,14 +133,14 @@ class ScannerViewModel(private val organizer: OrganizerRepository) : ViewModel()
                     processando = false,
                     resultado = ResultadoCheckin.Valido,
                     sucesso = resposta,
-                    detalhe = resposta.participanteNome,
+                    detalhe = Texto.DoServidor(resposta.participanteNome),
                     pausado = true,
                 )
             } catch (error: ApiException) {
                 _state.value = _state.value.copy(
                     processando = false,
-                    resultado = resultadoCheckin(error.httpStatus, error.message ?: ""),
-                    detalhe = error.message,
+                    resultado = resultadoCheckin(error.httpStatus, error.detalheDoServidor),
+                    detalhe = error.texto,
                     sucesso = null,
                     pausado = true,
                 )

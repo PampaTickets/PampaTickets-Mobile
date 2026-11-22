@@ -1,5 +1,7 @@
 package br.com.pampatickets.domain
 
+import androidx.annotation.StringRes
+import br.com.pampatickets.R
 import br.com.pampatickets.data.EventoFormularioRequest
 import br.com.pampatickets.data.EventoResponse
 import br.com.pampatickets.data.LoteCreate
@@ -108,33 +110,33 @@ fun lerPreco(texto: String): Double? {
 }
 
 /** Diz o que impede o evento de ser salvo, ou `null` se está tudo certo. */
-fun problemaNoEvento(campos: CamposDoEvento, zona: ZoneId = ZoneId.systemDefault()): String? {
+fun problemaNoEvento(campos: CamposDoEvento, zona: ZoneId = ZoneId.systemDefault()): Texto? {
     val inicio = lerDataHora(campos.inicio, zona)
     val fim = lerDataHora(campos.fim, zona)
     return when {
-        campos.nome.trim().length !in 3..255 -> "O nome precisa ter de 3 a 255 caracteres."
-        campos.local.trim().length !in 3..500 -> "O local precisa ter de 3 a 500 caracteres."
-        campos.enderecoCompleto.trim().length > 500 -> "O endereço pode ter no máximo 500 caracteres."
-        inicio == null -> "Data de início inválida. Use dia/mês/ano hora:minuto."
-        fim == null -> "Data de fim inválida. Use dia/mês/ano hora:minuto."
-        !fim.isAfter(inicio) -> "O fim do evento precisa ser depois do início."
+        campos.nome.trim().length !in 3..255 -> texto(R.string.erro_evento_nome)
+        campos.local.trim().length !in 3..500 -> texto(R.string.erro_evento_local)
+        campos.enderecoCompleto.trim().length > 500 -> texto(R.string.erro_evento_endereco)
+        inicio == null -> texto(R.string.erro_evento_inicio)
+        fim == null -> texto(R.string.erro_evento_fim)
+        !fim.isAfter(inicio) -> texto(R.string.erro_evento_fim_antes)
         else -> null
     }
 }
 
 /** Diz o que impede o lote de ser salvo, ou `null` se está tudo certo. */
-fun problemaNoLote(campos: CamposDoLote, zona: ZoneId = ZoneId.systemDefault()): String? {
+fun problemaNoLote(campos: CamposDoLote, zona: ZoneId = ZoneId.systemDefault()): Texto? {
     val preco = lerPreco(campos.preco)
     val quantidade = campos.quantidade.trim().toIntOrNull()
     val inicioVenda = lerDataHora(campos.inicioVenda, zona)
     val fimVenda = lerDataHora(campos.fimVenda, zona)
     return when {
-        campos.nome.trim().length !in 2..255 -> "O nome do lote precisa ter de 2 a 255 caracteres."
-        preco == null || preco < 0 -> "Preço inválido. Use 0 para ingresso grátis."
-        quantidade == null || quantidade < 1 -> "A quantidade precisa ser de pelo menos 1 ingresso."
-        inicioVenda == null -> "Início das vendas inválido. Use dia/mês/ano hora:minuto."
-        fimVenda == null -> "Fim das vendas inválido. Use dia/mês/ano hora:minuto."
-        !fimVenda.isAfter(inicioVenda) -> "O fim das vendas precisa ser depois do início."
+        campos.nome.trim().length !in 2..255 -> texto(R.string.erro_lote_nome)
+        preco == null || preco < 0 -> texto(R.string.erro_lote_preco)
+        quantidade == null || quantidade < 1 -> texto(R.string.erro_lote_quantidade)
+        inicioVenda == null -> texto(R.string.erro_lote_inicio_vendas)
+        fimVenda == null -> texto(R.string.erro_lote_fim_vendas)
+        !fimVenda.isAfter(inicioVenda) -> texto(R.string.erro_lote_fim_antes)
         else -> null
     }
 }
@@ -213,8 +215,9 @@ fun eventoAindaAberto(status: StatusEvento): Boolean =
     status == StatusEvento.RASCUNHO || status == StatusEvento.PUBLICADO
 
 /** Nome do tipo de lote para mostrar na tela. */
-fun nomeDoTipoDeLote(tipo: TipoLote): String = when (tipo) {
-    TipoLote.INTEIRA -> "Inteira"
-    TipoLote.MEIA -> "Meia"
-    TipoLote.PROMOCIONAL -> "Promocional"
+@StringRes
+fun nomeDoTipoDeLote(tipo: TipoLote): Int = when (tipo) {
+    TipoLote.INTEIRA -> R.string.tipo_lote_inteira
+    TipoLote.MEIA -> R.string.tipo_lote_meia
+    TipoLote.PROMOCIONAL -> R.string.tipo_lote_promocional
 }

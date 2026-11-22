@@ -1,10 +1,14 @@
 package br.com.pampatickets.ui.organizador
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -59,7 +63,7 @@ fun MolduraDeLeitura(modifier: Modifier = Modifier) {
             }
         }
         Text(
-            "Aponte para o QR Code do ingresso",
+            stringResource(R.string.scanner_aponte),
             color = Color.White,
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(top = 16.dp),
@@ -89,12 +93,14 @@ fun ControlesDoScanner(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FilledTonalButton(onTrocarLanterna, Modifier.weight(1f)) {
                 Icon(if (lanternaAcesa) Icons.Filled.FlashlightOff else Icons.Filled.FlashlightOn, contentDescription = null)
-                Text(if (lanternaAcesa) "  Apagar luz" else "  Lanterna")
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(if (lanternaAcesa) R.string.scanner_apagar_luz else R.string.scanner_lanterna))
             }
             if (!digitando) {
                 FilledTonalButton(onTrocarDigitando, Modifier.weight(1f)) {
                     Icon(Icons.Filled.Keyboard, contentDescription = null)
-                    Text("  Digitar código")
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.scanner_digitar_codigo))
                 }
             }
         }
@@ -109,16 +115,16 @@ private fun CodigoDigitado(codigo: String, onCodigoMudou: (String) -> Unit, onVa
             OutlinedTextField(
                 codigo,
                 onCodigoMudou,
-                label = { Text("Código do ingresso") },
-                supportingText = { Text("Está embaixo do QR Code, no ingresso. Digite igualzinho: maiúscula e minúscula fazem diferença.") },
+                label = { Text(stringResource(R.string.scanner_codigo_do_ingresso)) },
+                supportingText = { Text(stringResource(R.string.scanner_codigo_dica)) },
                 singleLine = true,
                 // Sem correção automática nem maiúsculas: o código precisa ir exatamente como está.
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
                 modifier = Modifier.fillMaxWidth(),
             )
-            PampaButton("Validar código", onValidar, enabled = codigo.isNotBlank())
+            PampaButton(stringResource(R.string.scanner_validar_codigo), onValidar, enabled = codigo.isNotBlank())
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                TextButton(onFechar) { Text("Voltar para a câmera") }
+                TextButton(onFechar) { Text(stringResource(R.string.scanner_voltar_camera)) }
             }
         }
     }

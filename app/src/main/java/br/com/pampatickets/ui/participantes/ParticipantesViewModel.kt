@@ -1,5 +1,6 @@
 package br.com.pampatickets.ui.participantes
 
+import br.com.pampatickets.domain.Texto
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.pampatickets.data.ApiException
@@ -12,7 +13,7 @@ import kotlinx.coroutines.launch
 data class ParticipantesUi(
     val ingressos: List<IngressoOrganizadorResponse> = emptyList(),
     val carregando: Boolean = true,
-    val erro: String? = null,
+    val erro: Texto? = null,
 )
 
 /**
@@ -37,7 +38,7 @@ class ParticipantesViewModel(
             try {
                 _state.value = _state.value.copy(ingressos = gestaoEventos.participantes(eventoId), carregando = false)
             } catch (erro: ApiException) {
-                _state.value = _state.value.copy(carregando = false, erro = erro.message)
+                _state.value = _state.value.copy(carregando = false, erro = erro.texto)
             }
         }
     }

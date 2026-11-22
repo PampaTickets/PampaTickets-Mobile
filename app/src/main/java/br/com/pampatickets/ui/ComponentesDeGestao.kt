@@ -1,5 +1,8 @@
 package br.com.pampatickets.ui
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
+import br.com.pampatickets.domain.Texto
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,7 +50,7 @@ fun DialogoDeConfirmacao(
         title = { Text(titulo) },
         text = { Text(texto) },
         confirmButton = { TextButton(onConfirmar) { Text(textoDoBotao, color = corDoBotao) } },
-        dismissButton = { TextButton(onFechar) { Text("Voltar") } },
+        dismissButton = { TextButton(onFechar) { Text(stringResource(R.string.comum_voltar)) } },
     )
 }
 
@@ -57,7 +60,7 @@ fun DialogoDeConfirmacao(
  * qual convite mostrar (ex.: "Nenhum cupom ainda").
  */
 @Composable
-fun CarregandoOuErro(carregando: Boolean, erro: String?, onTentarDeNovo: () -> Unit, conteudo: @Composable () -> Unit) {
+fun CarregandoOuErro(carregando: Boolean, erro: Texto?, onTentarDeNovo: () -> Unit, conteudo: @Composable () -> Unit) {
     when {
         carregando -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         erro != null -> Column(
@@ -65,9 +68,9 @@ fun CarregandoOuErro(carregando: Boolean, erro: String?, onTentarDeNovo: () -> U
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(erro, style = MaterialTheme.typography.bodyLarge)
+            Text(textoNaTela(erro), style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(16.dp))
-            PampaButton("Tentar de novo", onTentarDeNovo)
+            PampaButton(stringResource(R.string.comum_tentar_de_novo), onTentarDeNovo)
         }
         else -> conteudo()
     }
@@ -83,7 +86,7 @@ fun CampoDeBusca(texto: String, onTextoMudou: (String) -> Unit, dica: String, mo
         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
         trailingIcon = {
             if (texto.isNotEmpty()) {
-                IconButton({ onTextoMudou("") }) { Icon(Icons.Filled.Close, contentDescription = "Limpar busca") }
+                IconButton({ onTextoMudou("") }) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.comum_limpar_busca)) }
             }
         },
         singleLine = true,

@@ -1,5 +1,7 @@
 package br.com.pampatickets.ui.eventos
 
+import androidx.compose.ui.res.stringResource
+import br.com.pampatickets.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,9 +49,9 @@ fun CampoDeEndereco(
     OutlinedTextField(
         value = local,
         onValueChange = onLocalMudou,
-        label = { Text("Local") },
-        placeholder = { Text("Ex.: Parque Farroupilha, Porto Alegre") },
-        supportingText = { Text("Digite e escolha uma sugestão para marcar no mapa.") },
+        label = { Text(stringResource(R.string.form_local)) },
+        placeholder = { Text(stringResource(R.string.form_local_dica)) },
+        supportingText = { Text(stringResource(R.string.form_local_ajuda)) },
         trailingIcon = {
             if (buscando) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
         },
@@ -100,7 +102,7 @@ private fun LocalMarcado(local: String, latitude: Double, longitude: Double) {
     val context = LocalContext.current
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = LocalPampaCustomColors.current.sucesso)
-        Text("Local marcado no mapa", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        TextButton(onClick = { abrirNoAppDeMapas(context, latitude, longitude, local) }) { Text("Ver no mapa") }
+        Text(stringResource(R.string.form_local_marcado), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        TextButton(onClick = { abrirNoAppDeMapas(context, latitude, longitude, local) }) { Text(stringResource(R.string.mapa_ver_no_mapa)) }
     }
 }
