@@ -123,7 +123,7 @@ Atualizado em 2026-11-22. Grupo: Marco e Igor.
 | ID | Tarefa | Quem | Depende de | Status |
 |---|---|---|---|---|
 | M4 | Testar no aparelho os fluxos do participante | Marco | M2, M3 | Livre |
-| M5 | Atualizar o README | Marco | — | Livre |
+| M5 | Atualizar o README | Marco | — | Feita |
 | I4 | Testar no aparelho os fluxos do organizador | Igor | M2, I3 | Em andamento |
 | A1 | Roteiro da demonstração | Os dois | M4, I4 | Livre |
 
