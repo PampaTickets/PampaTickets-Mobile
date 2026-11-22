@@ -3,11 +3,16 @@ package br.com.pampatickets.ui.eventos
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.pampatickets.data.ApiException
+import br.com.pampatickets.data.EnderecoRepository
 import br.com.pampatickets.data.GestaoEventosRepository
 import br.com.pampatickets.domain.CamposDoEvento
+import br.com.pampatickets.domain.MINIMO_DE_LETRAS_PARA_BUSCAR
+import br.com.pampatickets.domain.SugestaoDeEndereco
 import br.com.pampatickets.domain.camposDoEvento
 import br.com.pampatickets.domain.montarEventoRequest
 import br.com.pampatickets.domain.problemaNoEvento
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -17,6 +22,7 @@ import kotlinx.coroutines.launch
  *
  * @property eventoSalvoId preenchido quando o backend aceita o evento; a tela
  * usa isso para sair do formulário.
+ * @property sugestoesDeEndereco lugares encontrados para o que foi digitado no campo Local.
  */
 data class EventoFormularioUi(
     val campos: CamposDoEvento = CamposDoEvento(),
@@ -24,20 +30,27 @@ data class EventoFormularioUi(
     val salvando: Boolean = false,
     val erro: String? = null,
     val eventoSalvoId: String? = null,
+    val sugestoesDeEndereco: List<SugestaoDeEndereco> = emptyList(),
+    val buscandoEndereco: Boolean = false,
 )
 
 /**
- * Formulário de evento do organizador (tarefa I5). Serve para criar
- * (`eventoId` nulo) e para editar (`eventoId` preenchido) um evento.
+ * Formulário de evento do organizador (tarefas I5 e I7). Serve para criar
+ * (`eventoId` nulo) e para editar (`eventoId` preenchido) um evento, e faz a
+ * busca de endereço enquanto o organizador digita o local.
  */
 class EventoFormularioViewModel(
     private val gestaoEventos: GestaoEventosRepository,
+    private val enderecos: EnderecoRepository,
     private val eventoId: String?,
 ) : ViewModel() {
     private val _state = MutableStateFlow(EventoFormularioUi())
     val state: StateFlow<EventoFormularioUi> = _state
 
     val editando: Boolean get() = eventoId != null
+
+    /** Busca de endereço em andamento. Guardada para ser cancelada a cada letra nova. */
+    private var buscaDeEndereco: Job? = null
 
     init {
         if (eventoId != null) carregarEvento(eventoId)
@@ -58,6 +71,45 @@ class EventoFormularioViewModel(
 
     fun alterarCampos(novosCampos: CamposDoEvento) {
         _state.value = _state.value.copy(campos = novosCampos, erro = null)
+    }
+
+    /**
+     * O organizador digitou no campo Local. O texto continua valendo como
+     * local (dá para não escolher sugestão nenhuma), mas as coordenadas de uma
+     * escolha anterior deixam de valer, porque podem ser de outro lugar.
+     */
+    fun alterarLocal(texto: String) {
+        val campos = _state.value.campos.copy(local = texto, latitude = null, longitude = null)
+        _state.value = _state.value.copy(campos = campos, erro = null)
+        buscarEnderecos(texto.trim())
+    }
+
+    private fun buscarEnderecos(texto: String) {
+        buscaDeEndereco?.cancel()
+        if (texto.length < MINIMO_DE_LETRAS_PARA_BUSCAR) {
+            _state.value = _state.value.copy(sugestoesDeEndereco = emptyList(), buscandoEndereco = false)
+            return
+        }
+        buscaDeEndereco = viewModelScope.launch {
+            // Espera a pessoa parar de digitar antes de buscar. Assim não sai
+            // uma busca por letra, e respeitamos o limite do Nominatim (uma por segundo).
+            delay(1000)
+            _state.value = _state.value.copy(buscandoEndereco = true)
+            val sugestoes = enderecos.buscar(texto)
+            _state.value = _state.value.copy(sugestoesDeEndereco = sugestoes, buscandoEndereco = false)
+        }
+    }
+
+    /** O organizador tocou numa sugestão: preenche local, endereço e coordenadas. */
+    fun escolherEndereco(sugestao: SugestaoDeEndereco) {
+        buscaDeEndereco?.cancel()
+        val campos = _state.value.campos.copy(
+            local = sugestao.local,
+            enderecoCompleto = sugestao.enderecoCompleto,
+            latitude = sugestao.latitude,
+            longitude = sugestao.longitude,
+        )
+        _state.value = _state.value.copy(campos = campos, sugestoesDeEndereco = emptyList(), buscandoEndereco = false)
     }
 
     fun salvar() {

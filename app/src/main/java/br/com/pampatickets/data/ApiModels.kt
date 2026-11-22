@@ -338,6 +338,9 @@ data class EventoFormularioRequest(
     @SerialName("data_fim") val dataFim: String,
     val local: String,
     @SerialName("endereco_completo") val enderecoCompleto: String? = null,
+    // Coordenadas do local, vindas da busca de endereço (tarefa I7).
+    val latitude: Double? = null,
+    val longitude: Double? = null,
 )
 
 // Novo lote de ingressos de um evento (tarefa I5).

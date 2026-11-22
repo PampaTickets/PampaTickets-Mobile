@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import br.com.pampatickets.data.AuthRepository
 import br.com.pampatickets.data.CatalogRepository
+import br.com.pampatickets.data.EnderecoRepository
+import br.com.pampatickets.data.criarNominatimApi
 import br.com.pampatickets.data.FotosRepository
 import br.com.pampatickets.data.GestaoEventosRepository
 import br.com.pampatickets.data.OrderRepository
@@ -57,6 +59,7 @@ class AppContainer(app: Application) {
     val organizer = OrganizerRepository(api, app)
     val fotos = FotosRepository(api, app)
     val gestaoEventos = GestaoEventosRepository(api)
+    val enderecos = EnderecoRepository(criarNominatimApi())
     val preferencias = PreferenciasStore(app)
     val cart = CartDraft()
 
@@ -83,7 +86,7 @@ class AppContainer(app: Application) {
     fun fotosOrganizadorFactory(eventoId: String) = factory { FotosOrganizadorViewModel(fotos, eventoId) }
 
     // Gestão de eventos pelo organizador (tarefa I5).
-    fun eventoFormularioFactory(eventoId: String?) = factory { EventoFormularioViewModel(gestaoEventos, eventoId) }
+    fun eventoFormularioFactory(eventoId: String?) = factory { EventoFormularioViewModel(gestaoEventos, enderecos, eventoId) }
 
     fun gerenciarEventoFactory(eventoId: String) = factory { GerenciarEventoViewModel(gestaoEventos, eventoId) }
 

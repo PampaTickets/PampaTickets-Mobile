@@ -8,12 +8,17 @@ import br.com.pampatickets.domain.eventoAindaAberto
 import br.com.pampatickets.domain.formatarDataHora
 import br.com.pampatickets.domain.lerDataHora
 import br.com.pampatickets.domain.lerPreco
-import br.com.pampatickets.domain.mascararDataHora
+import br.com.pampatickets.domain.dataHoraDoCampo
+import br.com.pampatickets.domain.diaDoCalendario
+import br.com.pampatickets.domain.milissegundosDoCalendario
 import br.com.pampatickets.domain.montarEventoRequest
 import br.com.pampatickets.domain.montarLoteRequest
 import br.com.pampatickets.domain.podePublicar
 import br.com.pampatickets.domain.problemaNoEvento
 import br.com.pampatickets.domain.problemaNoLote
+import br.com.pampatickets.domain.textoDaDataHora
+import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,13 +47,29 @@ class GestaoEventosTest {
         fimVenda = "31/12/2026 19:00",
     )
 
-    @Test fun mascaraColocaBarrasEspacoEDoisPontos() {
-        assertEquals("31", mascararDataHora("31"))
-        assertEquals("31/12", mascararDataHora("3112"))
-        assertEquals("31/12/2026", mascararDataHora("31122026"))
-        assertEquals("31/12/2026 20:00", mascararDataHora("311220262000"))
-        // Ignora o que não é número e corta o que passar de 12 dígitos.
-        assertEquals("31/12/2026 20:00", mascararDataHora("31/12/2026 20:00999"))
+    @Test fun juntaDiaDoCalendarioEHoraDoRelogioNoTextoDoCampo() {
+        assertEquals("31/12/2026 20:00", textoDaDataHora(LocalDate.of(2026, 12, 31), 20, 0))
+        assertEquals("05/01/2027 09:05", textoDaDataHora(LocalDate.of(2027, 1, 5), 9, 5))
+    }
+
+    @Test fun leOCampoParaAbrirOCalendarioNoDiaJaEscolhido() {
+        assertEquals(LocalDateTime.of(2026, 12, 31, 20, 0), dataHoraDoCampo("31/12/2026 20:00"))
+        assertNull(dataHoraDoCampo(""))
+    }
+
+    @Test fun diaDoCalendarioNaoMudaComOFuso() {
+        // O calendário devolve a meia-noite em UTC. Ida e volta dá o mesmo dia,
+        // sem "voltar" para 30/12 por causa do fuso do Brasil.
+        val dia = LocalDate.of(2026, 12, 31)
+        assertEquals(dia, diaDoCalendario(milissegundosDoCalendario(dia)))
+    }
+
+    @Test fun enviaAsCoordenadasDoLocalEscolhido() {
+        val comMapa = eventoValido.copy(latitude = -30.03, longitude = -51.21)
+        val dados = montarEventoRequest(comMapa, brasilia)
+        assertEquals(-30.03, dados.latitude!!, 0.0)
+        assertEquals(-51.21, dados.longitude!!, 0.0)
+        assertNull(montarEventoRequest(eventoValido, brasilia).latitude)
     }
 
     @Test fun leDataNoFusoDoAparelhoEConverteParaUtc() {

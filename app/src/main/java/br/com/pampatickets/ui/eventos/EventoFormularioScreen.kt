@@ -68,7 +68,7 @@ fun EventoFormularioRoute(
                 Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                CamposDoEventoForm(state.campos, vm::alterarCampos)
+                CamposDoEventoForm(state, vm)
                 state.erro?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 PampaButton(
                     if (vm.editando) "Salvar alterações" else "Criar evento",
@@ -80,13 +80,26 @@ fun EventoFormularioRoute(
     }
 }
 
-/** Os campos do evento. Cada mudança devolve uma cópia de [campos] com o campo alterado. */
+/**
+ * Os campos do evento, na mesma ordem do site: o que é, quando e onde.
+ * Cada mudança manda ao ViewModel uma cópia dos campos com o campo alterado.
+ */
 @Composable
-private fun CamposDoEventoForm(campos: CamposDoEvento, onMudou: (CamposDoEvento) -> Unit) {
+private fun CamposDoEventoForm(state: EventoFormularioUi, vm: EventoFormularioViewModel) {
+    val campos = state.campos
+    val onMudou: (CamposDoEvento) -> Unit = vm::alterarCampos
     CampoDeTexto("Nome do evento", campos.nome, { onMudou(campos.copy(nome = it)) })
     CampoDeTexto("Descrição", campos.descricao, { onMudou(campos.copy(descricao = it)) }, umaLinha = false)
-    CampoDeTexto("Local", campos.local, { onMudou(campos.copy(local = it)) }, dica = "Ex.: Parque Farroupilha, Porto Alegre")
-    CampoDeTexto("Endereço completo (opcional)", campos.enderecoCompleto, { onMudou(campos.copy(enderecoCompleto = it)) })
     CampoDataHora("Início", campos.inicio) { onMudou(campos.copy(inicio = it)) }
     CampoDataHora("Fim", campos.fim) { onMudou(campos.copy(fim = it)) }
+    CampoDeEndereco(
+        local = campos.local,
+        latitude = campos.latitude,
+        longitude = campos.longitude,
+        sugestoes = state.sugestoesDeEndereco,
+        buscando = state.buscandoEndereco,
+        onLocalMudou = vm::alterarLocal,
+        onEscolher = vm::escolherEndereco,
+    )
+    CampoDeTexto("Endereço completo (opcional)", campos.enderecoCompleto, { onMudou(campos.copy(enderecoCompleto = it)) })
 }

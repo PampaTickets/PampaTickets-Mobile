@@ -6,8 +6,11 @@ import br.com.pampatickets.data.LoteCreate
 import br.com.pampatickets.data.StatusEvento
 import br.com.pampatickets.data.TipoLote
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.format.ResolverStyle
@@ -22,7 +25,12 @@ import java.time.format.ResolverStyle
 private val formatoDataHora = DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm")
     .withResolverStyle(ResolverStyle.STRICT)
 
-/** O que o organizador digitou no formulário de evento. Datas no formato "31/12/2026 20:00". */
+/**
+ * O que o organizador preencheu no formulário de evento. Datas no formato "31/12/2026 20:00".
+ *
+ * `latitude` e `longitude` só existem quando o local foi escolhido na lista de
+ * sugestões da busca de endereço; local digitado à mão fica sem coordenadas.
+ */
 data class CamposDoEvento(
     val nome: String = "",
     val descricao: String = "",
@@ -30,6 +38,8 @@ data class CamposDoEvento(
     val enderecoCompleto: String = "",
     val inicio: String = "",
     val fim: String = "",
+    val latitude: Double? = null,
+    val longitude: Double? = null,
 )
 
 /** O que o organizador digitou no formulário de lote. Preço como "50,00". */
@@ -43,22 +53,34 @@ data class CamposDoLote(
 )
 
 /**
- * Põe as barras, o espaço e os dois-pontos enquanto o organizador digita só
- * os números: "311220262000" vira "31/12/2026 20:00".
+ * Junta o dia escolhido no calendário e a hora escolhida no relógio no texto
+ * que o formulário guarda: dia 31/12/2026, 20h e 0min viram "31/12/2026 20:00".
  */
-fun mascararDataHora(textoDigitado: String): String {
-    val digitos = somenteDigitos(textoDigitado).take(12)
-    return buildString {
-        digitos.forEachIndexed { posicao, digito ->
-            when (posicao) {
-                2, 4 -> append('/')
-                8 -> append(' ')
-                10 -> append(':')
-            }
-            append(digito)
-        }
+fun textoDaDataHora(dia: LocalDate, hora: Int, minuto: Int): String =
+    LocalDateTime.of(dia, LocalTime.of(hora, minuto)).format(formatoDataHora)
+
+/**
+ * Lê o dia e a hora que já estão no campo, para o calendário e o relógio
+ * abrirem neles. Devolve `null` com o campo vazio.
+ */
+fun dataHoraDoCampo(texto: String): LocalDateTime? =
+    try {
+        LocalDateTime.parse(texto.trim(), formatoDataHora)
+    } catch (_: DateTimeParseException) {
+        null
     }
-}
+
+// O calendário do Material trabalha com milissegundos da meia-noite em UTC,
+// e não no fuso do aparelho. Usar UTC nas duas conversões evita que o dia
+// escolhido "volte" um dia no Brasil (UTC-3).
+
+/** Dia que a pessoa tocou no calendário. */
+fun diaDoCalendario(milissegundos: Long): LocalDate =
+    Instant.ofEpochMilli(milissegundos).atZone(ZoneOffset.UTC).toLocalDate()
+
+/** O contrário de [diaDoCalendario]: o dia que o calendário deve abrir marcado. */
+fun milissegundosDoCalendario(dia: LocalDate): Long =
+    dia.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 
 /**
  * Lê "31/12/2026 20:00" no fuso do aparelho e devolve o instante exato,
@@ -130,6 +152,8 @@ fun montarEventoRequest(campos: CamposDoEvento, zona: ZoneId = ZoneId.systemDefa
         local = campos.local.trim(),
         // Endereço em branco não é enviado.
         enderecoCompleto = campos.enderecoCompleto.trim().ifEmpty { null },
+        latitude = campos.latitude,
+        longitude = campos.longitude,
     )
 }
 
@@ -155,6 +179,8 @@ fun camposDoEvento(evento: EventoResponse, zona: ZoneId = ZoneId.systemDefault()
     enderecoCompleto = evento.enderecoCompleto.orEmpty(),
     inicio = formatarDataHora(evento.dataInicio, zona),
     fim = formatarDataHora(evento.dataFim, zona),
+    latitude = evento.latitude,
+    longitude = evento.longitude,
 )
 
 /** Só rascunho vira publicado. */
