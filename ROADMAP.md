@@ -62,6 +62,8 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
 | I6 | Redesenho das telas no estilo da landing page | Igor | I5 | Feita |
 | I7 | Formulário de evento com calendário, horário e busca de endereço | Igor | I5 | Em andamento |
 | I8 | Prévia do mapa no detalhe do evento | Igor | I7 | Em andamento |
+| I9 | Funcionalidades do site que faltavam no app | Igor | I5 | Em andamento |
+| I10 | Revisão visual e de usabilidade | Igor | I9 | Em andamento |
 
 - **M3:** seção "Fotos" no detalhe do evento.
   - Sem login, mostra um convite que abre a tela "Entre na sua conta" (a API só mostra fotos para quem está logado).
@@ -95,6 +97,13 @@ Atualizado em 2026-11-20. Grupo: Marco e Igor.
 - **I8:** (incluída depois, a pedido do Igor) no detalhe do evento, seção "Local" com o endereço completo e uma prévia do mapa com um alfinete no local (`ui/mapa/`). Tocar na prévia ou em "Ver no mapa" abre o app de mapas do celular (Google Maps ou outro); sem app de mapas, abre o Google Maps no navegador. A prévia usa as imagens do OpenStreetMap, carregadas pelo Coil: não precisa de chave do Google nem de biblioteca nova. Só aparece em eventos com latitude e longitude.
 
   **Atenção, Marco:** a I8 mexe no detalhe do evento em `ParticipanteScreens.kt` (troca o antigo botão "Como chegar" pela seção "Local"). A M3 também mexe ali.
+- **I9:** (incluída depois, a pedido do Igor) trazer para o app o que o site do MVP já fazia, só com rotas que o backend já tem:
+  - organizador, na tela do evento: editar lote, ligar e desligar as vendas do lote, encerrar o evento, cupons (criar, editar, ligar/desligar e excluir), cortesias (emitir e cancelar) e lista de participantes com busca;
+  - Painel: cortesias por lote;
+  - participante, aba Buscar: filtro por cidade e ordem por data ou nome.
+
+  Rotas novas no app: `PATCH .../encerrar`, `PUT api/lotes/{id}`, `PATCH .../ativar` e `.../desativar`, `GET/POST api/eventos/{id}/cupons`, `PUT/DELETE api/cupons/{id}`, `GET/POST api/eventos/{id}/cortesias`, `DELETE api/cortesias/{id}` e `GET api/organizador/eventos/{id}/ingressos`. O site não usa `pedidos/meus` nem cancelar pedido em nenhuma tela, então isso ficou de fora.
+- **I10:** (incluída depois, a pedido do Igor) revisão visual e de usabilidade, no estilo da landing page. Inclui o carrossel de destaques em profundidade (até 10 eventos, o atual na frente e os vizinhos atrás) e a tela do evento do organizador reorganizada.
 
 ### Etapa 3 — Fechamento
 
@@ -126,7 +135,7 @@ Use as contas da tarefa M2. Para não depender do pagamento ao vivo, deixe um in
 O web continua fazendo a gestão. Estes itens ficam para depois:
 
 - **Compra de fotos:** a API não tem endpoint de compra.
-- **Cupons, cortesias, editar e ativar/desativar lote:** ficam no web. Criar e editar evento e criar/excluir lote entraram na I5.
-- **Lista de participantes e financeiro detalhado:** o resumo do Painel já basta para a demonstração.
+- ~~Cupons, cortesias, editar e ativar/desativar lote, lista de participantes~~: entraram na I9, a pedido do Igor.
+- **Financeiro detalhado:** o resumo do Painel (agora com cortesias por lote) já basta para a demonstração.
 - **Fotógrafo como perfil próprio:** hoje quem publica as fotos é o organizador.
 - **Login com Google, edição da conta, check-in sem internet, Google Wallet e Play Store:** precisam de backend novo ou de configuração externa.

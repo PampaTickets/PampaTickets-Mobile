@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import br.com.pampatickets.data.AuthRepository
 import br.com.pampatickets.data.CatalogRepository
+import br.com.pampatickets.data.CortesiasRepository
+import br.com.pampatickets.data.CuponsRepository
 import br.com.pampatickets.data.EnderecoRepository
 import br.com.pampatickets.data.criarNominatimApi
 import br.com.pampatickets.data.FotosRepository
@@ -23,6 +25,10 @@ import br.com.pampatickets.ui.eventos.LoteFormularioViewModel
 import br.com.pampatickets.ui.fotos.FotosOrganizadorViewModel
 import br.com.pampatickets.ui.organizador.OrganizadorViewModel
 import br.com.pampatickets.ui.organizador.ScannerViewModel
+import br.com.pampatickets.ui.promocoes.CortesiasViewModel
+import br.com.pampatickets.ui.promocoes.CupomFormularioViewModel
+import br.com.pampatickets.ui.promocoes.CuponsViewModel
+import br.com.pampatickets.ui.participantes.ParticipantesViewModel
 import br.com.pampatickets.ui.participante.CatalogoViewModel
 import br.com.pampatickets.ui.participante.CheckoutViewModel
 import br.com.pampatickets.ui.participante.EventoViewModel
@@ -60,6 +66,8 @@ class AppContainer(app: Application) {
     val fotos = FotosRepository(api, app)
     val gestaoEventos = GestaoEventosRepository(api)
     val enderecos = EnderecoRepository(criarNominatimApi())
+    val cupons = CuponsRepository(api)
+    val cortesias = CortesiasRepository(api)
     val preferencias = PreferenciasStore(app)
     val cart = CartDraft()
 
@@ -90,7 +98,18 @@ class AppContainer(app: Application) {
 
     fun gerenciarEventoFactory(eventoId: String) = factory { GerenciarEventoViewModel(gestaoEventos, eventoId) }
 
-    fun loteFormularioFactory(eventoId: String) = factory { LoteFormularioViewModel(gestaoEventos, eventoId) }
+    fun loteFormularioFactory(eventoId: String, loteId: String?) =
+        factory { LoteFormularioViewModel(gestaoEventos, eventoId, loteId) }
+
+    // Cupons, cortesias e participantes do evento (tarefa I9).
+    fun cuponsFactory(eventoId: String) = factory { CuponsViewModel(cupons, eventoId) }
+
+    fun cupomFormularioFactory(eventoId: String, cupomId: String?) =
+        factory { CupomFormularioViewModel(cupons, eventoId, cupomId) }
+
+    fun cortesiasFactory(eventoId: String) = factory { CortesiasViewModel(cortesias, gestaoEventos, eventoId) }
+
+    fun participantesFactory(eventoId: String) = factory { ParticipantesViewModel(gestaoEventos, eventoId) }
 }
 
 fun <T : ViewModel> factory(create: () -> T): ViewModelProvider.Factory =

@@ -71,9 +71,6 @@ import br.com.pampatickets.ui.InfoRow
 import br.com.pampatickets.ui.PampaButton
 import br.com.pampatickets.ui.PampaOutlinedButton
 import br.com.pampatickets.ui.StatusMessage
-import br.com.pampatickets.ui.eventos.EventoFormularioRoute
-import br.com.pampatickets.ui.eventos.GerenciarEventoRoute
-import br.com.pampatickets.ui.eventos.LoteFormularioRoute
 import br.com.pampatickets.ui.fotos.FotosOrganizadorRoute
 import br.com.pampatickets.ui.CartaoDeNumero
 import br.com.pampatickets.ui.TituloDaSecao
@@ -160,45 +157,8 @@ private fun OrganizadorScaffold(
                     onVoltar = { nav.popBackStack() },
                 )
             }
-            // Gestão de eventos (tarefa I5).
-            composable("novo-evento") {
-                EventoFormularioRoute(
-                    container,
-                    eventoId = null,
-                    onVoltar = { nav.popBackStack() },
-                    // Depois de criar, vai direto para a tela do evento, sem o
-                    // formulário ficar na pilha do "voltar".
-                    onSalvo = { eventoId ->
-                        nav.navigate("evento/$eventoId") { popUpTo("novo-evento") { inclusive = true } }
-                    },
-                )
-            }
-            composable("evento/{eventoId}") { entry ->
-                val eventoId = entry.arguments?.getString("eventoId").orEmpty()
-                GerenciarEventoRoute(
-                    container,
-                    eventoId = eventoId,
-                    onVoltar = { nav.popBackStack() },
-                    onEditar = { nav.navigate("evento/$eventoId/editar") },
-                    onNovoLote = { nav.navigate("evento/$eventoId/novo-lote") },
-                    onAbrirFotos = { nav.navigate("fotos/$eventoId") },
-                )
-            }
-            composable("evento/{eventoId}/editar") { entry ->
-                EventoFormularioRoute(
-                    container,
-                    eventoId = entry.arguments?.getString("eventoId").orEmpty(),
-                    onVoltar = { nav.popBackStack() },
-                    onSalvo = { nav.popBackStack() },
-                )
-            }
-            composable("evento/{eventoId}/novo-lote") { entry ->
-                LoteFormularioRoute(
-                    container,
-                    eventoId = entry.arguments?.getString("eventoId").orEmpty(),
-                    onVoltar = { nav.popBackStack() },
-                )
-            }
+            // Telas de um evento: gerenciar, lotes, cupons, cortesias e participantes (I5 e I9).
+            rotasDoEvento(container, nav)
         }
     }
 }
@@ -278,6 +238,8 @@ private fun ResumoDoPainel(resumo: RelatorioResumoResponse) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Text(lote.nome, style = MaterialTheme.typography.titleMedium)
                     InfoRow("Vendidos / check-ins", "${lote.vendidos} / ${lote.checkins}")
+                    // Cortesias não entram na receita, mas ocupam lugar no evento (tarefa I9).
+                    if (lote.cortesias > 0) InfoRow("Cortesias", "${lote.cortesias}")
                     InfoRow("Receita", formatarReaisSempre(lote.receita))
                 }
             }

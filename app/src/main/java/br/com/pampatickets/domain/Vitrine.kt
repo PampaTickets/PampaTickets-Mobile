@@ -20,8 +20,11 @@ enum class PeriodoDoFiltro(val rotulo: String) {
     EsteMes("Este mês"),
 }
 
-/** Quantos eventos aparecem no carrossel de destaques. */
-const val QUANTIDADE_DE_DESTAQUES = 5
+/**
+ * Quantos eventos aparecem no carrossel de destaques, no máximo. Com menos
+ * eventos à venda, o carrossel mostra os que houver.
+ */
+const val QUANTIDADE_DE_DESTAQUES = 10
 
 /**
  * Eventos do período escolhido, comparando pela data de início no fuso do
@@ -47,13 +50,18 @@ fun eventosDoPeriodo(
 
 /**
  * Eventos do carrossel: os próximos que ainda não terminaram, do mais
- * próximo para o mais distante.
+ * próximo para o mais distante. A API ainda não diz quais vendem mais;
+ * quando disser, dá para trocar esta regra por "Os mais vendidos" sem mexer na tela.
  */
 fun eventosEmDestaque(eventos: List<EventoResponse>, agora: Instant = Instant.now()): List<EventoResponse> =
     eventos
         .filter { parseDataApi(it.dataFim).isAfter(agora) }
         .sortedBy { parseDataApi(it.dataInicio) }
         .take(QUANTIDADE_DE_DESTAQUES)
+
+/** "1 evento" ou "10 eventos", para o título do carrossel. */
+fun textoDaQuantidadeDeEventos(quantidade: Int): String =
+    if (quantidade == 1) "1 evento" else "$quantidade eventos"
 
 /** "IGOR ZANETTE" vira "Igor". Usado na saudação da tela Início. */
 fun primeiroNome(nomeCompleto: String): String {

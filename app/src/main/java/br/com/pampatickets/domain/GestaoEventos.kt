@@ -3,6 +3,7 @@ package br.com.pampatickets.domain
 import br.com.pampatickets.data.EventoFormularioRequest
 import br.com.pampatickets.data.EventoResponse
 import br.com.pampatickets.data.LoteCreate
+import br.com.pampatickets.data.LoteResponse
 import br.com.pampatickets.data.StatusEvento
 import br.com.pampatickets.data.TipoLote
 import java.time.Instant
@@ -14,6 +15,7 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.format.ResolverStyle
+import java.util.Locale
 
 // Regras dos formulários de evento e de lote (tarefa I5). Ficam fora das
 // telas para poderem ser testadas sem o Android (GestaoEventosTest).
@@ -182,6 +184,23 @@ fun camposDoEvento(evento: EventoResponse, zona: ZoneId = ZoneId.systemDefault()
     latitude = evento.latitude,
     longitude = evento.longitude,
 )
+
+/** Preenche o formulário de edição com o lote atual (tarefa I9). Preço como "50,00". */
+fun camposDoLote(lote: LoteResponse, zona: ZoneId = ZoneId.systemDefault()) = CamposDoLote(
+    nome = lote.nome,
+    tipo = lote.tipo,
+    preco = String.format(Locale.forLanguageTag("pt-BR"), "%.2f", lote.preco),
+    quantidade = lote.quantidadeTotal.toString(),
+    inicioVenda = formatarDataHora(lote.dataInicioVenda, zona),
+    fimVenda = formatarDataHora(lote.dataFimVenda, zona),
+)
+
+/** Parte vendida do lote, de 0 a 1, para a barra de progresso. */
+fun fracaoVendida(vendidos: Int, total: Int): Float =
+    if (total <= 0) 0f else (vendidos.toFloat() / total).coerceIn(0f, 1f)
+
+/** Só evento publicado pode ser encerrado (regra do backend). */
+fun podeEncerrar(status: StatusEvento): Boolean = status == StatusEvento.PUBLICADO
 
 /** Só rascunho vira publicado. */
 fun podePublicar(status: StatusEvento): Boolean = status == StatusEvento.RASCUNHO

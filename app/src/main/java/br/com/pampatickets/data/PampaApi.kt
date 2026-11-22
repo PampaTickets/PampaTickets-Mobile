@@ -145,6 +145,56 @@ interface PampaApi {
 
     @DELETE("api/lotes/{id}")
     suspend fun excluirLote(@Path("id") loteId: String)
+
+    // Rotas que o site já usava e o app passou a usar (tarefa I9).
+
+    @PATCH("api/eventos/{id}/encerrar")
+    suspend fun encerrarEvento(@Path("id") eventoId: String): EventoResponse
+
+    @PUT("api/lotes/{id}")
+    suspend fun editarLote(
+        @Path("id") loteId: String,
+        @Body body: LoteCreate,
+    ): LoteResponse
+
+    @PATCH("api/lotes/{id}/ativar")
+    suspend fun ativarLote(@Path("id") loteId: String): LoteResponse
+
+    @PATCH("api/lotes/{id}/desativar")
+    suspend fun desativarLote(@Path("id") loteId: String): LoteResponse
+
+    @GET("api/eventos/{id}/cupons")
+    suspend fun cuponsDoEvento(@Path("id") eventoId: String): List<CupomResponse>
+
+    @POST("api/eventos/{id}/cupons")
+    suspend fun criarCupom(
+        @Path("id") eventoId: String,
+        @Body body: CupomCreate,
+    ): CupomResponse
+
+    @PUT("api/cupons/{id}")
+    suspend fun editarCupom(
+        @Path("id") cupomId: String,
+        @Body body: CupomUpdate,
+    ): CupomResponse
+
+    @DELETE("api/cupons/{id}")
+    suspend fun excluirCupom(@Path("id") cupomId: String)
+
+    @GET("api/eventos/{id}/cortesias")
+    suspend fun cortesiasDoEvento(@Path("id") eventoId: String): List<CortesiaResponse>
+
+    @POST("api/eventos/{id}/cortesias")
+    suspend fun emitirCortesia(
+        @Path("id") eventoId: String,
+        @Body body: CortesiaCreate,
+    ): CortesiaResponse
+
+    @DELETE("api/cortesias/{id}")
+    suspend fun cancelarCortesia(@Path("id") cortesiaId: String)
+
+    @GET("api/organizador/eventos/{id}/ingressos")
+    suspend fun participantesDoEvento(@Path("id") eventoId: String): List<IngressoOrganizadorResponse>
 }
 
 interface RefreshApi {

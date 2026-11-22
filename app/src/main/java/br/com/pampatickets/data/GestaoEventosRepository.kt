@@ -33,4 +33,22 @@ class GestaoEventosRepository(private val api: PampaApi) {
     suspend fun excluirLote(loteId: String) {
         ioApi { api.excluirLote(loteId) }
     }
+
+    // ---------- Tarefa I9: o que o site já fazia ----------
+
+    /** Fecha um evento publicado que já aconteceu. Ele continua visível, mas para de vender. */
+    suspend fun encerrar(eventoId: String): EventoResponse = ioApi { api.encerrarEvento(eventoId) }
+
+    /** O backend não deixa a quantidade ficar menor que o que já foi vendido. */
+    suspend fun editarLote(loteId: String, dados: LoteCreate): LoteResponse =
+        ioApi { api.editarLote(loteId, dados) }
+
+    /** Lote desativado some da compra, mas os ingressos já vendidos continuam valendo. */
+    suspend fun ativarLote(loteId: String): LoteResponse = ioApi { api.ativarLote(loteId) }
+
+    suspend fun desativarLote(loteId: String): LoteResponse = ioApi { api.desativarLote(loteId) }
+
+    /** Quem tem ingresso do evento (compra ou cortesia), com o status de cada ingresso. */
+    suspend fun participantes(eventoId: String): List<IngressoOrganizadorResponse> =
+        ioApi { api.participantesDoEvento(eventoId) }
 }

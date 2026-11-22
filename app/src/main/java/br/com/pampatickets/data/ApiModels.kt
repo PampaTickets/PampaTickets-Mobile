@@ -343,7 +343,8 @@ data class EventoFormularioRequest(
     val longitude: Double? = null,
 )
 
-// Novo lote de ingressos de um evento (tarefa I5).
+// Novo lote de ingressos de um evento (tarefa I5). O mesmo corpo serve para
+// editar (PUT api/lotes/{id}), porque o backend aceita os mesmos campos (I9).
 @Serializable
 data class LoteCreate(
     val nome: String,
@@ -352,4 +353,75 @@ data class LoteCreate(
     @SerialName("quantidade_total") val quantidadeTotal: Int,
     @SerialName("data_inicio_venda") val dataInicioVenda: String,
     @SerialName("data_fim_venda") val dataFimVenda: String,
+)
+
+// ---------- Cupons de desconto do evento (tarefa I9) ----------
+
+@Serializable
+data class CupomResponse(
+    val id: String,
+    @SerialName("evento_id") val eventoId: String,
+    val codigo: String,
+    @SerialName("tipo_desconto") val tipoDesconto: TipoDesconto,
+    @SerialName("valor_desconto") val valorDesconto: Double,
+    // Nulo quando o cupom não tem limite de usos.
+    @SerialName("quantidade_maxima") val quantidadeMaxima: Int? = null,
+    @SerialName("quantidade_usada") val quantidadeUsada: Int,
+    @SerialName("valido_ate") val validoAte: String,
+    val ativo: Boolean,
+    @SerialName("criado_em") val criadoEm: String,
+)
+
+@Serializable
+data class CupomCreate(
+    val codigo: String,
+    @SerialName("tipo_desconto") val tipoDesconto: TipoDesconto,
+    @SerialName("valor_desconto") val valorDesconto: Double,
+    @SerialName("quantidade_maxima") val quantidadeMaxima: Int? = null,
+    @SerialName("valido_ate") val validoAte: String,
+    val ativo: Boolean = true,
+)
+
+// Na edição, o código do cupom não muda (o backend não aceita). Campos nulos
+// não são enviados, então dá para mandar só `ativo` para ligar ou desligar.
+@Serializable
+data class CupomUpdate(
+    @SerialName("tipo_desconto") val tipoDesconto: TipoDesconto? = null,
+    @SerialName("valor_desconto") val valorDesconto: Double? = null,
+    @SerialName("quantidade_maxima") val quantidadeMaxima: Int? = null,
+    @SerialName("valido_ate") val validoAte: String? = null,
+    val ativo: Boolean? = null,
+)
+
+// ---------- Cortesias: ingressos grátis emitidos pelo organizador (tarefa I9) ----------
+
+@Serializable
+data class CortesiaCreate(
+    @SerialName("lote_id") val loteId: String,
+    @SerialName("email_beneficiado") val emailBeneficiado: String,
+    val motivo: String? = null,
+)
+
+@Serializable
+data class CortesiaResponse(
+    val id: String,
+    @SerialName("lote_id") val loteId: String,
+    @SerialName("ingresso_id") val ingressoId: String? = null,
+    @SerialName("emitida_em") val emitidaEm: String,
+    @SerialName("beneficiado_email") val beneficiadoEmail: String,
+    @SerialName("beneficiado_nome") val beneficiadoNome: String,
+    @SerialName("lote_nome") val loteNome: String,
+)
+
+// ---------- Participantes: ingressos de um evento, vistos pelo organizador (tarefa I9) ----------
+
+@Serializable
+data class IngressoOrganizadorResponse(
+    val id: String,
+    @SerialName("qr_code_hash") val qrCodeHash: String,
+    val status: StatusIngresso,
+    @SerialName("emitido_em") val emitidoEm: String,
+    @SerialName("lote_nome") val loteNome: String,
+    @SerialName("participante_nome") val participanteNome: String,
+    @SerialName("participante_email") val participanteEmail: String,
 )

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import br.com.pampatickets.data.ApiException
 import br.com.pampatickets.data.GestaoEventosRepository
 import br.com.pampatickets.domain.CamposDoLote
+import br.com.pampatickets.domain.camposDoLote
 import br.com.pampatickets.domain.formatarDataHora
 import br.com.pampatickets.domain.montarLoteRequest
 import br.com.pampatickets.domain.problemaNoLote
@@ -15,21 +16,50 @@ import kotlinx.coroutines.launch
 
 data class LoteFormularioUi(
     val campos: CamposDoLote = CamposDoLote(),
+    val carregando: Boolean = false,
     val salvando: Boolean = false,
     val erro: String? = null,
     val salvo: Boolean = false,
 )
 
-/** Formulário de novo lote de ingressos de um evento (tarefa I5). */
+/**
+ * Formulário de lote de ingressos (tarefas I5 e I9): cria um lote novo
+ * (`loteId` nulo) ou edita um existente (`loteId` preenchido).
+ */
 class LoteFormularioViewModel(
     private val gestaoEventos: GestaoEventosRepository,
     private val eventoId: String,
+    private val loteId: String?,
 ) : ViewModel() {
-    // As vendas começam agora por padrão; o organizador pode mudar.
+    // No lote novo, as vendas começam agora por padrão; o organizador pode mudar.
     private val _state = MutableStateFlow(
         LoteFormularioUi(campos = CamposDoLote(inicioVenda = formatarDataHora(Instant.now().toString()))),
     )
     val state: StateFlow<LoteFormularioUi> = _state
+
+    val editando: Boolean get() = loteId != null
+
+    init {
+        if (loteId != null) carregarLote(loteId)
+    }
+
+    // O backend não tem rota para buscar um lote sozinho: buscamos os lotes
+    // do evento e pegamos o que tem esse id.
+    private fun carregarLote(id: String) {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(carregando = true)
+            try {
+                val lote = gestaoEventos.lotes(eventoId).firstOrNull { it.id == id }
+                _state.value = if (lote == null) {
+                    _state.value.copy(carregando = false, erro = "Lote não encontrado.")
+                } else {
+                    _state.value.copy(carregando = false, campos = camposDoLote(lote))
+                }
+            } catch (erro: ApiException) {
+                _state.value = _state.value.copy(carregando = false, erro = erro.message)
+            }
+        }
+    }
 
     fun alterarCampos(novosCampos: CamposDoLote) {
         _state.value = _state.value.copy(campos = novosCampos, erro = null)
@@ -45,7 +75,12 @@ class LoteFormularioViewModel(
         viewModelScope.launch {
             _state.value = _state.value.copy(salvando = true, erro = null)
             try {
-                gestaoEventos.criarLote(eventoId, montarLoteRequest(campos))
+                val dados = montarLoteRequest(campos)
+                if (loteId == null) {
+                    gestaoEventos.criarLote(eventoId, dados)
+                } else {
+                    gestaoEventos.editarLote(loteId, dados)
+                }
                 _state.value = _state.value.copy(salvando = false, salvo = true)
             } catch (erro: ApiException) {
                 _state.value = _state.value.copy(salvando = false, erro = erro.message)

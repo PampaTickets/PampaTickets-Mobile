@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -16,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -28,36 +30,44 @@ import br.com.pampatickets.ui.BotaoVoltar
 import br.com.pampatickets.ui.PampaButton
 
 /**
- * Formulário de novo lote de ingressos (tarefa I5). Um lote é um grupo de
- * ingressos com o mesmo preço e período de venda (ex.: "1º lote – Inteira").
+ * Formulário de lote de ingressos (tarefas I5 e I9): cria um lote novo ou
+ * edita um existente. Um lote é um grupo de ingressos com o mesmo preço e
+ * período de venda (ex.: "1º lote, Inteira").
+ *
+ * @param loteId `null` para criar; o id do lote para editar.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoteFormularioRoute(
     container: AppContainer,
     eventoId: String,
+    loteId: String?,
     onVoltar: () -> Unit,
 ) {
-    val vm: LoteFormularioViewModel = viewModel(factory = container.loteFormularioFactory(eventoId))
+    val vm: LoteFormularioViewModel = viewModel(factory = container.loteFormularioFactory(eventoId, loteId))
     val state by vm.state.collectAsState()
 
-    // Lote criado: volta para a tela do evento, que recarrega a lista.
+    // Lote salvo: volta para a tela do evento, que recarrega a lista.
     LaunchedEffect(state.salvo) {
         if (state.salvo) onVoltar()
     }
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Novo lote") }, navigationIcon = { BotaoVoltar(onVoltar) })
+            TopAppBar(title = { Text(if (vm.editando) "Editar lote" else "Novo lote") }, navigationIcon = { BotaoVoltar(onVoltar) })
         },
     ) { padding ->
         Column(
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            CamposDoLoteForm(state.campos, vm::alterarCampos)
-            state.erro?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            PampaButton("Criar lote", vm::salvar, loading = state.salvando)
+            if (state.carregando) {
+                CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
+            } else {
+                CamposDoLoteForm(state.campos, vm::alterarCampos)
+                state.erro?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                PampaButton(if (vm.editando) "Salvar alterações" else "Criar lote", vm::salvar, loading = state.salvando)
+            }
         }
     }
 }

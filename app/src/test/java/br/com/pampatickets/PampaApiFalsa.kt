@@ -1,6 +1,12 @@
 package br.com.pampatickets
 
 import br.com.pampatickets.data.CadastroRequest
+import br.com.pampatickets.data.CortesiaCreate
+import br.com.pampatickets.data.CortesiaResponse
+import br.com.pampatickets.data.CupomCreate
+import br.com.pampatickets.data.CupomResponse
+import br.com.pampatickets.data.CupomUpdate
+import br.com.pampatickets.data.IngressoOrganizadorResponse
 import br.com.pampatickets.data.CheckinRequest
 import br.com.pampatickets.data.CheckinResponse
 import br.com.pampatickets.data.CodigoValidadoResponse
@@ -79,4 +85,16 @@ open class PampaApiFalsa : PampaApi {
     override suspend fun lotesDoOrganizador(eventoId: String): List<LoteResponse> = naoPreparada("lotesDoOrganizador")
     override suspend fun criarLote(eventoId: String, body: LoteCreate): LoteResponse = naoPreparada("criarLote")
     override suspend fun excluirLote(loteId: String) = naoPreparada("excluirLote")
+    override suspend fun encerrarEvento(eventoId: String): EventoResponse = naoPreparada("encerrarEvento")
+    override suspend fun editarLote(loteId: String, body: LoteCreate): LoteResponse = naoPreparada("editarLote")
+    override suspend fun ativarLote(loteId: String): LoteResponse = naoPreparada("ativarLote")
+    override suspend fun desativarLote(loteId: String): LoteResponse = naoPreparada("desativarLote")
+    override suspend fun cuponsDoEvento(eventoId: String): List<CupomResponse> = naoPreparada("cuponsDoEvento")
+    override suspend fun criarCupom(eventoId: String, body: CupomCreate): CupomResponse = naoPreparada("criarCupom")
+    override suspend fun editarCupom(cupomId: String, body: CupomUpdate): CupomResponse = naoPreparada("editarCupom")
+    override suspend fun excluirCupom(cupomId: String) = naoPreparada("excluirCupom")
+    override suspend fun cortesiasDoEvento(eventoId: String): List<CortesiaResponse> = naoPreparada("cortesiasDoEvento")
+    override suspend fun emitirCortesia(eventoId: String, body: CortesiaCreate): CortesiaResponse = naoPreparada("emitirCortesia")
+    override suspend fun cancelarCortesia(cortesiaId: String) = naoPreparada("cancelarCortesia")
+    override suspend fun participantesDoEvento(eventoId: String): List<IngressoOrganizadorResponse> = naoPreparada("participantesDoEvento")
 }

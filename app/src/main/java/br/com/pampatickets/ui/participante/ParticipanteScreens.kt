@@ -115,6 +115,12 @@ import br.com.pampatickets.ui.CapaDoEvento
 import br.com.pampatickets.ui.LinhaComIcone
 import br.com.pampatickets.ui.TituloDaSecao
 import br.com.pampatickets.ui.mapa.MapaDoEvento
+import br.com.pampatickets.ui.CampoDeBusca
+import br.com.pampatickets.domain.OrdemDaBusca
+import br.com.pampatickets.domain.buscarEventos
+import br.com.pampatickets.domain.cidadesDosEventos
+import br.com.pampatickets.domain.textoDaQuantidadeDeEventos
+import androidx.compose.foundation.lazy.LazyRow
 import br.com.pampatickets.domain.formatarHora
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Place
@@ -263,34 +269,64 @@ fun ParticipanteNav(container: AppContainer, usuario: UsuarioResponse?) {
     }
 }
 
-/** Aba Buscar: filtra os eventos já carregados pelo nome ou pelo local. */
+/**
+ * Aba Buscar (tarefa I9, como a busca do site): filtra os eventos já
+ * carregados pelo texto (nome ou local) e pela cidade, e ordena por data ou nome.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BuscaRoute(container: AppContainer, nav: NavHostController) {
     val vm: CatalogoViewModel = viewModel(factory = container.catalogoFactory)
     val state by vm.state.collectAsState()
     var textoDaBusca by rememberSaveable { mutableStateOf("") }
-    val encontrados = state.items.filter { evento ->
-        val texto = textoDaBusca.trim()
-        texto.isBlank() || evento.nome.contains(texto, true) || evento.local.contains(texto, true)
-    }
+    // null = todas as cidades.
+    var cidade by rememberSaveable { mutableStateOf<String?>(null) }
+    var ordem by rememberSaveable { mutableStateOf(OrdemDaBusca.Data) }
+    val encontrados = buscarEventos(state.items, textoDaBusca, cidade, ordem)
     Scaffold(topBar = { TopAppBar(title = { Text("Buscar") }) }) { padding ->
         Column(Modifier.padding(padding)) {
-            OutlinedTextField(
-                textoDaBusca,
-                { textoDaBusca = it },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                label = { Text("Nome do evento ou cidade") },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                singleLine = true,
+            CampoDeBusca(textoDaBusca, { textoDaBusca = it }, "Evento, artista ou local", Modifier.padding(horizontal = 16.dp))
+            FiltrosDaBusca(cidadesDosEventos(state.items), cidade, { cidade = it }, ordem, { ordem = it })
+            Text(
+                textoDaQuantidadeDeEventos(encontrados.size) + if (cidade != null) " em $cidade" else "",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
-            StatusMessage(state.loading, state.error, encontrados.isEmpty(), "Nenhum evento encontrado.", vm::refresh) {
+            StatusMessage(state.loading, state.error, encontrados.isEmpty(), "Nenhum evento encontrado. Tente outra cidade ou outro nome.", vm::refresh) {
                 LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(encontrados, key = { it.id }) { evento ->
                         CartaoDeEvento(evento) { nav.navigate("evento/${evento.id}") }
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Chips de cidade (rolam para o lado quando são muitas) e a escolha da ordem.
+ * "Todas" desfaz o filtro de cidade.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FiltrosDaBusca(
+    cidades: List<String>,
+    cidadeEscolhida: String?,
+    onEscolherCidade: (String?) -> Unit,
+    ordem: OrdemDaBusca,
+    onEscolherOrdem: (OrdemDaBusca) -> Unit,
+) {
+    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        item { FilterChip(cidadeEscolhida == null, { onEscolherCidade(null) }, { Text("Todas") }) }
+        items(cidades) { cidade ->
+            FilterChip(cidade == cidadeEscolhida, { onEscolherCidade(cidade) }, { Text(cidade) })
+        }
+    }
+    Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Ordenar por", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OrdemDaBusca.entries.forEach { opcao ->
+            FilterChip(opcao == ordem, { onEscolherOrdem(opcao) }, { Text(opcao.rotulo) })
         }
     }
 }
