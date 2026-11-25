@@ -44,32 +44,30 @@ O APK de debug fica em `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Prints
 
-As imagens ainda não estão no repositório. Salve cada print em `docs/prints/` com o nome indicado e tire o comentário da linha de baixo.
+Telas do participante, no tema escuro. Os dados pessoais (CPF, e-mail, celular) e o QR Code do ingresso estão borrados.
 
-### Início
-
-<!-- ![Início](docs/prints/inicio.png) -->
-
-### Detalhe do evento
-
-A seção Fotos fica nesta tela.
-
-<!-- ![Detalhe do evento](docs/prints/detalhe-evento.png) -->
-
-### Ingresso com QR Code
-
-<!-- ![Ingresso](docs/prints/ingresso.png) -->
+<table>
+  <tr>
+    <td align="center"><img src="docs/prints/01-entrar.jpg" width="240" alt="Entre na sua conta"><br>Entre na sua conta</td>
+    <td align="center"><img src="docs/prints/02-inicio.jpg" width="240" alt="Início"><br>Início</td>
+    <td align="center"><img src="docs/prints/03-buscar.jpg" width="240" alt="Buscar"><br>Buscar</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/prints/04-evento.jpg" width="240" alt="Detalhe do evento"><br>Detalhe do evento, com mapa e fotos</td>
+    <td align="center"><img src="docs/prints/05-finalizar-compra.jpg" width="240" alt="Finalizar compra"><br>Finalizar compra</td>
+    <td align="center"><img src="docs/prints/06-ingresso.jpg" width="240" alt="Ingresso com QR Code"><br>Ingresso com QR Code</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/prints/07-conta.jpg" width="240" alt="Conta"><br>Conta, com a escolha de tema</td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
 
 ### Organizador
 
-Evento da portaria, na aba Eventos.
+As telas do organizador ainda não têm print. Salve cada imagem em `docs/prints/` com o nome indicado e tire o comentário da linha.
 
-<!-- ![Organizador](docs/prints/organizador.png) -->
-
-### Scanner de check-in
-
-<!-- ![Scanner](docs/prints/scanner.png) -->
-
-### Fotos do organizador
-
-<!-- ![Fotos do organizador](docs/prints/fotos-organizador.png) -->
+<!-- ![Eventos do organizador](docs/prints/organizador.jpg) -->
+<!-- ![Scanner de check-in](docs/prints/scanner.jpg) -->
+<!-- ![Fotos do organizador](docs/prints/fotos-organizador.jpg) -->
