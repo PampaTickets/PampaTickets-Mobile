@@ -56,16 +56,16 @@ Atualizado em 2026-11-22. Grupo: Marco e Igor.
 
 | ID | Tarefa | Quem | Depende de | Status |
 |---|---|---|---|---|
-| M3 | Galeria de fotos do participante | Marco | M1 | Em andamento |
+| M3 | Galeria de fotos do participante | Marco | M1 | Feita |
 | I3 | Fotos do evento no organizador | Igor | M1 | Feita |
 | I5 | Criar e gerenciar eventos pelo celular | Igor | — | Feita |
 | I6 | Redesenho das telas no estilo da landing page | Igor | I5 | Feita |
-| I7 | Formulário de evento com calendário, horário e busca de endereço | Igor | I5 | Em andamento |
-| I8 | Prévia do mapa no detalhe do evento | Igor | I7 | Em andamento |
-| I9 | Funcionalidades do site que faltavam no app | Igor | I5 | Em andamento |
-| I10 | Revisão visual e de usabilidade | Igor | I9 | Em andamento |
-| I11 | Eventos dos ingressos na agenda do celular | Igor | I10 | Em andamento |
-| I12 | Textos no strings.xml, cores no colors.xml e mapa do projeto | Igor | I11 | Em andamento |
+| I7 | Formulário de evento com calendário, horário e busca de endereço | Igor | I5 | Feita |
+| I8 | Prévia do mapa no detalhe do evento | Igor | I7 | Feita |
+| I9 | Funcionalidades do site que faltavam no app | Igor | I5 | Feita |
+| I10 | Revisão visual e de usabilidade | Igor | I9 | Feita |
+| I11 | Eventos dos ingressos na agenda do celular | Igor | I10 | Feita |
+| I12 | Textos no strings.xml, cores no colors.xml e mapa do projeto | Igor | I11 | Feita |
 
 - **M3:** seção "Fotos" no detalhe do evento.
   - Sem login, mostra um convite que abre a tela "Entre na sua conta" (a API só mostra fotos para quem está logado).
