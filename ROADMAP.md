@@ -135,6 +135,8 @@ Atualizado em 2026-11-22. Grupo: Marco e Igor.
 
 ## Roteiro da demonstração
 
+O roteiro completo da apresentação (falas, tempos, checklist e perguntas prováveis) está em [docs/ROTEIRO-APRESENTACAO.md](docs/ROTEIRO-APRESENTACAO.md).
+
 1. Participante: entra no app, abre o evento e compra um ingresso.
 2. Participante: abre "Ingressos" e mostra o QR Code.
 3. Organizador, em outro aparelho: escolhe o evento, lê o QR no scanner e mostra o check-in aceito. Lê de novo e mostra "já utilizado".
