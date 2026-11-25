@@ -44,7 +44,9 @@ O APK de debug fica em `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Prints
 
-Telas do participante, no tema escuro. Os dados pessoais (CPF, e-mail, celular) e o QR Code do ingresso estão borrados.
+Telas do app no tema escuro. Os dados pessoais (CPF, e-mail, celular) e o QR Code do ingresso estão borrados.
+
+### Participante
 
 <table>
   <tr>
@@ -66,8 +68,15 @@ Telas do participante, no tema escuro. Os dados pessoais (CPF, e-mail, celular) 
 
 ### Organizador
 
-As telas do organizador ainda não têm print. Salve cada imagem em `docs/prints/` com o nome indicado e tire o comentário da linha.
-
-<!-- ![Eventos do organizador](docs/prints/organizador.jpg) -->
-<!-- ![Scanner de check-in](docs/prints/scanner.jpg) -->
-<!-- ![Fotos do organizador](docs/prints/fotos-organizador.jpg) -->
+<table>
+  <tr>
+    <td align="center"><img src="docs/prints/08-organizador-eventos.jpg" width="240" alt="Seus eventos"><br>Seus eventos</td>
+    <td align="center"><img src="docs/prints/09-organizador-gerenciar.jpg" width="240" alt="Gerenciar evento"><br>Gerenciar evento, com os lotes</td>
+    <td align="center"><img src="docs/prints/10-organizador-editar.jpg" width="240" alt="Editar evento"><br>Editar evento</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/prints/11-organizador-cupons.jpg" width="240" alt="Cupons"><br>Cupons</td>
+    <td align="center"><img src="docs/prints/12-organizador-scanner.jpg" width="240" alt="Scanner de check-in"><br>Scanner de check-in</td>
+    <td align="center"><img src="docs/prints/13-organizador-painel.jpg" width="240" alt="Painel"><br>Painel de vendas e check-ins</td>
+  </tr>
+</table>
